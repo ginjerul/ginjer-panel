@@ -88,15 +88,21 @@ class ServerOptimizer
         return $result['applied'];
     }
 
-    public function lastBackup(Server $server): ?OptimizerBackup
+    /**
+     * The newest backup of this kind: 'optimizer' (the Performance page's applies) or 'setting'
+     * (the plugin advisor's single-setting changes), so each page only undoes its own.
+     */
+    public function lastBackup(Server $server, string $kind = 'optimizer'): ?OptimizerBackup
     {
-        return OptimizerBackup::where('server_id', $server->id)->latest('id')->first();
+        $query = OptimizerBackup::where('server_id', $server->id);
+
+        return ($kind === 'setting' ? $query->where('profile', 'setting') : $query->where('profile', '!=', 'setting'))->latest('id')->first();
     }
 
     /** Puts back what the last apply changed. Returns how many files (and the startup command) were restored. */
-    public function revert(Server $server): int
+    public function revert(Server $server, string $kind = 'optimizer'): int
     {
-        $backup = $this->lastBackup($server);
+        $backup = $this->lastBackup($server, $kind);
         if ($backup === null) {
             return 0;
         }

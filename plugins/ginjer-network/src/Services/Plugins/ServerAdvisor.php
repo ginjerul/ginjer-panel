@@ -174,7 +174,16 @@ class ServerAdvisor
     public function profile(Server $server, int $seconds = 120): array
     {
         $before = $this->profileFiles($server);
+        $logBefore = strlen(rescue(fn () => (string) $this->files->setServer($server)->getContent('logs/latest.log', self::MAX_LOG), '', false));
         Console::run($server, "spark profiler start --timeout $seconds --save-to-file");
+
+        // spark answers "Profiler is already running!" and writes nothing (the automatic profile that
+        // goes with a lag alert may be the one running): say so now instead of waiting for a file
+        ServerLifecycle::sleep(3);
+        $logAfter = rescue(fn () => (string) $this->files->setServer($server)->getContent('logs/latest.log', self::MAX_LOG), '', false);
+        if (str_contains(substr($logAfter, $logBefore), 'Profiler is already running')) {
+            throw new \RuntimeException('spark is already running a profile (the automatic one that goes with a lag alert, or one someone started). Try again in a minute or two.');
+        }
 
         $new = null;
         for ($waited = 0; $waited <= $seconds + 90; $waited += 5) {

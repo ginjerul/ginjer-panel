@@ -153,7 +153,7 @@ final class Advisor
             if ($errors >= self::ERRORS_NOTABLE && !isset($log['enable_failed'][$name])) {
                 $severe = $errors >= self::ERRORS_SEVERE;
                 $add("errors:$name", $p, $severe ? 'danger' : 'warning', 'update', "$name logged $errors errors",
-                    "Errors cost more than the line they print: each one builds a stack trace, and a failing handler runs again on every event. First one: " . ($log['errors'][$name]['first'] ?? '') . $updateNote($p)
+                    "Each error builds a stack trace, and these repeat. First one: " . ($log['errors'][$name]['first'] ?? '') . $updateNote($p)
                     . ($severe ? ' If you can live without it, switching it off stops them.' : ''),
                     ["latest.log: $errors errors attributed to $name"], 30 + min(30, $errors / 5), $severe);
             }
@@ -167,7 +167,7 @@ final class Advisor
                 $configure = $rules[strtolower($name)] ?? [];
                 $add("slow:$name", $p, $level, $configure !== [] ? 'configure' : 'update', "$name takes $pct% of the tick",
                     "In a {$profile['seconds']}-second profile, $name was on the server thread for $pct% of the time" . ($perTick !== null ? ', about ' . number_format($perTick, 1) . ' ms of every 50 ms tick' : '') . '. '
-                    . ($configure !== [] ? 'The panel knows settings of ' . $name . ' that reduce this: apply them below. ' : 'The profile\'s call tree (open it in spark) shows which of its features is responsible; turning that feature down in its config is better than removing the plugin. ')
+                    . ($configure !== [] ? $name . '\'s own config flags settings as performance-related: they\'re listed below with its comments. ' : 'The profile\'s call tree (open it in spark) shows which of its features is responsible; turning that feature down in its config is better than removing the plugin. ')
                     . trim($updateNote($p)),
                     ["spark profile: $pct% of the server thread", $perTick !== null ? number_format($perTick, 2) . ' ms per tick' : 'time per tick unknown'], $share * 100, $share >= self::SHARE_HEAVY,
                     $configure !== [] ? ['type' => 'configure', 'file' => $p['file'], 'plugin' => $name, 'rules' => $configure] : null);

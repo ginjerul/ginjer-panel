@@ -339,6 +339,16 @@ check('config hints: the settings whose comments talk about lag or performance',
 check('config hints: the author\'s words come with it', str_contains($hints['cancel-afk-on-move']['comment'], 'Disable this to reduce server lag.'));
 check('config hints: a value only when a true/false comment says so', $hints['cancel-afk-on-move']['suggest'] === 'false' && $hints['general.fast-mode']['suggest'] === 'true' && $hints['sign-use-per-second']['suggest'] === null);
 check('config hints: a file\'s header with links is not about the next setting', !$hints->has('check_updates'));
+$suggest = function (string $value, string $comment) {
+    $hint = ConfigHints::scan("# $comment\nsetting: $value\n")[0] ?? null;
+
+    return $hint === null ? 'no-hint' : $hint['suggest'];
+};
+check('config hints: a comment that says the opposite proposes nothing', $suggest('true', 'If false, performance suffers.') === null && $suggest('true', "Don't disable this or you'll get lag.") === null
+    && $suggest('true', 'Disabling this causes lag.') === null && $suggest('true', 'Do not disable this, it prevents lag.') === null && $suggest('true', 'Never turn off this: it keeps the CPU load down.') === null
+    && $suggest('true', 'If this is false, the server will lag.') === null, json_encode([$suggest('true', 'If false, performance suffers.'), $suggest('true', "Don't disable this or you'll get lag."), $suggest('true', 'Disabling this causes lag.'), $suggest('true', 'Do not disable this, it prevents lag.'), $suggest('true', 'Never turn off this: it keeps the CPU load down.'), $suggest('true', 'If this is false, the server will lag.')]));
+check('config hints: plain advice still works, in any sentence of the comment', $suggest('true', 'Players can use this. Disable this to reduce server lag.') === 'false' && $suggest('true', 'Set this to false to improve performance.') === 'false'
+    && $suggest('false', 'Enable this to improve performance on big servers.') === 'true' && $suggest('false', 'Disable this to reduce lag.') === null);
 
 // ---------------- changing one setting, safely
 $r = SettingEdit::apply($ess, 'cancel-afk-on-move', 'off');

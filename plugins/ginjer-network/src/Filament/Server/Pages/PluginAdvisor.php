@@ -87,6 +87,12 @@ class PluginAdvisor extends Page implements HasTable
         return Cache::has(RunPluginAdvisor::runningKey($this->server()->id));
     }
 
+    /** A profile is started with console commands, so it needs the console permission. */
+    private function canUseConsole(): bool
+    {
+        return (bool) user()?->can(SubuserPermission::ControlConsole, $this->server());
+    }
+
     /** Whether the person may also change the other shards: that's the network's admin side. */
     private function canEveryShard(): bool
     {
@@ -121,6 +127,7 @@ class PluginAdvisor extends Page implements HasTable
                 ->label('Profile it')
                 ->icon('tabler-flame')
                 ->color('gray')
+                ->visible(fn () => $this->canUseConsole())
                 ->disabled(fn () => $this->running())
                 ->modalHeading('Record a profile')
                 ->modalDescription('spark samples what the server thread is doing and the panel works out how much of it each plugin used. Players keep playing; it costs a little CPU while it runs. Record it while the lag is happening.')
@@ -128,6 +135,9 @@ class PluginAdvisor extends Page implements HasTable
                 ->schema([Select::make('seconds')->label('For')->options([60 => '1 minute', 120 => '2 minutes', 300 => '5 minutes'])->selectablePlaceholder(false)])
                 ->modalSubmitActionLabel('Start')
                 ->action(function (array $data) use ($server) {
+                    if (!$this->canUseConsole()) {
+                        return; // starting a profile sends console commands
+                    }
                     $tools = app(ServerTools::class);
                     if ($tools->findPlugin($server, ServerTools::SPARK) === null) {
                         try {
@@ -147,11 +157,14 @@ class PluginAdvisor extends Page implements HasTable
                 ->label('Undo last change')
                 ->icon('tabler-arrow-back-up')
                 ->color('gray')
-                ->visible(fn () => app(ServerOptimizer::class)->lastBackup($server) !== null)
+                ->visible(fn () => app(ServerOptimizer::class)->lastBackup($server, 'setting') !== null)
                 ->requiresConfirmation()
-                ->modalDescription(fn () => 'Puts back the files as they were before the last change (' . app(ServerOptimizer::class)->lastBackup($server)?->created_at?->diffForHumans() . '). Restart the server afterwards.')
+                ->modalDescription(fn () => 'Puts back this server\'s file from before the last setting change ('
+                    . app(ServerOptimizer::class)->lastBackup($server, 'setting')?->created_at?->diffForHumans() . '): '
+                    . implode('; ', app(ServerOptimizer::class)->lastBackup($server, 'setting')?->changes ?? [])
+                    . '. Only on this server: a change made on every shard is undone on each shard separately. Restart afterwards.')
                 ->action(function () use ($server) {
-                    $count = app(ServerOptimizer::class)->revert($server);
+                    $count = app(ServerOptimizer::class)->revert($server, 'setting');
                     ServerAdvisor::forget($server);
                     Notification::make()->title("Put back $count file(s)")->success()->send();
                 }),

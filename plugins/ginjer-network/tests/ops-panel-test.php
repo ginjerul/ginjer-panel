@@ -143,7 +143,9 @@ Http::fake(function (Request $request) use (&$fs, &$state, &$log, &$names, &$fai
                 return $ok(['errors' => [['detail' => 'Server must be online in order to send commands.']]], 502);
             }
             $log[] = "command {$names[$uuid]} " . implode(' + ', $data['commands']);
-            if (str_contains(implode(' ', $data['commands']), 'spark profiler start') && str_contains(implode(' ', $data['commands']), '--save-to-file') && !($GLOBALS['sparkWritesNothing'] ?? false)) {
+            if (str_contains(implode(' ', $data['commands']), 'spark profiler start') && ($GLOBALS['sparkRunning'] ?? false)) {
+                $fs[$uuid]['logs/latest.log'] = ($fs[$uuid]['logs/latest.log'] ?? '') . "[18:40:01 INFO]: [⚡] Profiler is already running!\n";
+            } elseif (str_contains(implode(' ', $data['commands']), 'spark profiler start') && str_contains(implode(' ', $data['commands']), '--save-to-file') && !($GLOBALS['sparkWritesNothing'] ?? false)) {
                 // spark writes its profile when the timeout is over
                 $fs[$uuid]['plugins/spark/profile-2026-12-06_18.40.00.sparkprofile'] = file_get_contents(__DIR__ . '/fixtures/spark-sample.sparkprofile');
             }
@@ -871,6 +873,15 @@ try {
         $failure = $exception->getMessage();
     }
     $GLOBALS['sparkWritesNothing'] = false;
+    $GLOBALS['sparkRunning'] = true;
+    $busy = null;
+    try {
+        $advisor->profile($east, 60);
+    } catch (RuntimeException $exception) {
+        $busy = $exception->getMessage();
+    }
+    $GLOBALS['sparkRunning'] = false;
+    check('profile: spark already running one is reported at once, not after minutes of waiting', $busy !== null && str_contains($busy, 'already running a profile') && !collect($fs[$east->uuid])->keys()->contains(fn ($f) => str_ends_with($f, '.sparkprofile')), (string) $busy);
     check('profile: when spark writes nothing it says so', $failure !== null && str_contains($failure, 'spark didn\'t write a profile'), (string) $failure);
 
     // buttons: switching off, changing a setting
@@ -897,7 +908,7 @@ try {
     $original = $fs[$east->uuid]['plugins/Essentials/config.yml'];
     $set = $actions->setSetting($east, 'plugins/Essentials/config.yml', 'cancel-afk-on-move', 'off', false, $user->id);
     check('actions: a setting changed, one line, comments kept', $set['changed'] === ['east'] && $fs[$east->uuid]['plugins/Essentials/config.yml'] === str_replace('cancel-afk-on-move: true', 'cancel-afk-on-move: false', $original));
-    check('actions: backed up first, and undone with the optimizer\'s undo', app(\Ginjer\Network\Services\Optimizer\ServerOptimizer::class)->lastBackup($east)?->files['plugins/Essentials/config.yml'] === $original && app(\Ginjer\Network\Services\Optimizer\ServerOptimizer::class)->revert($east) === 1 && $fs[$east->uuid]['plugins/Essentials/config.yml'] === $original);
+    check('actions: backed up first, and undone with the optimizer\'s undo', app(\Ginjer\Network\Services\Optimizer\ServerOptimizer::class)->lastBackup($east, 'setting')?->files['plugins/Essentials/config.yml'] === $original && app(\Ginjer\Network\Services\Optimizer\ServerOptimizer::class)->lastBackup($east) === null && app(\Ginjer\Network\Services\Optimizer\ServerOptimizer::class)->revert($east, 'setting') === 1 && $fs[$east->uuid]['plugins/Essentials/config.yml'] === $original);
     $refused = null;
     try {
         $actions->setSetting($east, 'plugins/Essentials/config.yml', 'auto-afk', 'soon', false, $user->id);

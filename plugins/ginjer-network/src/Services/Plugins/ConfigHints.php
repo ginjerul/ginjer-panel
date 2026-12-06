@@ -20,11 +20,14 @@ final class ConfigHints
     /** A comment is about performance when it says one of these. */
     private const TOPIC = '/\b(lags?|laggy|lagging|performance|cpu|tps|mspt|expensive|intensive|overhead|slow(?:s| down|er)?|heavy|resource[- ]hungry|load on the server)\b/i';
 
-    /** "Disable this to reduce lag", "set to false to improve performance". */
-    private const TURN_OFF = '/\b(disable|turn off|set (?:this |it )?to false|setting (?:this )?to false|false)\b[^.\n]*\b(lags?|performance|cpu|tps|mspt|overhead)/i';
+    /** "Disable this to reduce lag", "set to false to improve performance" (one sentence at a time). */
+    private const TURN_OFF = '/\b(disable|turn off|set (?:this |it )?to false|setting (?:this |it )?to false)\b[^.\n]*\b(lags?|performance|cpu|tps|mspt|overhead)/i';
 
     /** "Enable this to improve performance". */
-    private const TURN_ON = '/\b(enable|turn on|set (?:this |it )?to true|setting (?:this )?to true)\b[^.\n]*\b(performance|reduce lag|less lag|cpu|tps|mspt)/i';
+    private const TURN_ON = '/\b(enable|turn on|set (?:this |it )?to true|setting (?:this |it )?to true)\b[^.\n]*\b(performance|reduce lag|less lag|cpu|tps|mspt)/i';
+
+    /** A negation before the verb flips what a sentence advises: "Do not disable this", "never turn off". */
+    private const NEGATED = '/(\bnot\b|n\'t|\bnever\b|\bavoid\b|\bwithout\b|\bcannot\b)[^.]*$/i';
 
     /** @return list<array{key: string, value: string, comment: string, suggest: ?string}> */
     public static function scan(string $yaml, int $max = 25): array
@@ -86,10 +89,22 @@ final class ConfigHints
         if (!in_array($bool, ['true', 'false'], true)) {
             return null;
         }
-        if ($bool === 'true' && preg_match(self::TURN_OFF, $comment) && !preg_match(self::TURN_ON, $comment)) {
+        $advises = function (string $pattern) use ($comment): bool {
+            foreach (preg_split('/(?<=[.!?])\s+/', $comment) ?: [] as $sentence) {
+                // one sentence at a time, so "X. Disable this to reduce lag." is read as it was written
+                if (preg_match($pattern, $sentence, $m, PREG_OFFSET_CAPTURE) && !preg_match(self::NEGATED, substr($sentence, 0, $m[0][1]) . ' ')) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
+        $off = $advises(self::TURN_OFF);
+        $on = $advises(self::TURN_ON);
+        if ($bool === 'true' && $off && !$on) {
             return 'false';
         }
-        if ($bool === 'false' && preg_match(self::TURN_ON, $comment) && !preg_match(self::TURN_OFF, $comment)) {
+        if ($bool === 'false' && $on && !$off) {
             return 'true';
         }
 
