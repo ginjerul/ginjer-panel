@@ -595,7 +595,15 @@ try {
     $network->update(['backup_before_risky' => false, 'war_settings' => ['nodes_max_attacks' => 3, 'nodes_explode_chests' => false]]);
     $war = app(\Ginjer\Network\Services\War\WarMode::class);
     $log = [];
+    \Illuminate\Support\Carbon::setTestNow(now()->subMinutes(10)); // the war started ten minutes ago
     $report = $war->enable($network->refresh());
+    \Illuminate\Support\Carbon::setTestNow();
+    \Ginjer\Network\Models\ShardMetric::where('network_id', $network->id)->delete(); // only these rows
+    foreach (range(0, 7) as $m) { // what the health check recorded meanwhile: east lags in the last three minutes
+        foreach (['west' => [19.9, 30.0, 20], 'east' => [$m >= 5 ? 13.0 : 19.5, $m >= 5 ? 88.0 : 34.0, 25]] as $shard => [$tps, $mspt, $players]) {
+            \Ginjer\Network\Models\ShardMetric::create(['network_id' => $network->id, 'shard' => $shard, 'recorded_at' => now()->subMinutes(9 - $m), 'tps' => $tps, 'mspt' => $mspt, 'players' => $players + $m]);
+        }
+    }
     check('war: the network knows', $network->refresh()->war_mode === true && $network->war_started_at !== null);
     check('war: Reef\'s settings change on every shard, the offline one too', collect([$west, $east, $north])->every(fn ($s) => str_contains($fs[$s->uuid]['reef.yml'], "enabled: true\n    min-view-distance: 4") && str_contains($fs[$s->uuid]['reef.yml'], 'items: 100') && str_contains($fs[$s->uuid]['reef.yml'], '# Turn it on or off.')), $fs[$west->uuid]['reef.yml']);
     check('war: Nodes\' chosen settings change, the rest of its config doesn\'t', $fs[$west->uuid]['plugins/nodes/config.yml'] === "maxConcurrentAttacks: 3\nexplodeChests: false\nsharding:\n  role: follower\n", $fs[$west->uuid]['plugins/nodes/config.yml']);
@@ -609,6 +617,11 @@ try {
     $log = [];
     $report = $war->disable($network);
     check('war: ending puts every file back exactly', collect([$west, $east, $north])->every(fn ($s) => $fs[$s->uuid]['reef.yml'] === $warReef && $fs[$s->uuid]['plugins/nodes/config.yml'] === $warNodes), json_encode([$report, $network->war_saved, $fs[$west->uuid]['reef.yml'], $fs[$west->uuid]['plugins/nodes/config.yml']]));
+    $past = \Ginjer\Network\Models\NetworkWar::where('network_id', $network->id)->whereNotNull('ended_at')->oldest('id')->first();
+    check('war history: the war is kept with its settings and what the shards did', $past !== null && $past->stats['minutes'] === 8 && $past->stats['lag_minutes'] === 3 && $past->stats['worst_shard'] === 'east'
+        && (float) $past->stats['min_tps'] === 13.0 && $past->stats['peak_players'] === 59 && $past->settings['nodes_max_attacks'] === 3, json_encode($past?->only(['stats', 'settings'])));
+    check('war history: ending says how it went', collect($report)->contains(fn ($l) => str_contains($l, 'The war: 8 minutes, up to 59 players, worst TPS 13, 3 minute(s)')), json_encode($report));
+    check('war history: the page\'s list has it', count(\Ginjer\Network\Services\War\WarHistory::recent($network)) === 1);
     check('war: ending reloads the running shards and clears the saved values', in_array('command west reef reload + nodesadmin reload config', $log, true) && $network->refresh()->war_mode === false && $network->war_saved === null);
 
     // planned start and end, run by the scheduler

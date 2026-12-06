@@ -17,6 +17,8 @@ use Ginjer\Network\Filament\Admin\Resources\Networks\NetworkResource;
 use Ginjer\Network\Jobs\ChangeWarMode;
 use Ginjer\Network\Models\Network;
 use Ginjer\Network\Services\Activity\NetworkLog;
+use Ginjer\Network\Services\War\WarAdvice;
+use Ginjer\Network\Services\War\WarHistory;
 use Ginjer\Network\Services\War\WarMode;
 use Ginjer\Network\Services\War\WarSettings;
 use Ginjer\Network\Services\War\WarView;
@@ -155,6 +157,27 @@ class NetworkWarPage extends Page
         ];
     }
 
+    /** @return list<array{started_at: string, ended_at: ?string, stats: ?array<string, mixed>, settings: ?array<string, mixed>}> */
+    private function wars(): array
+    {
+        return array_map(fn ($w) => ['started_at' => $w->started_at->toIso8601String(), 'ended_at' => $w->ended_at?->toIso8601String(), 'stats' => $w->stats, 'settings' => $w->settings], WarHistory::recent($this->record));
+    }
+
+    /** Takes the settings of one suggestion. The values come from the panel's own advice, not from the page. */
+    public function applySuggestion(string $id): void
+    {
+        abort_unless($this->userCan('update'), 403);
+        $suggestion = collect(WarAdvice::suggest(WarMode::settings($this->record), $this->wars()))->firstWhere('id', $id);
+        if ($suggestion === null || $suggestion['changes'] === []) {
+            Notification::make()->title('That suggestion has changed: look at the page again')->warning()->send();
+
+            return;
+        }
+        $this->record->update(['war_settings' => WarSettings::normalize([...WarMode::settings($this->record), ...$suggestion['changes']])]);
+        NetworkLog::record($this->record, 'war', 'War mode settings changed from a suggestion', $suggestion['title']);
+        Notification::make()->title('Saved')->body($this->record->war_mode ? 'War mode is on: end it and start it again to use them.' : 'They apply the next time war mode starts.')->success()->send();
+    }
+
     public function content(Schema $schema): Schema
     {
         $war = app(WarMode::class);
@@ -175,6 +198,10 @@ class NetworkWarPage extends Page
         return $schema->components([
             Section::make('Before the war')->description('Things worth fixing first.')->schema([Html::make(new HtmlString($checklist))]),
             Section::make('Right now')->description('Reload the page to refresh. Entities, chunks and the distances in force come from Reef\'s own file.')->schema([Html::make(new HtmlString($live))]),
+            Section::make('Next war')->description('From how the last wars went with war mode on.')->schema([Html::make(new HtmlString(
+                WarView::advice(WarAdvice::suggest($settings, $this->wars()), $this->userCan('update'), ['rebalance' => NetworkResource::getUrl('rebalance', ['record' => $this->record])])
+            ))]),
+            Section::make('Past wars')->schema([Html::make(new HtmlString(WarView::history($this->wars())))]),
             Section::make('What war mode does')->schema([Html::make(new HtmlString($summary))]),
         ]);
     }

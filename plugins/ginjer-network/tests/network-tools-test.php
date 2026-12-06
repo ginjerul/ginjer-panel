@@ -20,7 +20,9 @@ use Ginjer\Network\Services\Rebalance\LoadSampler;
 use Ginjer\Network\Services\Rebalance\Rebalancer;
 use Ginjer\Network\Services\Rebalance\ShardMap;
 use Ginjer\Network\Services\Ops\ScheduleRules;
+use Ginjer\Network\Services\War\WarAdvice;
 use Ginjer\Network\Services\War\WarChecklist;
+use Ginjer\Network\Services\War\WarHistory;
 use Ginjer\Network\Services\War\WarSettings;
 use Ginjer\Network\Services\War\WarView;
 use Ginjer\Network\Services\Metrics\PrometheusText;
@@ -488,6 +490,42 @@ check('checklist: a single shard needs no world copies', !collect(WarChecklist::
 $view = WarView::checklist([['level' => 'bad', 'title' => '<b>x</b>', 'detail' => 'd']]) . WarView::live([['shard' => 'we<st', 'role' => 'leader', 'players' => 4, 'tps' => 19.8, 'mspt' => 31.2, 'mspt_max' => 80.0, 'entities' => 2500, 'chunks' => 900, 'view' => 6, 'simulation' => 4]]);
 check('war view: shows the numbers and escapes names', str_contains($view, '2,500') && str_contains($view, '6 / 4') && str_contains($view, '(leader)') && str_contains($view, 'we&lt;st') && !str_contains($view, '<b>x</b>'));
 check('war view: a shard with no numbers shows dashes', str_contains(WarView::live([['shard' => 'n', 'role' => null, 'players' => null, 'tps' => null, 'mspt' => null, 'mspt_max' => null, 'entities' => null, 'chunks' => null, 'view' => null, 'simulation' => null]]), '–'));
+
+// ---------------- war history and advice
+$t0 = Carbon::parse('2026-11-28 19:00:00')->getTimestamp();
+$rows = [];
+foreach (range(0, 9) as $m) { // ten minutes, two shards; east lags from minute 6, west once
+    $rows[] = ['shard' => 'west', 'tps' => $m === 3 ? 15.0 : 19.9, 'mspt' => $m === 3 ? 70.0 : 30.0, 'players' => 20 + $m, 'at' => $t0 + $m * 60 + 5];
+    $rows[] = ['shard' => 'east', 'tps' => $m >= 6 ? 12.5 : 19.5, 'mspt' => $m >= 6 ? 90.0 : 33.0, 'players' => 30, 'at' => $t0 + $m * 60 + 9];
+}
+$st = WarHistory::stats($rows);
+check('war history: minutes, peak players across shards, worst numbers', $st['minutes'] === 10 && $st['peak_players'] === 59 && $st['min_tps'] === 12.5 && $st['max_mspt'] === 90.0, json_encode($st));
+check('war history: a lagging minute counts once however many shards lag, and the worst shard is named', $st['lag_minutes'] === 5 && $st['worst_shard'] === 'east' && $st['lag_by_shard'] === ['east' => 4, 'west' => 1], json_encode($st));
+check('war history: no rows is an empty war', WarHistory::stats([])['minutes'] === 0 && WarHistory::stats([])['min_tps'] === null);
+
+$mk = fn (string $date, int $minutes, int $lag, ?float $minTps, ?string $worst, int $peak = 40) => ['started_at' => $date, 'stats' => ['minutes' => $minutes, 'peak_players' => $peak, 'min_tps' => $minTps, 'avg_tps' => 18.0, 'max_mspt' => 80.0, 'lag_minutes' => $lag, 'worst_shard' => $worst, 'lag_by_shard' => []]];
+$cur = WarSettings::normalize(null);
+$ids = fn (array $a) => array_column($a, 'id');
+check('war advice: no war, nothing to say but how to get advice', $ids(WarAdvice::suggest($cur, [])) === ['none'] && $ids(WarAdvice::suggest($cur, [$mk('2026-11-20', 3, 3, 10.0, 'east')])) === ['none']);
+$a = collect(WarAdvice::suggest($cur, [$mk('2026-11-28', 60, 20, 11.0, 'east')]))->keyBy('id');
+check('war advice: a lagging war asks for stricter settings, one step, with the numbers', isset($a['lagged']) && $a['lagged']['changes'] === ['min_view' => 3, 'min_simulation' => 2, 'lower_above_mspt' => 35.0, 'clear_every_minutes' => 5]
+    && str_contains($a['lagged']['detail'], '20 of 60 minutes') && str_contains($a['lagged']['detail'], 'Nov 28') && !isset($a['rebalance']), json_encode($a->all()));
+$strict = array_replace($cur, ['min_view' => 3, 'min_simulation' => 2, 'lower_above_mspt' => 35.0, 'clear_every_minutes' => 5]);
+$b = collect(WarAdvice::suggest($strict, [$mk('2026-11-28', 60, 20, 11.0, 'east')]))->keyBy('id');
+check('war advice: already as strict as it goes, it points elsewhere instead of repeating itself', isset($b['lagged-at-limit']) && $b['lagged-at-limit']['changes'] === [] && $b['lagged-at-limit']['link'] === 'advisor' && !isset($b['lagged']));
+$c = collect(WarAdvice::suggest($cur, [$mk('2026-11-28', 60, 20, 11.0, 'east'), $mk('2026-11-21', 45, 9, 14.0, 'east'), $mk('2026-11-14', 50, 0, 19.8, null)]))->keyBy('id');
+check('war advice: the same shard lagging in two wars suggests a new border', isset($c['rebalance']) && str_contains($c['rebalance']['title'], 'east lagged in 2 of the last 3') && $c['rebalance']['link'] === 'rebalance' && str_contains($c['rebalance']['detail'], 'Nov 28, Nov 21'), json_encode($c->all()));
+check('war advice: different shards lagging is not a border problem', !isset(collect(WarAdvice::suggest($cur, [$mk('2026-11-28', 60, 20, 11.0, 'east'), $mk('2026-11-21', 45, 9, 14.0, 'west')]))->keyBy('id')['rebalance']));
+$d = collect(WarAdvice::suggest($cur, [$mk('2026-11-28', 60, 0, 19.9, null), $mk('2026-11-21', 45, 0, 19.6, null)]))->keyBy('id');
+check('war advice: two smooth wars allow a longer view distance', isset($d['smooth']) && $d['smooth']['changes'] === ['min_view' => 5, 'min_simulation' => 4] && !isset($d['lagged']), json_encode($d->all()));
+check('war advice: one smooth war is not enough to relax anything', $ids(WarAdvice::suggest($cur, [$mk('2026-11-28', 60, 0, 19.9, null)])) === ['ok']);
+check('war advice: already relaxed, no need to relax further', !isset(collect(WarAdvice::suggest(array_replace($cur, ['min_view' => 6, 'min_simulation' => 4]), [$mk('2026-11-28', 60, 0, 19.9, null), $mk('2026-11-21', 45, 0, 19.6, null)]))->keyBy('id')['smooth']));
+$e = collect(WarAdvice::suggest($cur, [$mk('2026-11-28', 60, 0, 19.9, null, 70), $mk('2026-11-21', 45, 0, 19.6, null, 40)]))->keyBy('id');
+check('war advice: more players than before is noticed', isset($e['growing']) && str_contains($e['growing']['detail'], '70 players against 40'), json_encode($e->all()));
+$f = WarView::advice(WarAdvice::suggest($cur, [$mk('2026-11-28', 60, 20, 11.0, 'east')]), true, ['rebalance' => '/r']) . WarView::advice([['id' => 'x', 'level' => 'info', 'title' => '<b>t</b>', 'detail' => 'd', 'changes' => ['min_view' => 3], 'link' => null]], false);
+check('war view: a suggestion with settings has a button, only for people who can change them, and text is escaped', substr_count($f, 'applySuggestion(') === 1 && str_contains($f, '&lt;b&gt;t') && !str_contains($f, '<b>t</b>'));
+$h = WarView::history([['started_at' => '2026-11-28T19:00:00+00:00', 'ended_at' => '2026-11-28T20:00:00+00:00', 'stats' => $mk('x', 60, 20, 11.0, 'east')['stats']], ['started_at' => '2026-11-01T19:00:00+00:00', 'ended_at' => null, 'stats' => null]]);
+check('war view: the past wars table, and a war with no numbers says so', str_contains($h, 'Nov 28, 19:00') && str_contains($h, '>east<') && str_contains($h, 'no numbers') && str_contains(WarView::history([]), 'No wars yet'));
 
 echo $failures === 0 ? "\nAll checks passed\n" : "\n$failures check(s) failed\n";
 exit($failures === 0 ? 0 : 1);

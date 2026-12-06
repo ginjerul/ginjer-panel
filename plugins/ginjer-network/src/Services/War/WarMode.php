@@ -94,6 +94,7 @@ class WarMode
         }
         // saved first: if anything after this fails, ending war mode still knows what to put back
         $network->update(['war_mode' => true, 'war_started_at' => now(), 'war_saved' => $saved, 'war_start_at' => null]);
+        rescue(fn () => WarHistory::begin($network, $settings), report: false);
 
         foreach ($reached as $name => $server) {
             $report[] = $this->reload($server, $name, $settings, true);
@@ -126,6 +127,11 @@ class WarMode
             $report[] = $this->reload($server, $name, [], false);
         }
         $network->update(['war_mode' => false, 'war_started_at' => null, 'war_saved' => null, 'war_end_at' => null]);
+        $war = rescue(fn () => WarHistory::finish($network), null, false);
+        if ($war?->stats !== null && $war->stats['minutes'] >= WarHistory::MIN_MINUTES) {
+            $st = $war->stats;
+            $report[] = sprintf('The war: %d minutes, up to %d players, worst TPS %s, %d minute(s) with a lagging shard. See "Next war" on the war page.', $st['minutes'], $st['peak_players'], $st['min_tps'] ?? '–', $st['lag_minutes']);
+        }
         NetworkLog::record($network, 'war', 'War mode off', implode("\n", $report) ?: null, 'success', $userId);
 
         return $report;
