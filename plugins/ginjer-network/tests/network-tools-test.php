@@ -464,8 +464,8 @@ $on = WarSettings::apply($reef, $changes);
 $parsed = \Symfony\Component\Yaml\Yaml::parse($on['content']);
 check('war: reef.yml is changed', $parsed['lag']['dynamic-distance']['enabled'] === true && $parsed['lag']['dynamic-distance']['min-view-distance'] === 4 && $parsed['lag']['entity-clearer']['scheduled']['every-minutes'] === 10 && $parsed['lag']['entity-clearer']['chunk-limits']['items'] === 100, $on['content']);
 check('war: comments and other sections stay', str_contains($on['content'], '# Turn it on or off.') && str_contains($on['content'], 'this-server: west'));
-check('war: the old values are kept', $on['saved']['lag.dynamic-distance.enabled'] === false && $on['saved']['lag.dynamic-distance.lower-above-mspt'] === 45.0 && $on['saved']['lag.entity-clearer.chunk-limits.items'] === 300 && $on['missing'] === [], json_encode($on['saved']));
-$off = WarSettings::restore($on['content'], $on['saved']);
+check('war: the old values are kept', $on['saved']['lag.dynamic-distance.enabled'] === false && $on['saved']['lag.dynamic-distance.lower-above-mspt'] === ['float' => '45.0'] && $on['saved']['lag.entity-clearer.chunk-limits.items'] === 300 && $on['missing'] === [], json_encode($on['saved']));
+$off = WarSettings::restore($on['content'], json_decode(json_encode($on['saved']), true)); // through JSON, as the panel stores it
 check('war: ending puts the file back exactly', $off['content'] === $reef && $off['missing'] === [], $off['content']);
 $partial = WarSettings::apply("lag:\n  dynamic-distance:\n    enabled: true\n", $changes);
 check('war: settings the file doesn\'t have are reported, not invented', in_array('lag.entity-clearer.scheduled.enabled', $partial['missing'], true) && !str_contains($partial['content'], 'entity-clearer') && $partial['saved'] === ['lag.dynamic-distance.enabled' => true]);

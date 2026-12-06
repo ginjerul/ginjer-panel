@@ -103,7 +103,7 @@ final class WarSettings
      * Sets the values in a YAML file and returns what they were.
      *
      * @param  array<string, bool|int|float>  $changes
-     * @return array{content: string, saved: array<string, bool|int|float|string>, missing: list<string>}
+     * @return array{content: string, saved: array<string, bool|int|string|array{float: string}>, missing: list<string>}
      */
     public static function apply(string $yaml, array $changes): array
     {
@@ -112,7 +112,10 @@ final class WarSettings
         $saved = [];
         foreach ($changes as $path => $value) {
             $old = self::get($parsed, $path);
-            if (is_scalar($old)) {
+            if (is_float($old)) {
+                // a float kept as text: stored as JSON, 45.0 would come back as 45
+                $saved[$path] = ['float' => Yaml::dump($old)];
+            } elseif (is_scalar($old)) {
                 $saved[$path] = $old;
             }
             $editor->set($path, $value);
@@ -124,14 +127,14 @@ final class WarSettings
     /**
      * Puts saved values back.
      *
-     * @param  array<string, bool|int|float|string>  $saved
+     * @param  array<string, bool|int|string|array{float: string}>  $saved
      * @return array{content: string, missing: list<string>}
      */
     public static function restore(string $yaml, array $saved): array
     {
         $editor = new YamlScalarEditor($yaml);
         foreach ($saved as $path => $value) {
-            $editor->set($path, $value);
+            $editor->set($path, is_array($value) ? (float) ($value['float'] ?? 0) : $value);
         }
 
         return ['content' => $editor->content(), 'missing' => $editor->missing()];
