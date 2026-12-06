@@ -143,6 +143,10 @@ Http::fake(function (Request $request) use (&$fs, &$state, &$log, &$names, &$fai
                 return $ok(['errors' => [['detail' => 'Server must be online in order to send commands.']]], 502);
             }
             $log[] = "command {$names[$uuid]} " . implode(' + ', $data['commands']);
+            if (str_contains(implode(' ', $data['commands']), 'spark profiler start') && str_contains(implode(' ', $data['commands']), '--save-to-file') && !($GLOBALS['sparkWritesNothing'] ?? false)) {
+                // spark writes its profile when the timeout is over
+                $fs[$uuid]['plugins/spark/profile-2026-12-06_18.40.00.sparkprofile'] = file_get_contents(__DIR__ . '/fixtures/spark-sample.sparkprofile');
+            }
 
             return $ok('', 204);
         case $rest === '/files/compress':
@@ -784,6 +788,147 @@ try {
     $netRow = collect($capacity->networks($nodeRows->values()->all()))->firstWhere('network', 'ops-net');
     $expected = min(intdiv($opsNode['memory']['free'], 4096), intdiv($opsNode['disk']['free'], 10000), $opsNode['ports']);
     check('capacity: how many more shards of the usual size fit', $netRow !== null && $netRow['memory'] === 4096 && ($expected > 0 ? in_array("ops-node ($expected)", $netRow['fits'], true) : !collect($netRow['fits'])->contains(fn ($f) => str_starts_with($f, 'ops-node'))), json_encode([$netRow, $expected]));
+
+    // ---------------- TPS and tick time, and the plugin advisor
+    $metrics = app(\Ginjer\Network\Services\Perf\ServerMetrics::class);
+    $fresh = ['generated' => now()->getTimestampMs() - 3000, 'tps' => ['1m' => 19.8, '5m' => 19.5, '15m' => 19.9], 'mspt' => 31.2, 'mspt_1m_avg' => 30.0, 'mspt_1m_max' => 66.0, 'players' => 9, 'entities' => 4000,
+        'tile_entities' => 800, 'loaded_chunks' => 1500, 'memory_used_mb' => 2000, 'memory_max_mb' => 4096, 'view_distance' => 8, 'simulation_distance' => 6];
+    $fs[$east->uuid]['reef-metrics.json'] = json_encode($fresh);
+    $reefNow = $metrics->reef($east);
+    check('metrics: what Reef wrote a few seconds ago', $reefNow !== null && $reefNow['tps']['5m'] === 19.5 && $reefNow['age'] <= 10, json_encode($reefNow));
+    $fs[$east->uuid]['reef-metrics.json'] = json_encode(['generated' => now()->getTimestampMs() - 600000] + $fresh);
+    check('metrics: a file from ten minutes ago is from a server that isn\'t running', $metrics->reef($east) === null);
+    unset($fs[$east->uuid]['reef-metrics.json']);
+    check('metrics: no file means not Reef', $metrics->reef($east) === null);
+    \Ginjer\Network\Models\ShardMetric::where('network_id', $network->id)->delete();
+    foreach (range(1, 8) as $m) {
+        \Ginjer\Network\Models\ShardMetric::create(['network_id' => $network->id, 'shard' => 'east', 'recorded_at' => now()->subMinutes($m), 'tps' => 16.5, 'mspt' => 64.0, 'players' => 25]);
+        \Ginjer\Network\Models\ShardMetric::create(['network_id' => $network->id, 'shard' => 'west', 'recorded_at' => now()->subMinutes($m), 'tps' => 20.0, 'mspt' => 12.0, 'players' => 5]);
+    }
+    $fs[$east->uuid]['reef-metrics.json'] = json_encode($fresh);
+    $window = $metrics->window($east);
+    check('metrics: a shard\'s minutes from the panel plus what its Reef adds', $window['samples'] === 8 && $window['tps_avg'] === 16.5 && $window['mspt_avg'] === 64.0 && $window['entities'] === 4000 && $window['view'] === 8, json_encode($window));
+    check('metrics: and the suggestions from them', array_column(\Ginjer\Network\Services\Perf\Diagnosis::suggest($window), 'id') === ['lagging'] || in_array('lagging', array_column(\Ginjer\Network\Services\Perf\Diagnosis::suggest($window), 'id'), true));
+    $windows = \Ginjer\Network\Services\Perf\NetworkSummary::windows($network->refresh());
+    check('network card: every shard\'s numbers, and east is far busier than west', array_keys($windows) === ['east', 'north', 'west'] && array_column(\Ginjer\Network\Services\Perf\Diagnosis::imbalance($windows), 'id') === ['imbalance']);
+    $summary = (string) \Ginjer\Network\Services\Perf\NetworkSummary::html($network);
+    check('network card: html with the numbers and the way out', str_contains($summary, '16.5') && str_contains($summary, 'Open Rebalance shards'));
+    Cache::flush();
+    $live = \Ginjer\Network\Services\Perf\ServerMetrics::live($network);
+    check('network list: Redis unreachable shows nothing, not an error', $live['shards'] === 3 && $live['reporting'] === 0 && $live['tps'] === null && $live['players'] === 0);
+    unset($fs[$east->uuid]['reef-metrics.json']);
+
+    // the plugin advisor on east, with real jars
+    $makeJar = function (string $yaml): string {
+        $tmp = tempnam(sys_get_temp_dir(), 'jar');
+        $zip = new ZipArchive();
+        $zip->open($tmp, ZipArchive::OVERWRITE);
+        $zip->addFromString('plugin.yml', $yaml);
+        $zip->close();
+        $bytes = (string) file_get_contents($tmp);
+        @unlink($tmp);
+
+        return $bytes;
+    };
+    $eastBefore = $fs[$east->uuid];
+    $fs[$east->uuid]['plugins/Vault.jar'] = $makeJar("name: Vault\nversion: 1.7.3\nmain: a.V\napi-version: 1.13\n");
+    $fs[$east->uuid]['plugins/ChestShop.jar'] = $makeJar("name: ChestShop\nversion: 3.12.2\nmain: a.C\napi-version: 1.13\ndepend: [Vault]\n");
+    $fs[$east->uuid]['plugins/Essentials.jar'] = $makeJar("name: Essentials\nversion: 2.20.1\nmain: a.E\napi-version: 1.13\n");
+    $fs[$east->uuid]['plugins/ClearLag.jar'] = $makeJar("name: ClearLag\nversion: 3.2\nmain: a.L\n");
+    $fs[$east->uuid]['plugins/spark.jar'] = $makeJar("name: spark\nversion: 1.10\nmain: a.S\napi-version: 1.13\n");
+    $fs[$east->uuid]['plugins/nodes-0.1.1.jar'] = $makeJar("name: Nodes\nversion: 0.1.1\nmain: a.N\napi-version: 1.13\n");
+    unset($fs[$east->uuid]['plugins/spark.jar.disabled']);
+    $fs[$east->uuid]['plugins/Essentials/config.yml'] = "# Should Essentials automatically remove AFK status when a player moves?\n# Disable this to reduce server lag.\ncancel-afk-on-move: true\n\nauto-afk: 300\n";
+    $fs[$east->uuid]['plugins/ChestShop/config.yml'] = "# Disable this to improve performance.\nLOG_TO_FILE: true\n";
+    $fs[$east->uuid]['reef.yml'] = 'sharding: {}';
+    $fs[$east->uuid]['version_history.json'] = json_encode(['currentVersion' => 'git-Reef-12 (MC: 1.21.11)']);
+    $fs[$east->uuid]['logs/latest.log'] = "[10:05:00 ERROR]: Could not pass event BlockBreakEvent to ChestShop v3.12.2\njava.lang.NullPointerException: sign\n";
+    $advisor = app(\Ginjer\Network\Services\Plugins\ServerAdvisor::class);
+    $inv = collect($advisor->inventory($east))->keyBy('name');
+    check('advisor: plugins described by their own plugin.yml, switched-off ones too', $inv['ChestShop']['depend'] === ['Vault'] && $inv['ChestShop']['api'] === '1.13' && $inv['ClearLag']['api'] === null && $inv['Nodes']['enabled'], $inv->keys()->toJson());
+    $result = $advisor->analyze($east);
+    $found = collect($result['findings'])->keyBy('id');
+    check('advisor: legacy and Reef-overlap findings from the jars and reef.yml', $found->has('legacy:ClearLag') && $found->has('reef-clearer:ClearLag') && $result['minecraft'] === '1.21.11', $found->keys()->toJson());
+    check('advisor: settings the plugins\' own comments flag, with a value only where the comment says so', collect($result['hints'])->pluck('suggest', 'key')->sortKeys()->all() === ['LOG_TO_FILE' => 'false', 'cancel-afk-on-move' => 'false']);
+    check('advisor: the last check is kept for the page', \Ginjer\Network\Services\Plugins\ServerAdvisor::latest($east)['generated'] === $result['generated']);
+
+    // a profile: spark is asked, the panel finds the new file by listing the folder, reads it, deletes it
+    $log = [];
+    app()->call([new \Ginjer\Network\Jobs\RunPluginAdvisor($east->id, $user->id, 120), 'handle']);
+    $after = \Ginjer\Network\Services\Plugins\ServerAdvisor::latest($east);
+    check('profile: spark was started for the time asked, saving to a file', in_array('command east spark profiler start --timeout 120 --save-to-file', $log, true), json_encode($log));
+    check('profile: read, and the file removed afterwards', ($after['profile']['plugins']['ChestShop']['ms'] ?? 0) === 86.0 && !collect(array_keys($fs[$east->uuid]))->contains(fn ($f) => str_ends_with($f, '.sparkprofile')));
+    $slow = collect($after['findings'])->keyBy('id');
+    check('profile: ChestShop at 21% is a finding that rests on the profile, and its error log', $slow->has('slow:ChestShop') && in_array('spark profile: 22% of the server thread', $slow['slow:ChestShop']['evidence'], true));
+    check('profile: ChestShop has a setting to try first, and may also be switched off since nothing needs it; Vault is needed by ChestShop', $slow['slow:ChestShop']['action']['type'] === 'configure' && $slow['slow:ChestShop']['action']['rules'] === ['LOG_TO_FILE'] && $slow['slow:ChestShop']['disable']['file'] === 'ChestShop.jar' && \Ginjer\Network\Services\Plugins\Advisor::blockedReason($after['plugins'], 'Vault.jar') === 'Not switched off: ChestShop needs it.');
+    check('profile: the notification says how many findings', DB::table('notifications')->where('notifiable_id', $user->id)->get()->pluck('data')->contains(fn ($d) => str_contains($d, 'east: ') && str_contains($d, 'plugin finding')));
+    check('profile: a quick re-check keeps the profile of the last day', \Ginjer\Network\Services\Plugins\ServerAdvisor::latest($east)['profile']['plugins']['ChestShop']['ms'] === 86.0 && ($advisor->analyze($east)['profile']['plugins']['Dynmap']['ms'] ?? 0) === 48.0);
+    $GLOBALS['sparkWritesNothing'] = true;
+    $failure = null;
+    try {
+        $advisor->profile($east, 60);
+    } catch (RuntimeException $exception) {
+        $failure = $exception->getMessage();
+    }
+    $GLOBALS['sparkWritesNothing'] = false;
+    check('profile: when spark writes nothing it says so', $failure !== null && str_contains($failure, 'spark didn\'t write a profile'), (string) $failure);
+
+    // buttons: switching off, changing a setting
+    $actions = app(\Ginjer\Network\Services\Plugins\PluginActions::class);
+    $blocked = null;
+    try {
+        $actions->switch($east, 'Vault.jar', false);
+    } catch (RuntimeException $exception) {
+        $blocked = $exception->getMessage();
+    }
+    check('actions: a plugin another one needs is refused even if the page was out of date', $blocked === 'Not switched off: ChestShop needs it.' && isset($fs[$east->uuid]['plugins/Vault.jar']));
+    $nodesBlocked = null;
+    try {
+        $actions->switch($east, 'nodes-0.1.1.jar', false);
+    } catch (RuntimeException $exception) {
+        $nodesBlocked = $exception->getMessage();
+    }
+    check('actions: the network\'s own plugins are never switched off from here', str_contains((string) $nodesBlocked, 'network setup'));
+    $actions->switch($east, 'ClearLag.jar', false);
+    check('actions: switched off by renaming, nothing deleted', isset($fs[$east->uuid]['plugins/ClearLag.jar.disabled']) && !isset($fs[$east->uuid]['plugins/ClearLag.jar']) && \Ginjer\Network\Services\Plugins\ServerAdvisor::latest($east) === null);
+    $actions->switch($east, 'ClearLag.jar.disabled', true);
+    check('actions: and back on', isset($fs[$east->uuid]['plugins/ClearLag.jar']));
+
+    $original = $fs[$east->uuid]['plugins/Essentials/config.yml'];
+    $set = $actions->setSetting($east, 'plugins/Essentials/config.yml', 'cancel-afk-on-move', 'off', false, $user->id);
+    check('actions: a setting changed, one line, comments kept', $set['changed'] === ['east'] && $fs[$east->uuid]['plugins/Essentials/config.yml'] === str_replace('cancel-afk-on-move: true', 'cancel-afk-on-move: false', $original));
+    check('actions: backed up first, and undone with the optimizer\'s undo', app(\Ginjer\Network\Services\Optimizer\ServerOptimizer::class)->lastBackup($east)?->files['plugins/Essentials/config.yml'] === $original && app(\Ginjer\Network\Services\Optimizer\ServerOptimizer::class)->revert($east) === 1 && $fs[$east->uuid]['plugins/Essentials/config.yml'] === $original);
+    $refused = null;
+    try {
+        $actions->setSetting($east, 'plugins/Essentials/config.yml', 'auto-afk', 'soon', false, $user->id);
+    } catch (RuntimeException $exception) {
+        $refused = $exception->getMessage();
+    }
+    check('actions: a wrong kind of value is refused and nothing is written', $refused === 'This setting is a whole number.' && $fs[$east->uuid]['plugins/Essentials/config.yml'] === $original);
+    $notYml = null;
+    try {
+        $actions->setSetting($east, 'server.properties', 'motd', 'x', false, $user->id);
+    } catch (RuntimeException $exception) {
+        $notYml = $exception->getMessage();
+    }
+    check('actions: only .yml files in plugins/', str_contains((string) $notYml, '.yml'));
+
+    // on every shard: a file Config sync keeps the same is changed at its source and synced
+    $fs[$west->uuid]['plugins/Essentials/config.yml'] = $original;
+    $fs[$north->uuid]['plugins/Essentials/config.yml'] = $original;
+    $network->update(['synced_files' => 'plugins/Essentials/config.yml', 'sync_source_server_id' => $west->id]);
+    $log = [];
+    $all = $actions->setSetting($east, 'plugins/Essentials/config.yml', 'auto-afk', '600', true, $user->id);
+    check('actions: on every shard, a synced file is changed at the source and synced out', $all['changed'] === ['west'] && str_contains((string) $all['note'], 'Config sync') && str_contains($fs[$west->uuid]['plugins/Essentials/config.yml'], 'auto-afk: 600')
+        && str_contains($fs[$east->uuid]['plugins/Essentials/config.yml'], 'auto-afk: 600') && str_contains($fs[$north->uuid]['plugins/Essentials/config.yml'], 'auto-afk: 600'), json_encode([$all, $fs[$east->uuid]['plugins/Essentials/config.yml']]));
+    $network->update(['synced_files' => null, 'sync_source_server_id' => null]);
+    $fs[$east->uuid]['plugins/Essentials/config.yml'] = $original;
+    $each = $actions->setSetting($east, 'plugins/Essentials/config.yml', 'auto-afk', '120', true, $user->id);
+    check('actions: not synced, every shard that has the file is changed', collect($each['changed'])->sort()->values()->all() === ['east', 'north', 'west'] && str_contains($fs[$north->uuid]['plugins/Essentials/config.yml'], 'auto-afk: 120'));
+    check('actions: the network\'s activity log has it', \Ginjer\Network\Models\NetworkEvent::where('network_id', $network->id)->where('kind', 'settings')->exists() && \Ginjer\Network\Models\NetworkEvent::where('network_id', $network->id)->where('kind', 'plugins')->where('title', 'like', 'ClearLag%')->exists());
+    $fs[$east->uuid] = $eastBefore;
+    unset($fs[$west->uuid]['plugins/Essentials/config.yml'], $fs[$north->uuid]['plugins/Essentials/config.yml']);
+    \Ginjer\Network\Models\ShardMetric::where('network_id', $network->id)->delete();
 
     // ---------------- Chunky and spark
     $tools = app(\Ginjer\Network\Services\Ops\ServerTools::class);

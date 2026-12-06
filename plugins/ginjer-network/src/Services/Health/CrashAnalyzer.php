@@ -50,6 +50,7 @@ final class CrashAnalyzer
             '/Could not pass event (\w+) to ([\w.-]+)/' => fn ($m) => [$m[2], "while handling {$m[1]}"],
             '/Error occurred while enabling ([\w.-]+)/' => fn ($m) => [$m[1], 'while it was starting'],
             '/Plugin ([\w.-]+) v[\S]* generated an exception while executing task/' => fn ($m) => [$m[1], 'in one of its scheduled tasks'],
+            '/Task #\d+ for ([\w.-]+) v\S* generated an exception/' => fn ($m) => [$m[1], 'in one of its scheduled tasks'], // Paper's wording
             '/Exception encountered when loading plugin: ([\w.-]+)/' => fn ($m) => [$m[1], 'while loading'],
             '/Unhandled exception executing command \'([^\']*)\' in plugin ([\w.-]+)/' => fn ($m) => [$m[2], "running /{$m[1]}"],
         ];

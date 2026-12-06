@@ -42,6 +42,8 @@ Under **Ginjer → Networks** in the admin area, a network groups the servers th
 - **Rehearse a rebalance:** makes a test copy and rebalances the copy to the proposed borders, so you can walk the new borders before applying them to the real network.
 - **Schedules** (Tools menu): console commands at a time of day or every few minutes, on chosen weekdays, on every shard, the proxy or both. Use them for announcements like "the war starts in 1 hour" every Saturday at 18:00. Offline servers skip it, and a schedule no server could run shows in the activity log.
 - **Public status page:** turn it on under **Public status page** on the network. Players get an address (no login) showing whether each shard is up, players online, uptime over 24 hours and 7 days, and outages this week. It's also available as JSON, for a Discord bot or a website. It shows no server names, addresses or error details, and it's cached for 30 seconds.
+- **TPS and tick time everywhere:** the network list has TPS, tick time and players per network (the worst shard, from the Nodes heartbeat in Redis, so a long list costs no Wings calls). A **Right now** card on each network shows every shard's TPS, tick time (milliseconds per tick; 50 is the limit for 20 TPS), slowest minute and players.
+- **Suggestions from those numbers:** it only judges a few minutes of data, never one slow tick. It says when a server is running behind, has little headroom, stutters, carries far more than the other shards, has many entities or block entities, or runs high view and simulation distances, and each suggestion links to the tool that fixes it: the plugin advisor, lag hotspots, the Performance settings or Rebalance shards.
 - **Promote now:** runs `nda shards promote` on a follower when the leader is down.
 - **Velocity servers:** the `[servers]` lines for the proxy's `velocity.toml`. With a proxy in the network, **Push config** writes them for you. It also keeps every comment, puts the leader first in `try`, drops the sample forced hosts that would stop Velocity from starting, sets forwarding to `modern`, and gives every shard the proxy's `forwarding.secret` (through the egg's `VELOCITY_SECRET` and in `paper-global.yml`). Shards on the proxy's node that listen on every interface are reached through Wings' Docker gateway (`GINJER_NETWORK_DOCKER_GATEWAY`, default `172.18.0.1`), and shards on other nodes through their node's address.
 
@@ -111,11 +113,15 @@ Settings (optional, in the panel's `.env`):
 
 ## Server pages
 
-The plugin also adds two pages to every server's own panel. Both need the "file update" permission on that server.
+The plugin also adds pages to every server's own panel. They need the "file update" permission on that server.
 
 ### Performance
 
-Reads the server's `server.properties`, `bukkit.yml`, `spigot.yml`, `config/paper-world-defaults.yml`, `reef.yml`, Nodes' `config.yml` and Java start-up flags. For each recommended setting it shows the current value, the recommended one and why.
+At the top, **Right now** shows the server's TPS, tick time, slowest minute, players, entities, block entities and loaded chunks, with the suggestions above. For a shard the panel's own minutes are used. For any other Reef server, the numbers come from `reef-metrics.json`, which Reef writes every 5 seconds (it needs a Reef build from after this was added: use **Update shards**).
+
+![Right now on the Performance page: running behind, with the way to each fix](docs/screenshots/performance-live.png)
+
+Below that it reads the server's `server.properties`, `bukkit.yml`, `spigot.yml`, `config/paper-world-defaults.yml`, `reef.yml`, Nodes' `config.yml` and Java start-up flags. For each recommended setting it shows the current value, the recommended one and why.
 
 - **Balanced** only changes things players barely notice. Examples: smoother auto-saves, capped junk entities per chunk, faster explosions and redstone, item merging, Aikar's garbage collector flags.
 - **Performance** also trades some gameplay for speed: shorter view and simulation distance, lower mob limits, brainless spawner mobs and so on. Every change players may notice is marked.
@@ -135,6 +141,21 @@ The setting names and defaults were checked against the source of Paper 1.21.11 
 Both install the plugin from Modrinth the first time; restart the server so it loads, then use them.
 
 ![The Tools menu on the Performance page](docs/screenshots/network-tools.png)
+
+### Plugin advisor
+
+Looks at the server's plugins and says what to update, change the settings of or switch off. **Check plugins** reads every jar's own `plugin.yml`, the log and the plugins' config files. **Profile it** records a 1, 2 or 5 minute spark profile of the server thread (installing spark the first time) and works out how much of the tick each plugin used. Every suggestion shows the evidence it rests on:
+
+- **Tick time per plugin**, from a profile: a plugin is charged for its own code and for what it waits on (a database call), not for the server calling it. Over 5% is mentioned, over 25% is serious. The profile is read from the file spark saves (`plugins/spark/profile-*.sparkprofile`), then deleted. The reader was checked against a profile built with Google's protobuf library from spark's own `.proto` files (`tests/fixtures/make-spark-sample.py`), not only against this panel's own code.
+- **Errors in the log** per plugin (Paper's own wording: "Could not pass event ... to ...", "Error occurred while enabling ...", "Task #... generated an exception"), and plugins that failed to start.
+- **What the plugin says about itself:** a required plugin that isn't there (or is only switched off: switch it back on), an `api-version` newer than the server (Paper refuses to load it), no `api-version` or one from before 1.13 (Paper then loads its legacy material support), two jars of the same plugin, and a ClearLag-style plugin next to Reef's own entity clearer.
+- **Settings the plugin's own config flags as performance-related:** any plugin's `config.yml` is read, and a setting whose comment talks about lag, TPS, CPU or performance is listed with the author's words. A value is only proposed when the comment says so outright about a true/false setting (EssentialsX's `cancel-afk-on-move`: "Disable this to reduce server lag."). Numbers and everything else are shown, and **Change…** lets you decide.
+
+Nothing here is a list of "bad plugins". **Switch off** renames the jar to `.disabled` (nothing is deleted, and the Plugins page switches it back). It's never offered for a plugin that another plugin needs, nor for Nodes, GinjerMap, Reef or spark, and the panel checks again when you press the button. Updates for plugins found on Modrinth, Hangar or SpigotMC are on the network's Plugin updates page, and the advisor mentions them.
+
+**Change a setting** edits one value of any plugin's `.yml` config: pick the plugin, the file and the setting (dots for sections), see what it is now, and set it. The type comes from the current value (true/false, whole number, number or text). Comments and the order of the file stay exactly as they are, and the result is parsed again and compared with the old file: if the edit would change anything but that one value, it's refused and nothing is written. Lists, empty sections and files other than `.yml` are refused with a pointer to the file manager. The file is backed up first (**Undo last change**). With the network permission, **On every shard** changes it on all shards, and if Config sync keeps that file the same, it's changed on the sync's source shard and synced so the next sync doesn't undo it.
+
+![The plugin advisor: where the tick time went, findings with their evidence, and settings the plugins flag](docs/screenshots/plugin-advisor.png)
 
 ### Lag hotspots
 

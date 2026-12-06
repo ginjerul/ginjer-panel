@@ -20,6 +20,13 @@ use Ginjer\Network\Services\Rebalance\LoadSampler;
 use Ginjer\Network\Services\Rebalance\Rebalancer;
 use Ginjer\Network\Services\Rebalance\ShardMap;
 use Ginjer\Network\Services\Ops\ScheduleRules;
+use Ginjer\Network\Services\Perf\Diagnosis;
+use Ginjer\Network\Services\Plugins\Advisor;
+use Ginjer\Network\Services\Plugins\ConfigHints;
+use Ginjer\Network\Services\Plugins\LogScan;
+use Ginjer\Network\Services\Plugins\PluginMeta;
+use Ginjer\Network\Services\Plugins\SettingEdit;
+use Ginjer\Network\Services\Plugins\SparkProfile;
 use Illuminate\Support\Carbon;
 
 spl_autoload_register(function ($class) {
@@ -183,6 +190,169 @@ $zip->close();
 check('versions: name and version from plugin.yml', PluginUpdates::readJar((string) file_get_contents($tmp)) === ['name' => 'CoolPlugin', 'version' => '1.4.2']);
 @unlink($tmp);
 check('versions: not a jar', PluginUpdates::readJar('nope') === ['name' => '', 'version' => '']);
+
+
+// ---------------- TPS and tick time: what to suggest
+$min = fn (float $tps, float $mspt, int $n = 10) => array_fill(0, $n, ['tps' => $tps, 'mspt' => $mspt, 'players' => 20]);
+$ids = fn (array $w) => array_column(Diagnosis::suggest($w), 'id');
+check('diagnosis: a few minutes of data are needed, one slow tick says nothing', $ids(Diagnosis::window($min(12.0, 80.0, 2), null)) === ['collecting']);
+check('diagnosis: a healthy server gets no suggestion', Diagnosis::suggest(Diagnosis::window($min(20.0, 18.0), null)) === []);
+check('diagnosis: behind means profile it', $ids(Diagnosis::window($min(15.5, 62.0), null)) === ['lagging']);
+check('diagnosis: 20 TPS but 40 ms ticks: little headroom', $ids(Diagnosis::window($min(20.0, 41.0), null)) === ['tight']);
+$spiky = array_merge($min(20.0, 12.0, 9), [['tps' => 20.0, 'mspt' => 180.0, 'players' => 20]]);
+check('diagnosis: a calm average with one huge tick is a stutter', $ids(Diagnosis::window($spiky, null)) === ['spikes'] || $ids(Diagnosis::window($spiky, null)) === []);
+$reef = ['tps' => ['1m' => 19.0, '5m' => 17.2, '15m' => 18.0], 'mspt' => 40, 'mspt_1m_avg' => 58.0, 'mspt_1m_max' => 120.0, 'players' => 12, 'entities' => 9500, 'tile_entities' => 4500,
+    'loaded_chunks' => 3000, 'memory_used_mb' => 3900, 'memory_max_mb' => 4000, 'view_distance' => 10, 'simulation_distance' => 10];
+$w = Diagnosis::window([], $reef);
+check('diagnosis: a server that isn\'t a shard uses what Reef wrote', $w['tps_avg'] === 17.2 && $w['mspt_avg'] === 58.0 && $w['entities'] === 9500 && $w['view'] === 10);
+check('diagnosis: lag with many entities, many block entities, big distances and a full heap points at each tool', $ids($w) === ['lagging', 'entities', 'tiles', 'distances', 'heap'], json_encode($ids($w)));
+check('diagnosis: entities don\'t matter while it keeps up', !in_array('entities', $ids(Diagnosis::window($min(20.0, 10.0), ['entities' => 20000, 'players' => 5] + $reef)), true));
+check('diagnosis: every suggestion names the tool', collect(Diagnosis::suggest($w))->every(fn ($s) => in_array($s['action'], ['profile', 'optimizer', 'hotspots', 'memory'], true)));
+$imbalanced = ['a' => Diagnosis::window($min(20.0, 52.0), null), 'b' => Diagnosis::window($min(20.0, 11.0), null), 'c' => Diagnosis::window($min(20.0, 9.0), null)];
+check('diagnosis: one shard far busier than the rest suggests rebalancing', array_column(Diagnosis::imbalance($imbalanced), 'id') === ['imbalance'] && str_contains(Diagnosis::imbalance($imbalanced)[0]['title'], 'a '));
+check('diagnosis: evenly loaded shards don\'t', Diagnosis::imbalance(['a' => Diagnosis::window($min(20.0, 30.0), null), 'b' => Diagnosis::window($min(20.0, 33.0), null)]) === []);
+
+// ---------------- what a plugin jar says about itself
+$yml = "name: ChestShop\nversion: '3.12.2'\nmain: com.acrobot.chestshop.ChestShop\napi-version: 1.13\ndepend: [Vault]\nsoftdepend:\n  - Essentials\nauthor: Acrobot\n";
+$meta = PluginMeta::parse(null, $yml);
+check('plugin.yml: name, version, api, dependencies, author', $meta === ['name' => 'ChestShop', 'version' => '3.12.2', 'api' => '1.13', 'main' => 'com.acrobot.chestshop.ChestShop', 'depend' => ['Vault'], 'softdepend' => ['Essentials'], 'authors' => ['Acrobot']], json_encode($meta));
+$paperYml = "name: Cool\nversion: 2.0\nmain: a.B\napi-version: '1.21'\ndependencies:\n  server:\n    Vault:\n      load: BEFORE\n      required: true\n    PlaceholderAPI:\n      load: BEFORE\n      required: false\n";
+$paper = PluginMeta::parse($paperYml, null);
+check('paper-plugin.yml: required and optional server dependencies', $paper['depend'] === ['Vault'] && $paper['softdepend'] === ['PlaceholderAPI'] && $paper['api'] === '1.21', json_encode($paper));
+check('plugin.yml: no name means no plugin', PluginMeta::parse(null, "version: 1\n") === null && PluginMeta::parse(null, null) === null);
+check('plugin.yml: tabs and odd quoting still give the name', PluginMeta::parse(null, "name: Odd\n\tbad: [\nversion: 1.0\n")['name'] === 'Odd');
+check('api-version: none or before 1.13 is legacy, 1.13 and later isn\'t', PluginMeta::isLegacyApi(null) && PluginMeta::isLegacyApi('1.12') && PluginMeta::isLegacyApi('') && !PluginMeta::isLegacyApi('1.13') && !PluginMeta::isLegacyApi('1.21'));
+check('api-version: newer than the server\'s Minecraft', PluginMeta::apiNewerThan('1.22', '1.21.11') && !PluginMeta::apiNewerThan('1.21', '1.21.11') && !PluginMeta::apiNewerThan('1.20', '1.21.11') && !PluginMeta::apiNewerThan(null, '1.21') && !PluginMeta::apiNewerThan('1.22', null));
+
+// ---------------- the log (messages in the shapes Paper writes them)
+$log = <<<'LOG'
+[10:00:01 INFO]: Enabling ChestShop v3.12.2
+[10:00:02 ERROR]: Error occurred while enabling BrokenPlug v1.0 (Is it up to date?)
+java.lang.NoClassDefFoundError: org/bukkit/NoSuchThing
+	at com.broken.plug.Main.onEnable(Main.java:20)
+	at org.bukkit.plugin.java.JavaPlugin.setEnabled(JavaPlugin.java:100)
+[10:00:03 INFO]: Disabling BrokenPlug v1.0
+[10:05:00 ERROR]: Could not pass event BlockBreakEvent to ChestShop v3.12.2
+java.lang.NullPointerException: Cannot invoke "Sign.getLines()"
+	at com.example.shop.ShopListener.onBreak(ShopListener.java:10)
+[10:05:01 ERROR]: Could not pass event BlockBreakEvent to ChestShop v3.12.2
+java.lang.NullPointerException: again
+[10:06:00 WARN]: [Dynmap] Tile render queue is 2000 long
+[10:06:01 WARN]: [Dynmap] Tile render queue is 2100 long
+[10:07:00 ERROR]: Task #42 for ChatPlus v1.2 generated an exception
+java.lang.IllegalStateException: no
+[10:08:00 WARN]: Can't keep up! Is the server overloaded? Running 2140ms or 42 ticks behind
+[10:08:10 WARN]: Can't keep up! Is the server overloaded? Running 3000ms or 60 ticks behind
+[10:09:00 ERROR]: Something with no plugin in it at all
+	at net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:1)
+LOG;
+$scan = LogScan::scan($log, ['ChestShop', 'BrokenPlug', 'Dynmap', 'ChatPlus']);
+check('log: errors counted per plugin, from the event, the task and the stack', ($scan['errors']['ChestShop']['count'] ?? 0) === 2 && ($scan['errors']['ChatPlus']['count'] ?? 0) === 1 && ($scan['errors']['BrokenPlug']['count'] ?? 0) === 1, json_encode($scan));
+check('log: the first message of a plugin is kept', str_contains($scan['errors']['ChestShop']['first'], 'Could not pass event BlockBreakEvent'));
+check('log: "[Plugin]" warnings are counted, and falling behind', ($scan['warnings']['Dynmap'] ?? 0) === 2 && $scan['behind'] === 2);
+check('log: a plugin that failed to start, with why', str_contains($scan['enable_failed']['BrokenPlug'] ?? '', 'NoClassDefFoundError'), json_encode($scan['enable_failed']));
+check('log: an error with no plugin in it is counted as nobody\'s', $scan['unattributed_errors'] === 1);
+
+// ---------------- the advisor
+$p = fn (string $name, string $file, array $more = []) => $more + ['name' => $name, 'file' => $file, 'enabled' => true, 'version' => '1.0', 'api' => '1.21', 'depend' => [], 'softdepend' => []];
+$plugins = [
+    $p('Vault', 'Vault.jar'),
+    $p('ChestShop', 'ChestShop.jar', ['depend' => ['Vault']]),
+    $p('Dynmap', 'dynmap.jar'),
+    $p('Nodes', 'nodes-0.1.jar'),
+    $p('OldTimer', 'OldTimer.jar', ['api' => null]),
+    $p('FromTheFuture', 'Future.jar', ['api' => '1.30']),
+    $p('NeedsMissing', 'NeedsMissing.jar', ['depend' => ['Ghost']]),
+    $p('NeedsOff', 'NeedsOff.jar', ['depend' => ['SwitchedOff']]),
+    $p('SwitchedOff', 'SwitchedOff.jar.disabled', ['enabled' => false]),
+    $p('Twice', 'Twice-1.0.jar', ['version' => '1.0']),
+    $p('Twice', 'Twice-2.0.jar', ['version' => '2.0']),
+    $p('ClearLag', 'ClearLag.jar'),
+    $p('BrokenPlug', 'BrokenPlug.jar'),
+];
+$profile = ['plugins' => ['ChestShop' => ['ms' => 86.0, 'share' => 0.215, 'per_tick' => 3.58], 'Dynmap' => ['ms' => 48.0, 'share' => 0.12, 'per_tick' => 2.0], 'Vault' => ['ms' => 4.0, 'share' => 0.01, 'per_tick' => 0.2]], 'ticks' => 24, 'seconds' => 60];
+$advice = collect(Advisor::advise($plugins, $scan, $profile, ['mc' => '1.21.11', 'reef' => true, 'rules' => ['dynmap' => ['render-interval']], 'updates' => ['ChestShop.jar' => ['latest' => '3.13', 'status' => 'update']]]))->keyBy('id');
+check('advisor: where the time goes, with the evidence', ($advice['slow:ChestShop']['level'] ?? '') === 'warning' && str_contains($advice['slow:ChestShop']['title'], '22%') && in_array('spark profile: 22% of the server thread', $advice['slow:ChestShop']['evidence'], true) && str_contains($advice['slow:ChestShop']['detail'], '3.13'), json_encode($advice['slow:ChestShop'] ?? null));
+check('advisor: a plugin under 5% isn\'t mentioned', !$advice->has('slow:Vault'));
+check('advisor: a plugin the panel knows settings for gets them offered', ($advice['slow:Dynmap']['action']['type'] ?? '') === 'configure' && $advice['slow:Dynmap']['action']['rules'] === ['render-interval']);
+check('advisor: a heavy plugin nothing needs can be switched off', ($advice['slow:ChestShop']['action']['type'] ?? '') === 'disable' && $advice['slow:ChestShop']['action']['file'] === 'ChestShop.jar');
+$heavyVault = Advisor::advise($plugins, $scan, ['plugins' => ['Vault' => ['ms' => 120.0, 'share' => 0.3, 'per_tick' => 5.0]], 'ticks' => 24, 'seconds' => 60], ['mc' => '1.21.11']);
+$vault = collect($heavyVault)->firstWhere('id', 'slow:Vault');
+check('advisor: a heavy plugin others need is flagged but not offered for switching off, with the reason', $vault['level'] === 'danger' && $vault['action'] === null && $vault['blocked'] === 'Not switched off: ChestShop needs it.', json_encode($vault));
+check('advisor: a plugin others depend on is never offered for switching off', Advisor::blockedReason($plugins, 'Vault.jar') === 'Not switched off: ChestShop needs it.' && Advisor::blockedReason($plugins, 'ChestShop.jar') === null);
+check('advisor: nor the plugins the network runs on', str_contains((string) Advisor::blockedReason($plugins, 'nodes-0.1.jar'), 'network setup'));
+check('advisor: failed to start is danger and can be switched off', $advice['enable-failed:BrokenPlug']['level'] === 'danger' && $advice['enable-failed:BrokenPlug']['action']['type'] === 'disable' && str_contains($advice['enable-failed:BrokenPlug']['detail'], 'NoClassDefFoundError'));
+check('advisor: a few errors are a warning without a switch-off, many are danger', !$advice->has('errors:ChestShop') && $advice->has('slow:ChestShop'));
+$many = Advisor::advise([$p('Noisy', 'Noisy.jar')], ['errors' => ['Noisy' => ['count' => 40, 'first' => 'boom']], 'warnings' => [], 'enable_failed' => [], 'behind' => 0], null);
+check('advisor: 40 errors is danger and offers switching off', $many[0]['level'] === 'danger' && $many[0]['action']['type'] === 'disable' && str_contains($many[0]['detail'], 'boom'));
+check('advisor: an api-version newer than the server is danger', $advice['api-too-new:FromTheFuture']['level'] === 'danger' && str_contains($advice['api-too-new:FromTheFuture']['detail'], 'Unsupported API version'));
+check('advisor: a plugin with no api-version is told as legacy, plainly', $advice['legacy:OldTimer']['level'] === 'info' && str_contains($advice['legacy:OldTimer']['detail'], 'legacy material support') && $advice['legacy:OldTimer']['evidence'] === ['plugin.yml: no api-version']);
+check('advisor: a plugin that can\'t be read isn\'t called legacy', !collect(Advisor::advise([$p('Mystery', 'Mystery.jar', ['api' => null, 'described' => false])], ['errors' => [], 'warnings' => [], 'enable_failed' => [], 'behind' => 0], null))->contains(fn ($f) => str_starts_with($f['id'], 'legacy')));
+check('advisor: a missing dependency, and one that is only switched off (switch it on)', $advice['missing-dependency:NeedsMissing:Ghost']['action'] === null && ($advice['missing-dependency:NeedsOff:SwitchedOff']['action']['type'] ?? '') === 'enable' && $advice['missing-dependency:NeedsOff:SwitchedOff']['action']['file'] === 'SwitchedOff.jar.disabled');
+check('advisor: two jars of one plugin, the older one to switch off', ($advice['duplicate:Twice']['action']['file'] ?? '') === 'Twice-1.0.jar', json_encode($advice['duplicate:Twice'] ?? null));
+check('advisor: ClearLag next to Reef\'s own clearer', ($advice['reef-clearer:ClearLag']['action']['type'] ?? '') === 'disable' && str_contains($advice['reef-clearer:ClearLag']['detail'], 'lag.entity-clearer'));
+check('advisor: not without Reef', !collect(Advisor::advise($plugins, $scan, null, ['mc' => '1.21.11', 'reef' => false]))->contains(fn ($f) => str_starts_with($f['id'], 'reef-clearer')));
+check('advisor: worst first', Advisor::advise($plugins, $scan, $profile, ['mc' => '1.21.11', 'reef' => true])[0]['level'] === 'danger');
+
+// ---------------- a spark profile, built with Google's protobuf library from spark's own .proto files
+$prof = SparkProfile::analyze((string) file_get_contents(__DIR__ . '/fixtures/spark-sample.sparkprofile'));
+check('spark profile: the server thread, 60 seconds, 24 ticks, 400 ms', $prof !== null && $prof['thread'] === 'Server thread' && $prof['seconds'] === 60 && $prof['ticks'] === 24 && $prof['total_ms'] === 400.0, json_encode($prof));
+check('spark profile: each plugin gets its own time, including what it waits on (86 ms and 48 ms)', $prof['plugins']['ChestShop']['ms'] === 86.0 && $prof['plugins']['Dynmap']['ms'] === 48.0 && array_keys($prof['plugins']) === ['ChestShop', 'Dynmap']);
+check('spark profile: as a share of the server thread and per tick', $prof['plugins']['ChestShop']['share'] === 0.215 && $prof['plugins']['Dynmap']['share'] === 0.12 && $prof['plugins']['ChestShop']['per_tick'] === 3.583);
+check('spark profile: the other thread is ignored although it is busier', !isset($prof['plugins']['ChatPlus']));
+check('spark profile: the hottest method of a plugin', $prof['plugins']['ChestShop']['hot'][0] === ['method' => 'java.sql.PreparedStatement.executeQuery', 'ms' => 30.0]);
+check('spark profile: what spark recorded about the server', $prof['tps']['5m'] === 19.9 && $prof['mspt']['1m_max'] === 88.0 && $prof['players'] === 37 && $prof['entities'] === 9120 && $prof['platform'] === 'Paper' && $prof['minecraft'] === '1.21.11');
+check('spark profile: a gzipped copy reads the same', SparkProfile::analyze(gzencode((string) file_get_contents(__DIR__ . '/fixtures/spark-sample.sparkprofile')))['plugins']['ChestShop']['ms'] === 86.0);
+check('spark profile: not a profile, or cut short, is refused and never crashes', SparkProfile::analyze('hello world') === null && SparkProfile::analyze('') === null && SparkProfile::analyze(substr((string) file_get_contents(__DIR__ . '/fixtures/spark-sample.sparkprofile'), 0, 300)) !== false);
+
+// ---------------- settings a plugin's own comments flag (excerpt of EssentialsX's real config.yml, GPL-3.0)
+$ess = <<<'YML'
+# This defines how many times per second Essentials signs can be interacted with per player.
+# Values should be between 1-20, with 20 being virtually no lag protection.
+# Lower numbers will reduce the possibility of lag, but may annoy players.
+sign-use-per-second: 4
+
+# Should Essentials automatically remove AFK status when a player moves?
+# Players will exit AFK on chat or command use, regardless of this setting.
+# Disable this to reduce server lag.
+cancel-afk-on-move: true
+
+# How long a player has to be idle before AFK, in seconds.
+auto-afk: 300
+
+# PlaceholderAPI Version: ${version}
+# Issues: https://github.com/PlaceholderAPI/PlaceholderAPI/issues
+# If you're seeing performance issues with plugins that use component replacement, switch the replacer
+check_updates: true
+
+general:
+  # Enable this to improve performance on big servers.
+  fast-mode: false
+  # Disable this and chat is faster.
+  debug: false
+
+disabled-commands:
+  #- nick
+YML;
+$hints = collect(ConfigHints::scan($ess))->keyBy('key');
+check('config hints: the settings whose comments talk about lag or performance', $hints->keys()->sort()->values()->all() === ['cancel-afk-on-move', 'general.fast-mode', 'sign-use-per-second'], $hints->keys()->toJson());
+check('config hints: the author\'s words come with it', str_contains($hints['cancel-afk-on-move']['comment'], 'Disable this to reduce server lag.'));
+check('config hints: a value only when a true/false comment says so', $hints['cancel-afk-on-move']['suggest'] === 'false' && $hints['general.fast-mode']['suggest'] === 'true' && $hints['sign-use-per-second']['suggest'] === null);
+check('config hints: a file\'s header with links is not about the next setting', !$hints->has('check_updates'));
+
+// ---------------- changing one setting, safely
+$r = SettingEdit::apply($ess, 'cancel-afk-on-move', 'off');
+check('setting: a true/false setting takes off, one line changes, comments stay', $r['ok'] && $r['old'] === 'true' && $r['new'] === 'false' && count(array_diff(explode("\n", $r['content']), explode("\n", $ess))) === 1 && str_contains($r['content'], 'Disable this to reduce server lag.'));
+check('setting: a number stays a number', SettingEdit::apply($ess, 'auto-afk', '600')['content'] === str_replace('auto-afk: 300', 'auto-afk: 600', $ess) && !SettingEdit::apply($ess, 'auto-afk', 'soon')['ok']);
+check('setting: a section\'s setting by its dotted path', str_contains(SettingEdit::apply($ess, 'general.fast-mode', 'yes')['content'], "fast-mode: true"));
+check('setting: an empty list or section is refused', !SettingEdit::apply($ess, 'disabled-commands', 'x')['ok'] && SettingEdit::inspect($ess, 'disabled-commands')['status'] === 'unsupported');
+check('setting: a missing key is refused', SettingEdit::inspect($ess, 'no.such')['status'] === 'missing' && !SettingEdit::apply($ess, 'no.such', '1')['ok']);
+check('setting: a list is refused', SettingEdit::inspect("worlds:\n  - a\n  - b\n", 'worlds')['status'] === 'unsupported');
+$flow = "limits: {max: 5, min: 1}\nname: x\n";
+check('setting: a style the editor can\'t follow is refused, not half done', !SettingEdit::apply($flow, 'limits.max', '9')['ok'] && SettingEdit::apply($flow, 'name', 'y')['ok']);
+check('setting: text with a number-like value stays text', str_contains(SettingEdit::apply("tag: abc\n", 'tag', '123')['content'], "tag: '123'") || str_contains(SettingEdit::apply("tag: abc\n", 'tag', '123')['content'], 'tag: "123"'));
+check('setting: broken YAML is refused', SettingEdit::inspect("a: [1, 2\nb: : :", 'a')['status'] === 'invalid');
+check('setting: only .yml files in plugins/', SettingEdit::fileProblems('plugins/Foo/config.yml') === [] && SettingEdit::fileProblems('plugins/Foo/config.json') !== [] && SettingEdit::fileProblems('server.properties') !== [] && SettingEdit::fileProblems('plugins/../ops.yml') !== []);
 
 // ---------------- schedules
 

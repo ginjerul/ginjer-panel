@@ -11,6 +11,11 @@ use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\Html;
+use Filament\Schemas\Components\Section;
+use Ginjer\Network\Services\Perf\Diagnosis;
+use Ginjer\Network\Services\Perf\Presenter;
+use Ginjer\Network\Services\Perf\ServerMetrics;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -302,7 +307,29 @@ class Performance extends Page implements HasTable
 
     public function content(Schema $schema): Schema
     {
-        return $schema->components([EmbeddedTable::make()]);
+        return $schema->components([$this->liveSection(), EmbeddedTable::make()]);
+    }
+
+    /** TPS and tick time right now, and what to do about them. */
+    private function liveSection(): Section
+    {
+        $html = '<p>No live numbers: the server isn\'t running, or isn\'t a Reef server (Reef writes them every 5 seconds).</p>';
+        try {
+            $window = app(ServerMetrics::class)->window($this->server());
+            if ($window['samples'] > 0 || $window['tps_avg'] !== null) {
+                $links = [
+                    'profile' => ['Profile it in the Plugin advisor', PluginAdvisor::getUrl()],
+                    'hotspots' => ['Open lag hotspots', Hotspots::getUrl()],
+                    'optimizer' => ['See the recommended settings below', '#'],
+                ];
+                $html = Presenter::chips($window) . Presenter::suggestions(Diagnosis::suggest($window), $links)
+                    . '<p style="margin-top:12px;opacity:.75;font-size:14px">The <a href="' . e(PluginAdvisor::getUrl()) . '" style="text-decoration:underline">Plugin advisor</a> looks at the plugins: which to update, change the settings of or switch off.</p>';
+            }
+        } catch (Throwable) {
+            // Wings not answering: the settings below still work
+        }
+
+        return Section::make('Right now')->description('Average over the last few minutes.')->collapsible()->schema([Html::make(new HtmlString($html))]);
     }
 
     /** @param  Collection<int|string, array<string, mixed>>  $rows */

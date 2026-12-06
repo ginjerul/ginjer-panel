@@ -82,6 +82,24 @@ class NetworkResource extends Resource
                     ->label('Nodes leader')
                     ->state(fn (Network $network) => $network->leader()?->displayName())
                     ->placeholder('none set'),
+                TextColumn::make('tps')
+                    ->label('TPS')
+                    ->badge()
+                    ->state(fn (Network $network) => \Ginjer\Network\Services\Perf\ServerMetrics::live($network)['tps'])
+                    ->formatStateUsing(fn ($state) => $state === null ? '–' : number_format((float) $state, 1))
+                    ->color(fn ($state) => $state === null ? 'gray' : ($state >= 19 ? 'success' : ($state >= \Ginjer\Network\Services\Perf\Diagnosis::LAG_TPS ? 'warning' : 'danger')))
+                    ->tooltip('The lowest of the shards, from Nodes'),
+                TextColumn::make('mspt')
+                    ->label('Tick')
+                    ->badge()
+                    ->state(fn (Network $network) => \Ginjer\Network\Services\Perf\ServerMetrics::live($network)['mspt'])
+                    ->formatStateUsing(fn ($state) => $state === null ? '–' : number_format((float) $state, 1) . ' ms')
+                    ->color(fn ($state) => $state === null ? 'gray' : ($state < \Ginjer\Network\Services\Perf\Diagnosis::TIGHT_MSPT ? 'success' : ($state <= \Ginjer\Network\Services\Perf\Diagnosis::LAG_MSPT ? 'warning' : 'danger')))
+                    ->tooltip('The slowest shard: milliseconds per tick (50 is the limit for 20 TPS)'),
+                TextColumn::make('players_online')
+                    ->label('Players')
+                    ->state(fn (Network $network) => \Ginjer\Network\Services\Perf\ServerMetrics::live($network)['players'])
+                    ->placeholder('–'),
                 TextColumn::make('members_count')
                     ->label('Servers')
                     ->counts('members'),
@@ -102,6 +120,13 @@ class NetworkResource extends Resource
         return $schema
             ->columns(1)
             ->components([
+                Section::make('Right now')
+                    ->description('Average over the last 15 minutes, from Nodes. Suggestions point at the tool that fixes each thing.')
+                    ->visible(fn (?Network $record) => $record !== null && $record->exists)
+                    ->collapsible()
+                    ->schema([
+                        \Filament\Schemas\Components\Html::make(fn (?Network $record) => $record ? \Ginjer\Network\Services\Perf\NetworkSummary::html($record) : ''),
+                    ]),
                 Section::make('Network')
                     ->columns(2)
                     ->schema([

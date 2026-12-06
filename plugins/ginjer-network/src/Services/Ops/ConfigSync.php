@@ -54,6 +54,19 @@ class ConfigSync
         ))));
     }
 
+    /** Whether a file is kept the same on every shard by Config sync (listed, or inside a listed folder). */
+    public static function covers(Network $network, string $path): bool
+    {
+        $path = trim(str_replace('\\', '/', $path), '/');
+        foreach (self::paths($network) as $p) {
+            if ($path === $p || str_starts_with($path, $p . '/')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** The network's source shard: the one chosen, or the leader. */
     public static function source(Network $network): ?Server
     {
