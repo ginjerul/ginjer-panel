@@ -52,14 +52,14 @@ final class WarChecklist
         if (!$f['backups_on'] && $f['last_backup_at'] === null) {
             $add('warn', 'No network backup yet', 'A war can wreck builds. Take one first (Backups on the network).');
         } elseif ($f['last_backup_at'] === null || $f['last_backup_at']->lt($f['now']->copy()->subHours(self::BACKUP_HOURS))) {
-            $add('warn', 'The last backup is old', ($f['last_backup_at'] ? 'It was ' . $f['last_backup_at']->diffForHumans($f['now']) . '. ' : '') . 'Starting war mode takes a safety backup first if that is turned on.');
+            $add('warn', 'The last backup is old', ($f['last_backup_at'] ? 'It was ' . $f['last_backup_at']->diffForHumans($f['now'], CarbonInterface::DIFF_RELATIVE_TO_NOW) . '. ' : '') . 'Starting war mode takes a safety backup first if that is turned on.');
         } else {
-            $add('ok', 'Backed up recently', $f['last_backup_at']->diffForHumans($f['now']));
+            $add('ok', 'Backed up recently', $f['last_backup_at']->diffForHumans($f['now'], CarbonInterface::DIFF_RELATIVE_TO_NOW));
         }
 
         if ($f['shards'] > 1) {
             $f['world_refreshed_at'] !== null && $f['world_refreshed_at']->gte($f['now']->copy()->subDays(self::WORLD_REFRESH_DAYS))
-                ? $add('ok', 'World copies are fresh', 'Refreshed ' . $f['world_refreshed_at']->diffForHumans($f['now']) . '.')
+                ? $add('ok', 'World copies are fresh', 'Refreshed ' . $f['world_refreshed_at']->diffForHumans($f['now'], CarbonInterface::DIFF_RELATIVE_TO_NOW) . '.')
                 : $add('warn', 'World copies are old', 'Across a border a shard shows terrain from when its copy was made, so a battle at a border can look wrong. Refresh the shards\' copies (Worlds) before the war.');
         }
 

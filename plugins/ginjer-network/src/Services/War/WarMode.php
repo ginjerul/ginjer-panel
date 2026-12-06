@@ -161,6 +161,7 @@ class WarMode
         $running = 0;
         $reefMissing = [];
         $entities = null;
+        $liveLagging = [];
         foreach ($shards as $member) {
             $name = $member->shard_name ?: $member->server->name;
             if ($lifecycle->state($member->server) === 'running') {
@@ -173,10 +174,14 @@ class WarMode
             if ($live !== null && isset($live['entities'])) {
                 $entities = ($entities ?? 0) + (int) $live['entities'];
             }
+            // what the shard says about itself this minute, for a panel that hasn't recorded minutes yet
+            if ($live !== null && (($live['tps']['1m'] ?? 20) < Diagnosis::LAG_TPS || ($live['mspt_1m_avg'] ?? 0) > Diagnosis::LAG_MSPT)) {
+                $liveLagging[] = $name;
+            }
         }
         $status = $this->nodes->status($network);
         $windows = NetworkSummary::windows($network);
-        $lagging = array_keys(array_filter($windows, fn ($w) => ($w['samples'] ?? 0) >= Diagnosis::MIN_SAMPLES && (($w['tps_avg'] ?? 20) < Diagnosis::LAG_TPS || (($w['mspt_avg'] ?? 0) > Diagnosis::LAG_MSPT))));
+        $lagging = array_values(array_unique([...array_keys(array_filter($windows, fn ($w) => ($w['samples'] ?? 0) >= Diagnosis::MIN_SAMPLES && (($w['tps_avg'] ?? 20) < Diagnosis::LAG_TPS || (($w['mspt_avg'] ?? 0) > Diagnosis::LAG_MSPT)))), ...$liveLagging]));
 
         return WarChecklist::evaluate([
             'now' => now(),

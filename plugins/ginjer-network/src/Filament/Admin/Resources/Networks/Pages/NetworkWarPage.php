@@ -165,7 +165,7 @@ class NetworkWarPage extends Page
             $checklist = $live = '<p style="color:#ef4444">Couldn\'t read the network: ' . e($exception->getMessage()) . '</p>';
         }
         $settings = WarMode::settings($this->record);
-        $summary = '<ul style="margin:0;padding-left:18px">'
+        $summary = '<ul style="margin:0;padding-left:20px;list-style:disc">'
             . '<li>Reef lowers the view distance down to ' . (int) $settings['min_view'] . ' and the simulation distance down to ' . (int) $settings['min_simulation'] . ' when a tick takes over ' . $settings['lower_above_mspt'] . ' ms, and raises them again below ' . $settings['raise_below_mspt'] . ' ms for ' . (int) $settings['raise_after_seconds'] . ' s.</li>'
             . '<li>Dropped items, arrows and xp orbs are cleared every ' . (int) $settings['clear_every_minutes'] . ' minutes' . ($settings['clear_on_start'] ? ' and once when it starts' : '') . ', and a chunk keeps at most ' . (int) $settings['chunk_items'] . ' items, ' . (int) $settings['chunk_arrows'] . ' arrows and ' . (int) $settings['chunk_xp'] . ' orbs. Mobs are never touched.</li>'
             . ($settings['nodes_max_attacks'] !== null ? '<li>At most ' . ($settings['nodes_max_attacks'] ?: 'any number of') . ' attacks at once.</li>' : '')
