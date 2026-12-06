@@ -100,6 +100,24 @@ class NetworkDatabasePage extends Page
                         ->persistent()
                         ->send();
                 }),
+            Action::make('exclude_plan')
+                ->label('Set up Plan')
+                ->icon('tabler-chart-bar')
+                ->color('gray')
+                ->visible($has)
+                ->requiresConfirmation()
+                ->modalDescription('Plan (player analytics) on every shard and the proxy keeps its data in this database, so the proxy\'s Plan shows the whole network. Its tables are named plan_*, apart from LuckPerms\' luckperms_*. Install Plan first (Tools → Install a plugin: shards, and the proxy through its Velocity build) and start each server once so it writes its config. The old config is kept as config.yml.ginjer-old.')
+                ->action(function () {
+                    $results = collect(app(NetworkDatabase::class)->setUpPlan($this->record));
+                    $failed = $results->where('ok', false)->count();
+                    NetworkLog::record($this->record, 'database', 'Plan pointed at the network database', $results->map(fn ($r) => "{$r['server']}: {$r['message']}")->implode("\n"), $failed === 0 ? 'info' : 'warning');
+                    Notification::make()
+                        ->title($failed === 0 ? 'Plan set up' : "Plan set up, $failed server(s) not")
+                        ->body(new HtmlString('<ul>' . $results->map(fn ($r) => '<li><b>' . e($r['server']) . ':</b> ' . e($r['message']) . '</li>')->implode('') . '</ul>' . ($failed === 0 ? 'Restart the network (Power → Rolling restart) to use it.' : '')))
+                        ->color($failed === 0 ? 'success' : 'warning')
+                        ->persistent()
+                        ->send();
+                }),
             Action::make('exclude_rotate')
                 ->label('New password')
                 ->icon('tabler-refresh')

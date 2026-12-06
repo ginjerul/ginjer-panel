@@ -20,7 +20,14 @@ use Ginjer\Network\Services\Rebalance\LoadSampler;
 use Ginjer\Network\Services\Rebalance\Rebalancer;
 use Ginjer\Network\Services\Rebalance\ShardMap;
 use Ginjer\Network\Services\Ops\ScheduleRules;
+use Ginjer\Network\Services\Metrics\PrometheusText;
+use Ginjer\Network\Services\Ops\NetworkInstaller;
+use Ginjer\Network\Services\Ops\ServerTools;
+use Ginjer\Network\Services\Ops\WorldTools;
 use Ginjer\Network\Services\Perf\Diagnosis;
+use Ginjer\Network\Services\Proxy\MiniMessage;
+use Ginjer\Network\Services\Proxy\ProxyBranding;
+use Ginjer\Network\Services\Triggers\JoinFeed;
 use Ginjer\Network\Services\Plugins\Advisor;
 use Ginjer\Network\Services\Plugins\ConfigHints;
 use Ginjer\Network\Services\Plugins\LogScan;
@@ -363,6 +370,61 @@ check('setting: a style the editor can\'t follow is refused, not half done', !Se
 check('setting: text with a number-like value stays text', str_contains(SettingEdit::apply("tag: abc\n", 'tag', '123')['content'], "tag: '123'") || str_contains(SettingEdit::apply("tag: abc\n", 'tag', '123')['content'], 'tag: "123"'));
 check('setting: broken YAML is refused', SettingEdit::inspect("a: [1, 2\nb: : :", 'a')['status'] === 'invalid');
 check('setting: only .yml files in plugins/', SettingEdit::fileProblems('plugins/Foo/config.yml') === [] && SettingEdit::fileProblems('plugins/Foo/config.json') !== [] && SettingEdit::fileProblems('server.properties') !== [] && SettingEdit::fileProblems('plugins/../ops.yml') !== []);
+
+
+// ---------------- metrics for Prometheus
+$text = PrometheusText::format('My "Net"', true, false, [
+    'west' => ['up' => true, 'leader' => true, 'players' => 12, 'tps' => 19.95, 'mspt' => 31.5, 'age' => 4],
+    'ea"st' => ['up' => false, 'leader' => false, 'players' => null, 'tps' => null, 'mspt' => null, 'age' => 900],
+]);
+check('metrics: every metric has its HELP and TYPE, and ends with a newline', str_contains($text, "# HELP ginjer_shard_tps ") && str_contains($text, "# TYPE ginjer_shard_tps gauge\n") && str_ends_with($text, "\n"));
+check('metrics: label values are escaped (quotes, backslashes, new lines)', str_contains($text, 'network="My \"Net\""') && str_contains($text, 'shard="ea\"st"') && PrometheusText::label("a\\b\nc") === 'a\\\\b\\nc');
+check('metrics: values per shard, tick time in seconds', str_contains($text, 'ginjer_shard_tps{network="My \"Net\"",shard="west"} 19.95') && str_contains($text, 'ginjer_shard_tick_duration_seconds{network="My \"Net\"",shard="west"} 0.0315') && str_contains($text, 'ginjer_shard_players{network="My \"Net\"",shard="west"} 12'));
+check('metrics: a shard that isn\'t reporting is 0 and has no TPS sample', str_contains($text, 'ginjer_shard_up{network="My \"Net\"",shard="ea\"st"} 0') && !str_contains($text, 'ginjer_shard_tps{network="My \"Net\"",shard="ea\"st"}'));
+check('metrics: the network totals and Redis', str_contains($text, 'ginjer_network_players{network="My \"Net\""} 12') && str_contains($text, 'ginjer_redis_up{network="My \"Net\""} 1') && str_contains($text, 'ginjer_network_shards{network="My \"Net\""} 2'));
+check('metrics: nothing per player', !str_contains($text, 'player=') && !str_contains($text, 'uuid'));
+check('metrics: Redis down says so', str_contains(PrometheusText::format('n', false, true, []), 'ginjer_redis_up{network="n"} 0') && str_contains(PrometheusText::format('n', false, true, []), 'ginjer_network_maintenance{network="n"} 1'));
+
+// ---------------- the server list: message and icon
+check('motd preview: colours and decorations', MiniMessage::html('<#09add3>A <bold>Velocity</bold> Server') === '<span style="color:#09add3">A </span><span style="color:#09add3;font-weight:700">Velocity</span><span style="color:#09add3"> Server</span>', MiniMessage::html('<#09add3>A <bold>Velocity</bold> Server'));
+check('motd preview: named colours, closing tags, reset and new lines', str_contains(MiniMessage::html('<red>Hi</red> there<newline><gold>x<reset>y'), '<span style="color:#ff5555">Hi</span> there<br><span style="color:#ffaa00">x</span>y'));
+check('motd preview: nothing typed becomes markup', MiniMessage::html('<script>alert(1)</script> & "q"') === '&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;q&quot;', MiniMessage::html('<script>alert(1)</script>'));
+check('motd preview: a line break from the editor is a line break', MiniMessage::html("<red>one\ntwo") === '<span style="color:#ff5555">one<br>two</span>', MiniMessage::html("<red>one\ntwo"));
+check('motd preview: a gradient shows its first colour', str_contains(MiniMessage::html('<gradient:red:blue>Hello'), 'color:#ff5555'));
+check('motd: read from velocity.toml, with <newline> as a line break', ProxyBranding::readMotd("bind = \"0.0.0.0:25577\"\nmotd = \"<red>A \\\"quoted\\\"<newline>second\"\nshow-max-players = 500\n[servers]\nmotd = \"not this\"\n") === "<red>A \"quoted\"\nsecond");
+check('motd: not read from a table', ProxyBranding::readMotd("[advanced]\nmotd = \"x\"\n") === null);
+check('motd: what can\'t be written', ProxyBranding::problems('') !== [] && ProxyBranding::problems(str_repeat('a', 401)) !== [] && ProxyBranding::problems("a\nb\nc") !== [] && ProxyBranding::problems("a\x01") !== [] && ProxyBranding::problems("<red>fine\nsecond line") === []);
+$png = function (int $w, int $h): string {
+    $chunk = fn (string $type, string $data) => pack('N', strlen($data)) . $type . $data . pack('N', crc32($type . $data));
+    $raw = '';
+    for ($y = 0; $y < $h; $y++) {
+        $raw .= "\0" . str_repeat("\x80", $w);
+    }
+
+    return "\x89PNG\r\n\x1a\n" . $chunk('IHDR', pack('NNCCCCC', $w, $h, 8, 0, 0, 0, 0)) . $chunk('IDAT', gzcompress($raw)) . $chunk('IEND', '');
+};
+check('icon: a 64x64 PNG is accepted', ProxyBranding::checkIcon($png(64, 64)) === ['width' => 64, 'height' => 64]);
+check('icon: other sizes, other formats and junk are refused', ProxyBranding::checkIcon($png(32, 32)) === null && ProxyBranding::checkIcon($png(64, 65)) === null && ProxyBranding::checkIcon('GIF89a' . str_repeat('x', 100)) === null && ProxyBranding::checkIcon('') === null);
+
+// ---------------- the plugin installer
+check('installer: project names from the search are plain', NetworkInstaller::key('Chest Shop') === 'chestshop' && NetworkInstaller::key('ChestShop-3.12.2') === 'chestshop' && NetworkInstaller::key('EssentialsX') === 'essentialsx');
+$versions = [['version_number' => '2.0', 'files' => [['primary' => false, 'filename' => 'x-sources.jar', 'url' => 'https://cdn.modrinth.com/a/x-sources.jar'], ['primary' => true, 'filename' => 'X-2.0.jar', 'url' => 'https://cdn.modrinth.com/a/X-2.0.jar']]], ['version_number' => '1.0', 'files' => []]];
+check('installer: the newest version\'s primary file', ServerTools::pickVersion($versions) === ['url' => 'https://cdn.modrinth.com/a/X-2.0.jar', 'filename' => 'X-2.0.jar', 'version' => '2.0']);
+check('installer: only .jar files from Modrinth\'s CDN with plain names', ServerTools::pickVersion([['files' => [['primary' => true, 'filename' => 'X.jar', 'url' => 'https://evil.example/X.jar']]]]) === null
+    && ServerTools::pickVersion([['files' => [['primary' => true, 'filename' => '../X.jar', 'url' => 'https://cdn.modrinth.com/X.jar']]]]) === null && ServerTools::pickVersion([['files' => [['primary' => true, 'filename' => 'X.zip', 'url' => 'https://cdn.modrinth.com/X.zip']]]]) === null && ServerTools::pickVersion([]) === null);
+
+// ---------------- who joined, who left
+check('join feed: who is new and who is gone, by player, sorted', JoinFeed::diff(['u1' => 'Steve', 'u2' => 'Alex'], ['u2' => 'Alex', 'u3' => 'bob', 'u4' => 'Alice']) === ['joined' => ['Alice', 'bob'], 'left' => ['Steve']]);
+check('join feed: nobody moved is nothing', JoinFeed::diff(['u1' => 'A'], ['u1' => 'A']) === ['joined' => [], 'left' => []]);
+$crowd = array_combine(array_map(fn ($i) => "u$i", range(1, 20)), array_map(fn ($i) => "P$i", range(1, 20)));
+check('join feed: nearly everybody gone at once is an outage, not announced', JoinFeed::diff($crowd, array_slice($crowd, 0, 2, true))['left'] === [] && count(JoinFeed::diff($crowd, array_slice($crowd, 0, 15, true))['left']) === 5);
+check('join feed: one short line, capped, no markdown from a name', JoinFeed::message(['A', 'B'], ['C']) === '➕ A, B joined · ➖ C left' && str_contains(JoinFeed::message(array_map(fn ($i) => "N$i", range(1, 20)), []), 'and 5 more') && str_contains(JoinFeed::message(['a*b_c'], []), 'a\*b\_c'));
+
+// ---------------- world folders
+check('worlds: plain folder names only', WorldTools::validFolder('world_nether') && WorldTools::validFolder('Survival World') && !WorldTools::validFolder('../etc') && !WorldTools::validFolder('a/b') && !WorldTools::validFolder('') && !WorldTools::validFolder('.hidden'));
+$netModel = (new ReflectionClass(\Ginjer\Network\Models\Network::class))->newInstanceWithoutConstructor();
+$netModel->setRawAttributes(['world' => 'world']);
+check('worlds: the sharded world is never reset from here, nor an old copy', str_contains(WorldTools::resetProblems($netModel, 'world')[0] ?? '', 'sharded world') && WorldTools::resetProblems($netModel, 'world_nether') === [] && WorldTools::resetProblems($netModel, 'world_the_end.old-2026') !== [] && WorldTools::resetProblems($netModel, '../x') !== []);
 
 // ---------------- schedules
 

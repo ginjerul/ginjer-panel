@@ -118,6 +118,9 @@ class NetworkHealth
                 }
             }
         }
+        // the network's triggers ("when a shard lags, run this"), and who joined and left
+        rescue(fn () => \Ginjer\Network\Services\Triggers\TriggerEngine::onAlerts($network, $result['alerts']), report: false);
+        rescue(fn () => \Ginjer\Network\Services\Triggers\JoinFeed::tick($network, $this->nodes), report: false);
         // a shard went down or froze: find out why while its log still says so
         foreach ($result['alerts'] as $alert) {
             if (in_array($alert['kind'] ?? null, ['down', 'silent'], true) && ($member = $network->members->firstWhere('shard_name', $alert['shard']))) {

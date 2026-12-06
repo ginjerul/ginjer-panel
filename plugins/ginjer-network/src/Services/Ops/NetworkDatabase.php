@@ -124,6 +124,93 @@ class NetworkDatabase
         return $editor;
     }
 
+    /** Where Plan keeps its config: Paper uses the plugin's name as the folder, Velocity its lower-case id. */
+    public const PLAN_PATHS = ['plugins/Plan/config.yml', 'plugins/plan/config.yml'];
+
+    /**
+     * Plan's config.yml pointed at the network database. Plan's tables are all named plan_*
+     * (checked in its source, UsersTable), LuckPerms' luckperms_*, so one database serves both.
+     * Names and defaults are from Plan's own config.yml and bungeeconfig.yml (the proxy's): the
+     * proxy has no Database.Type (it's always MySQL), so that one is set only where it exists.
+     */
+    public static function planConfig(string $content, Database $database, string $serverName, ?string $networkName, bool $proxy): array
+    {
+        $d = self::details($database);
+        $editor = (new YamlScalarEditor($content))
+            ->set('Database.MySQL.Host', $d['host'])
+            ->set('Database.MySQL.Port', $d['port'])
+            ->set('Database.MySQL.User', $d['username'])
+            ->set('Database.MySQL.Password', $d['password'])
+            ->set('Database.MySQL.Database', $d['database']);
+        if ($proxy) {
+            $editor->set('Network.Name', (string) $networkName);
+        } else {
+            $editor->set('Database.Type', 'MySQL')->set('Server.ServerName', $serverName);
+        }
+
+        return ['content' => $editor->content(), 'missing' => $editor->missing()];
+    }
+
+    /**
+     * Points Plan on every shard and on the proxy at the network database. Plan has to have been
+     * started once so its config exists.
+     *
+     * @return list<array{server: string, ok: bool, message: string}>
+     */
+    public function setUpPlan(Network $network): array
+    {
+        $database = self::database($network) ?? throw new \RuntimeException('Create the network database first.');
+        $results = [];
+        foreach ($network->loadMissing('members.server')->members as $member) {
+            $proxy = $member->role === MemberRole::Proxy;
+            if (!$proxy && $member->role !== MemberRole::Shard) {
+                continue;
+            }
+            $server = $member->server;
+            $paths = $proxy ? array_reverse(self::PLAN_PATHS) : self::PLAN_PATHS;
+            $path = null;
+            $content = null;
+            foreach ($paths as $candidate) {
+                try {
+                    $content = (string) $this->files->setServer($server)->getContent($candidate);
+                    $path = $candidate;
+                    break;
+                } catch (FileNotFoundException) {
+                    continue;
+                } catch (Throwable $exception) {
+                    $results[] = ['server' => $server->name, 'ok' => false, 'message' => $exception->getMessage()];
+
+                    continue 2;
+                }
+            }
+            if ($path === null) {
+                $results[] = ['server' => $server->name, 'ok' => false, 'message' => 'no Plan config yet: install Plan and start it once'];
+
+                continue;
+            }
+            try {
+                $new = self::planConfig($content, $database, $member->shard_name ?: $server->name, $network->name, $proxy);
+                if ($new['missing'] !== []) {
+                    $results[] = ['server' => $server->name, 'ok' => false, 'message' => 'its Plan config has no ' . implode(', ', $new['missing']) . ' (a different Plan version?)'];
+
+                    continue;
+                }
+                if ($new['content'] === $content) {
+                    $results[] = ['server' => $server->name, 'ok' => true, 'message' => 'already set up'];
+
+                    continue;
+                }
+                $this->files->setServer($server)->putContent($path . ConfigSync::OLD, $content);
+                $this->files->setServer($server)->putContent($path, $new['content']);
+                $results[] = ['server' => $server->name, 'ok' => true, 'message' => 'set up; restart it to use the database'];
+            } catch (Throwable $exception) {
+                $results[] = ['server' => $server->name, 'ok' => false, 'message' => $exception->getMessage()];
+            }
+        }
+
+        return $results;
+    }
+
     /**
      * Points LuckPerms on every shard (and the proxy, if it runs LuckPerms) at the database.
      *

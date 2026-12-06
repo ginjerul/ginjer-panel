@@ -56,5 +56,8 @@ class NetworkBackup extends Model
         $this->update($failed->isEmpty()
             ? ['status' => 'done']
             : ['status' => 'failed', 'note' => 'Failed on ' . $failed->map(fn (Backup $b) => $b->server?->name)->implode(', ') . '.']);
+        if ($network = $this->network) {
+            rescue(fn () => \Ginjer\Network\Services\Triggers\TriggerEngine::fire($network, $this->status === 'done' ? 'backup.done' : 'backup.failed', ['detail' => "{$this->name}: " . ($this->note ?: 'every server backed up')]), report: false);
+        }
     }
 }

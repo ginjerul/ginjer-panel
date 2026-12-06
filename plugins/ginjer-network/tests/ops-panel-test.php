@@ -85,6 +85,23 @@ Http::fake(function (Request $request) use (&$fs, &$state, &$log, &$names, &$fai
 
         return Http::response('', 204);
     }
+    // Modrinth search and a project's versions, by loader and Minecraft version (the network installer)
+    if (str_starts_with($url, 'https://api.modrinth.com/v2/search')) {
+        return Http::response(['hits' => [
+            ['slug' => 'coolplug', 'title' => 'CoolPlug', 'description' => 'Does cool things', 'downloads' => 12345, 'author' => 'someone', 'categories' => ['paper', 'velocity']],
+            ['slug' => 'bad slug!', 'title' => 'Broken', 'description' => '', 'downloads' => 1, 'author' => 'x', 'categories' => ['paper']],
+        ]], 200);
+    }
+    if (str_starts_with($url, 'https://api.modrinth.com/v2/project/coolplug/version')) {
+        $loaders = json_decode($q['loaders'] ?? '[]', true);
+        $games = json_decode($q['game_versions'] ?? '[]', true);
+        if ($games === ['1.8']) {
+            return Http::response([], 200);
+        }
+        $velocity = $loaders === ['velocity'];
+
+        return Http::response([['version_number' => '2.0', 'files' => [['primary' => true, 'filename' => $velocity ? 'CoolPlug-Velocity-2.0.jar' : 'CoolPlug-2.0.jar', 'url' => 'https://cdn.modrinth.com/data/coolplug/versions/v2/' . ($velocity ? 'CoolPlug-Velocity-2.0.jar' : 'CoolPlug-2.0.jar')]]]], 200);
+    }
     // Modrinth by file hash (plugin updates)
     if ($url === 'https://api.modrinth.com/v2/version_files' || $url === 'https://api.modrinth.com/v2/version_files/update') {
         $known = $GLOBALS['coolSha'] ?? '';
@@ -174,7 +191,8 @@ Http::fake(function (Request $request) use (&$fs, &$state, &$log, &$names, &$fai
             $folders = [];
             foreach (array_keys($fs[$uuid] ?? []) as $file) {
                 if (dirname($file) === ($dir === '' ? '.' : $dir)) {
-                    $out[] = ['name' => basename($file), 'file' => true, 'directory' => false, 'size' => strlen($fs[$uuid][$file])];
+                    $out[] = ['name' => basename($file), 'file' => true, 'directory' => false, 'size' => strlen($fs[$uuid][$file])]
+                        + (isset($GLOBALS['mtimes']["$uuid:$file"]) ? ['modified' => $GLOBALS['mtimes']["$uuid:$file"]] : []);
                 } elseif (str_starts_with($file, $dir === '' ? '' : "$dir/")) {
                     $folders[explode('/', substr($file, $dir === '' ? 0 : strlen($dir) + 1))[0]] = true;
                 }
@@ -208,16 +226,30 @@ Http::fake(function (Request $request) use (&$fs, &$state, &$log, &$names, &$fai
             foreach ($data['files'] as $r) {
                 $from = trim($data['root'] . '/' . $r['from'], '/');
                 $to = trim($data['root'] . '/' . $r['to'], '/');
-                $fs[$uuid][$to] = $fs[$uuid][$from];
-                unset($fs[$uuid][$from]);
+                if (array_key_exists($from, $fs[$uuid])) {
+                    $fs[$uuid][$to] = $fs[$uuid][$from];
+                    unset($fs[$uuid][$from]);
+                }
+                foreach (array_keys($fs[$uuid]) as $key) { // a folder: everything inside it moves
+                    if (str_starts_with($key, "$from/")) {
+                        $fs[$uuid][$to . substr($key, strlen($from))] = $fs[$uuid][$key];
+                        unset($fs[$uuid][$key]);
+                    }
+                }
                 $log[] = "rename {$names[$uuid]} $from -> $to";
             }
 
             return $ok('', 204);
         case $rest === '/files/delete':
             foreach ($data['files'] as $f) {
-                unset($fs[$uuid][trim($data['root'] . '/' . $f, '/')]);
-                $log[] = "delete {$names[$uuid]} " . trim($data['root'] . '/' . $f, '/');
+                $path = trim($data['root'] . '/' . $f, '/');
+                unset($fs[$uuid][$path]);
+                foreach (array_keys($fs[$uuid]) as $key) { // a folder: everything inside it
+                    if (str_starts_with($key, "$path/")) {
+                        unset($fs[$uuid][$key]);
+                    }
+                }
+                $log[] = "delete {$names[$uuid]} $path";
             }
 
             return $ok('', 204);
@@ -654,6 +686,16 @@ try {
     check('staff: network permissions are listed for roles', in_array('console', Role::getPermissionList()['network'] ?? [], true));
     check('staff: a moderator sees the network and its players', $staff->can('viewAny', Network::class) && $staff->can('view', $network) && $staff->can('players', $network));
     check('staff: but can\'t restart, change or delete it', !$staff->can('control', $network) && !$staff->can('update', $network) && !$staff->can('console', $network) && !$staff->can('delete', $network));
+    // control (power, updates, backups) is not the console: schedules run any console command
+    $controlRole = Role::create(['name' => 'Operator ' . Str::random(4), 'guard_name' => 'web']);
+    $controlRole->givePermissionTo(['viewList network', 'view network', 'control network']);
+    $operator = User::forceCreate(['uuid' => Uuid::uuid4()->toString(), 'username' => 'op_' . Str::random(6), 'email' => Str::random(10) . '@example.com',
+        'password' => bcrypt('x'), 'language' => 'en', 'oauth' => [], 'external_id' => null, 'is_managed_externally' => false]);
+    $operator->syncRoles($controlRole);
+    app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+    $operator = $operator->fresh();
+    $ability = (new ReflectionMethod(\Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkSchedulesPage::class, 'networkAbility'))->invoke((new ReflectionClass(\Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkSchedulesPage::class))->newInstanceWithoutConstructor());
+    check('staff: someone who may control the network but not use its console can\'t reach schedules (they run console commands)', $operator->can('control', $network) && !$operator->can($ability, $network) && $ability === 'console');
     check('staff: root admins can do everything', $user->can('control', $network) && $user->can('console', $network) && $user->can('update', $network));
 
     // ---------------- test copy
@@ -940,6 +982,275 @@ try {
     $fs[$east->uuid] = $eastBefore;
     unset($fs[$west->uuid]['plugins/Essentials/config.yml'], $fs[$north->uuid]['plugins/Essentials/config.yml']);
     \Ginjer\Network\Models\ShardMetric::where('network_id', $network->id)->delete();
+
+    // ================= round 2: metrics, server list, installer, Plan, triggers, worlds
+    $call = function (string $class, array $params = []) {
+        try {
+            return app()->call([app($class), '__invoke'], $params);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
+            return new \Illuminate\Http\Response('', $exception->getStatusCode());
+        }
+    };
+    $metricsToken = \Ginjer\Network\Services\Metrics\PrometheusText::token($network);
+    $status404 = fn ($r) => $r->getStatusCode() === 404;
+    check('metrics: off until the network turns it on', $status404($call(\Ginjer\Network\Http\Controllers\MetricsController::class, ['token' => $metricsToken])));
+    $network->update(['metrics_enabled' => true]);
+    Cache::flush();
+    $resp = $call(\Ginjer\Network\Http\Controllers\MetricsController::class, ['token' => $metricsToken]);
+    check('metrics: Prometheus text, with the network\'s name, when it\'s on', $resp->getStatusCode() === 200 && str_starts_with((string) $resp->headers->get('Content-Type'), 'text/plain; version=0.0.4') && str_contains($resp->getContent(), 'ginjer_redis_up{network="ops-net"} 0') && str_contains($resp->getContent(), 'ginjer_network_shards{network="ops-net"} 3'), substr((string) $resp->getContent(), 0, 300));
+    $bearer = \Illuminate\Http\Request::create('/ginjer-metrics', 'GET', [], [], [], ['HTTP_AUTHORIZATION' => 'Bearer ' . $metricsToken]);
+    app()->instance('request', $bearer);
+    check('metrics: also as a bearer token', app()->call([app(\Ginjer\Network\Http\Controllers\MetricsController::class), '__invoke'], ['request' => $bearer])->getStatusCode() === 200);
+    check('metrics: the status page\'s token and a wrong one are 404', $status404($call(\Ginjer\Network\Http\Controllers\MetricsController::class, ['token' => \Ginjer\Network\Services\Status\StatusPage::token($network)])) && $status404($call(\Ginjer\Network\Http\Controllers\MetricsController::class, ['token' => str_repeat('a', 40)])));
+    $rotated = \Ginjer\Network\Services\Metrics\PrometheusText::token($network, true);
+    check('metrics: a new token ends the old address', $rotated !== $metricsToken && $status404($call(\Ginjer\Network\Http\Controllers\MetricsController::class, ['token' => $metricsToken])));
+    $network->update(['metrics_enabled' => false]);
+
+    // the server list: message and icon on the proxy
+    $state[$proxy->uuid] = 'running';
+    $fs[$proxy->uuid]['velocity.toml'] = "bind = \"0.0.0.0:25577\"\nmotd = \"<#09add3>A Velocity Server\"\nshow-max-players = 500\n[servers]\nwest = \"10.2.0.1:25565\"\n";
+    $branding = app(\Ginjer\Network\Services\Proxy\ProxyBranding::class);
+    check('server list: the proxy\'s current message', $branding->motd($proxy) === '<#09add3>A Velocity Server');
+    $log = [];
+    $branding->setMotd($network->refresh(), "<gold>Ops <bold>Net</bold>\n<gray>Season 4");
+    check('server list: a two-line message goes into velocity.toml on one line, and the proxy reloads', str_contains($fs[$proxy->uuid]['velocity.toml'], 'motd = "<gold>Ops <bold>Net</bold><newline><gray>Season 4"') && in_array('command proxy velocity reload', $log, true) && str_contains($fs[$proxy->uuid]['velocity.toml'], 'show-max-players = 500') && $branding->motd($proxy) === "<gold>Ops <bold>Net</bold>\n<gray>Season 4");
+    check('server list: the old file is kept', str_contains($fs[$proxy->uuid]['velocity.toml.ginjer-old'], 'A Velocity Server'));
+    $network->update(['maintenance' => true]);
+    $blocked = null;
+    try {
+        $branding->setMotd($network->refresh(), 'x');
+    } catch (RuntimeException $exception) {
+        $blocked = $exception->getMessage();
+    }
+    check('server list: not while maintenance mode owns the message (its end would undo the edit)', str_contains((string) $blocked, 'Maintenance mode is on'));
+    $network->update(['maintenance' => false]);
+    $fs[$proxy->uuid]['velocity.toml'] = "motd = \"<red>A \\\"quoted\\\" one\" # the old one\nshow-max-players = 5\n";
+    $branding->setMotd($network->refresh(), 'Plain');
+    check('server list: a message with escaped quotes in it is replaced whole, not half', str_starts_with($fs[$proxy->uuid]['velocity.toml'], 'motd = "Plain"') && $branding->motd($proxy) === 'Plain' && str_contains($fs[$proxy->uuid]['velocity.toml'], 'show-max-players = 5'), $fs[$proxy->uuid]['velocity.toml']);
+    $fs[$proxy->uuid]['velocity.toml'] = "motd = \"\"\"two\nlines\"\"\"\n";
+    $odd = null;
+    try {
+        $branding->setMotd($network->refresh(), 'Plain');
+    } catch (RuntimeException $exception) {
+        $odd = $exception->getMessage();
+    }
+    check('server list: a velocity.toml it can\'t follow is refused and nothing is written', $odd !== null && str_contains($odd, 'no motd line') && str_contains($fs[$proxy->uuid]['velocity.toml'], 'two'), (string) $odd);
+    $png = fn (int $w, int $h) => (function () use ($w, $h) {
+        $chunk = fn (string $type, string $data) => pack('N', strlen($data)) . $type . $data . pack('N', crc32($type . $data));
+        $raw = '';
+        for ($y = 0; $y < $h; $y++) {
+            $raw .= "\0" . str_repeat("\x80", $w);
+        }
+
+        return "\x89PNG\r\n\x1a\n" . $chunk('IHDR', pack('NNCCCCC', $w, $h, 8, 0, 0, 0, 0)) . $chunk('IDAT', gzcompress($raw)) . $chunk('IEND', '');
+    })();
+    $branding->setIcon($network, $png(64, 64));
+    check('server list: a 64x64 icon is saved as server-icon.png', ($fs[$proxy->uuid]['server-icon.png'] ?? '') === $png(64, 64));
+    $branding->setIcon($network, $png(64, 64) . '');
+    $badIcon = null;
+    try {
+        $branding->setIcon($network, $png(128, 128));
+    } catch (RuntimeException $exception) {
+        $badIcon = $exception->getMessage();
+    }
+    check('server list: another size is refused, the icon is left alone, the old one kept', str_contains((string) $badIcon, '64 by 64') && $fs[$proxy->uuid]['server-icon.png'] === $png(64, 64) && isset($fs[$proxy->uuid]['server-icon.png.ginjer-old']));
+    unset($fs[$proxy->uuid]['server-icon.png'], $fs[$proxy->uuid]['server-icon.png.ginjer-old'], $fs[$proxy->uuid]['velocity.toml.ginjer-old']);
+
+    // installing a plugin on every shard
+    $installer = app(\Ginjer\Network\Services\Ops\NetworkInstaller::class);
+    $search = $installer->search('cool', '1.21.11');
+    check('installer: Modrinth\'s hits, without names that aren\'t plain', count($search) === 1 && $search[0]['slug'] === 'coolplug' && $search[0]['velocity'] === true && $search[0]['downloads'] === 12345);
+    check('installer: too short a search asks nobody', $installer->search('c') === []);
+    $fs[$west->uuid]['plugins/CoolPlug-1.0.jar'] = $makeJar("name: CoolPlug\nversion: 1.0\nmain: a.C\napi-version: 1.13\n");
+    $fs[$east->uuid]['version_history.json'] = json_encode(['currentVersion' => 'git-Reef-12 (MC: 1.21.11)']);
+    $log = [];
+    $result = $installer->install($network->refresh(), 'coolplug', 'CoolPlug', true);
+    check('installer: installed where it was missing, skipped where it was already', count($result['installed']) === 3 && collect($result['installed'])->contains(fn ($l) => str_starts_with($l, 'east')) && collect($result['skipped'])->contains(fn ($l) => str_starts_with($l, 'west: already')), json_encode($result));
+    check('installer: each server downloads from Modrinth\'s CDN, the proxy its Velocity build', ($fs[$east->uuid]['plugins/CoolPlug-2.0.jar'] ?? '') === 'downloaded from https://cdn.modrinth.com/data/coolplug/versions/v2/CoolPlug-2.0.jar' && isset($fs[$proxy->uuid]['plugins/CoolPlug-Velocity-2.0.jar']) && !isset($fs[$west->uuid]['plugins/CoolPlug-2.0.jar']));
+    $noProxy = $installer->install($network, 'coolplug', 'CoolPlug', false);
+    check('installer: asked again, everything is skipped (the proxy not asked)', $noProxy['installed'] === [] && count($noProxy['skipped']) === 3);
+    $tooOld = null;
+    try {
+        app(\Ginjer\Network\Services\Ops\ServerTools::class)->installFromModrinth($east, 'coolplug', ['paper'], '1.8');
+    } catch (RuntimeException $exception) {
+        $tooOld = $exception->getMessage();
+    }
+    check('installer: a plugin with no build for the server\'s Minecraft version is refused, not installed', str_contains((string) $tooOld, 'no paper build of coolplug for Minecraft 1.8'), (string) $tooOld);
+    $bad = null;
+    try {
+        $installer->install($network, '../etc', 'x');
+    } catch (InvalidArgumentException $exception) {
+        $bad = true;
+    }
+    check('installer: only plain project names', $bad === true);
+    foreach ([$west, $east, $north] as $s) {
+        unset($fs[$s->uuid]['plugins/CoolPlug-1.0.jar'], $fs[$s->uuid]['plugins/CoolPlug-2.0.jar']);
+    }
+    unset($fs[$proxy->uuid]['plugins/CoolPlug-Velocity-2.0.jar'], $fs[$east->uuid]['version_history.json']);
+
+    // Plan on the network database (config excerpts of Plan's own config.yml and bungeeconfig.yml)
+    $planShard = "Server:\n  ServerName: Plan\nDatabase:\n  Type: SQLite\n  MySQL:\n    Host: localhost\n    Port: 3306\n    User: root\n    Password: minecraft\n    Database: Plan\nWebserver:\n  Port: 8804\n";
+    $planProxy = "Network:\n  Name: Plan\nDatabase:\n  MySQL:\n    Host: localhost\n    Port: 3306\n    User: root\n    Password: minecraft\n    Database: Plan\n";
+    $planDb = \App\Models\Database::forceCreate(['server_id' => $west->id, 'database_host_id' => (\App\Models\DatabaseHost::first() ?? \App\Models\DatabaseHost::forceCreate(['name' => 'plan-db', 'host' => '10.0.0.5', 'port' => 3306, 'username' => 'root', 'password' => 'x']))->id,
+        'database' => 's' . $west->id . '_planet', 'username' => 'u_plan', 'password' => 'se"cret', 'remote' => '%']);
+    $network->update(['database_id' => $planDb->id]);
+    $fs[$west->uuid]['plugins/Plan/config.yml'] = $planShard;
+    $fs[$east->uuid]['plugins/Plan/config.yml'] = $planShard;
+    $fs[$proxy->uuid]['plugins/plan/config.yml'] = $planProxy;
+    $fs[$north->uuid]['plugins/Plan/config.yml'] = "Server:\n  ServerName: Plan\nDatabase:\n  Type: SQLite\n"; // an old version: no MySQL section
+    $plan = collect(app(\Ginjer\Network\Services\Ops\NetworkDatabase::class)->setUpPlan($network->refresh()))->keyBy('server');
+    $wantShard = fn (string $name) => $planShard === '' ? '' : str_replace(['ServerName: Plan', 'Type: SQLite', 'Host: localhost', 'User: root', "Password: minecraft", 'Database: Plan'], ["ServerName: $name", 'Type: MySQL', 'Host: 10.0.0.5', 'User: u_plan', "Password: 'se\"cret'", 'Database: s' . $west->id . '_planet'], $planShard);
+    check('plan: every shard points at the network database and is named after itself, nothing else changed', $fs[$west->uuid]['plugins/Plan/config.yml'] === $wantShard('west') && $fs[$east->uuid]['plugins/Plan/config.yml'] === $wantShard('east') && $plan['west']['ok'] && $plan['east']['ok'], $fs[$east->uuid]['plugins/Plan/config.yml']);
+    check('plan: the proxy\'s config has no Database.Type and gets the network\'s name', str_contains($fs[$proxy->uuid]['plugins/plan/config.yml'], 'Name: ops-net') && str_contains($fs[$proxy->uuid]['plugins/plan/config.yml'], 'Host: 10.0.0.5') && !str_contains($fs[$proxy->uuid]['plugins/plan/config.yml'], 'Type:') && $plan['proxy']['ok']);
+    check('plan: a config of another Plan version is refused and not touched', !$plan['north']['ok'] && str_contains($plan['north']['message'], 'Database.MySQL.Host') && $fs[$north->uuid]['plugins/Plan/config.yml'] === "Server:\n  ServerName: Plan\nDatabase:\n  Type: SQLite\n");
+    check('plan: the old configs are kept and a second run changes nothing', isset($fs[$west->uuid]['plugins/Plan/config.yml.ginjer-old']) && collect(app(\Ginjer\Network\Services\Ops\NetworkDatabase::class)->setUpPlan($network))->keyBy('server')['west']['message'] === 'already set up');
+    foreach ([$west, $east, $north] as $s) {
+        unset($fs[$s->uuid]['plugins/Plan/config.yml'], $fs[$s->uuid]['plugins/Plan/config.yml.ginjer-old']);
+    }
+    unset($fs[$proxy->uuid]['plugins/plan/config.yml'], $fs[$proxy->uuid]['plugins/plan/config.yml.ginjer-old']);
+    $network->update(['database_id' => null]);
+    $planDb->delete();
+
+    // triggers
+    foreach ([$west, $east] as $s) {
+        $state[$s->uuid] = 'running';
+    }
+    $state[$north->uuid] = 'offline';
+    $network->update(['discord_webhook' => 'https://discord.com/api/webhooks/123/abc', 'discord_level' => 'off', 'join_feed' => false]);
+    $cmdTrigger = \Ginjer\Network\Models\NetworkTrigger::create(['network_id' => $network->id, 'name' => 'Warn the shard', 'event' => 'shard.lag', 'action' => 'command', 'payload' => "/say {shard} is struggling!\nsay detail: {detail}", 'targets' => 'shard', 'cooldown_minutes' => 10]);
+    $discordTrigger = \Ginjer\Network\Models\NetworkTrigger::create(['network_id' => $network->id, 'name' => 'Tell Discord', 'event' => 'shard.lag', 'action' => 'discord', 'payload' => '{network}: {shard} lags']);
+    $log = [];
+    $ran = \Ginjer\Network\Services\Triggers\TriggerEngine::onAlerts($network->refresh(), [['kind' => 'lag', 'shard' => 'east', 'body' => '12.0 TPS'], ['kind' => 'something_else', 'shard' => 'west']]);
+    check('triggers: a lag alert runs the command only on the shard it\'s about, placeholders filled', in_array('command east say east is struggling! + say detail: 12.0 TPS', $log, true) && !collect($log)->contains(fn ($l) => str_starts_with($l, 'command west')), json_encode($log));
+    check('triggers: and posts to Discord', in_array('discord shard.lag' === '' ? '' : 'discord A shard starts lagging', $log, true), json_encode($log));
+    check('triggers: the activity log says it ran', \Ginjer\Network\Models\NetworkEvent::where('network_id', $network->id)->where('kind', 'trigger')->where('title', 'like', 'Trigger "Warn the shard" ran%')->exists());
+    $log = [];
+    \Ginjer\Network\Services\Triggers\TriggerEngine::fire($network, 'shard.lag', ['shard' => 'east']);
+    check('triggers: the cooldown stops a second run', $log === [], json_encode($log));
+    $cmdTrigger->refresh()->forceFill(['last_fired_at' => now()->subMinutes(11)])->save();
+    \Ginjer\Network\Services\Triggers\TriggerEngine::fire($network, 'shard.lag', ['shard' => 'east']);
+    check('triggers: after the cooldown it runs again', in_array('command east say east is struggling! + say detail:', $log, true));
+    $cmdTrigger->refresh()->forceFill(['last_fired_at' => now()->subHours(2), 'fired_in_hour' => 12, 'hour_started_at' => now()->subMinutes(20)])->save();
+    check('triggers: twelve runs in an hour is the most, whatever the cooldown', !\Ginjer\Network\Services\Triggers\TriggerEngine::allowed($cmdTrigger->refresh()));
+    $cmdTrigger->forceFill(['fired_in_hour' => 12, 'hour_started_at' => now()->subMinutes(61)])->save();
+    check('triggers: and the hour starts over', \Ginjer\Network\Services\Triggers\TriggerEngine::allowed($cmdTrigger->refresh()));
+    $evil = \Ginjer\Network\Services\Triggers\TriggerEngine::fill('say {shard} {players} {network}', $network, ['shard' => 'ea st; stop', 'players' => ['Steve', 'x; op me', 'Alex_2']]);
+    check('triggers: only plain shard and player names are put into a command', $evil === 'say  Steve, Alex_2 ops-net', $evil);
+    \Ginjer\Network\Models\NetworkTrigger::create(['network_id' => $network->id, 'name' => 'Backup failed', 'event' => 'backup.failed', 'action' => 'command', 'payload' => 'say backup failed', 'targets' => 'shard']);
+    $log = [];
+    \Ginjer\Network\Services\Triggers\TriggerEngine::fire($network, 'backup.failed', ['detail' => 'x']);
+    check('triggers: "the shard it\'s about" for an event about the whole network is reported, nothing sent', $log === [] && \Ginjer\Network\Models\NetworkEvent::where('network_id', $network->id)->where('title', 'Trigger "Backup failed" failed')->exists());
+    $network->update(['discord_webhook' => null]);
+    $discordTrigger->forceFill(['last_fired_at' => null])->save();
+    \Ginjer\Network\Services\Triggers\TriggerEngine::fire($network->refresh(), 'shard.lag', ['shard' => 'east']);
+    check('triggers: Discord without a webhook is reported, not silent', \Ginjer\Network\Models\NetworkEvent::where('network_id', $network->id)->where('title', 'Trigger "Tell Discord" failed')->exists());
+
+    // the join and leave feed
+    $presenceNow = [['uuid' => 'u1', 'name' => 'Steve', 'shard' => 'west', 'ping' => 1, 'where' => null, 'staff' => false], ['uuid' => 'u2', 'name' => 'Alex', 'shard' => 'east', 'ping' => 1, 'where' => null, 'staff' => false]];
+    $fakeNodes = new class($presenceNow) extends \Ginjer\Network\Services\NodesStatusService {
+        public bool $reachable = true;
+
+        public function __construct(public array $players) {}
+
+        public function presence(\Ginjer\Network\Models\Network $network): array
+        {
+            return ['reachable' => $this->reachable, 'error' => null, 'players' => $this->players];
+        }
+    };
+    $network->update(['discord_webhook' => 'https://discord.com/api/webhooks/123/abc', 'discord_level' => 'off', 'join_feed' => true]);
+    \Ginjer\Network\Models\NetworkTrigger::create(['network_id' => $network->id, 'name' => 'Welcome', 'event' => 'players.joined', 'action' => 'command', 'payload' => 'say welcome {players}', 'targets' => 'shards', 'cooldown_minutes' => 1]);
+    Cache::forget("ginjer-network:feed:{$network->id}");
+    $log = [];
+    \Ginjer\Network\Services\Triggers\JoinFeed::tick($network->refresh(), $fakeNodes);
+    check('join feed: the first look only remembers who is online, nobody is announced', $log === []);
+    $fakeNodes->players = [$presenceNow[0], ['uuid' => 'u3', 'name' => 'Bob', 'shard' => 'east', 'ping' => 1, 'where' => null, 'staff' => false]];
+    \Ginjer\Network\Services\Triggers\JoinFeed::tick($network->refresh(), $fakeNodes);
+    check('join feed: one Discord line for the minute', in_array('discord Players', $log, true), json_encode($log));
+    check('join feed: and the join trigger with the names', in_array('command west say welcome Bob', $log, true) && in_array('command east say welcome Bob', $log, true), json_encode($log));
+    $log = [];
+    $fakeNodes->players = [['uuid' => 'u3', 'name' => 'Bob', 'shard' => 'west', 'ping' => 1, 'where' => null, 'staff' => false], $presenceNow[0]]; // Bob moved to another shard
+    \Ginjer\Network\Services\Triggers\JoinFeed::tick($network, $fakeNodes);
+    check('join feed: a player moving between shards is neither joining nor leaving', $log === [], json_encode($log));
+    $fakeNodes->reachable = false;
+    $fakeNodes->players = [];
+    \Ginjer\Network\Services\Triggers\JoinFeed::tick($network, $fakeNodes);
+    check('join feed: a minute Redis can\'t be read changes nothing', $log === [] && count(Cache::get("ginjer-network:feed:{$network->id}")) === 2);
+    $network->update(['discord_webhook' => null, 'join_feed' => false]);
+    \Ginjer\Network\Models\NetworkTrigger::where('network_id', $network->id)->delete();
+
+    // backups raise events too
+    \Ginjer\Network\Models\NetworkTrigger::create(['network_id' => $network->id, 'name' => 'Backup done', 'event' => 'backup.done', 'action' => 'command', 'payload' => 'say backup done', 'targets' => 'shards']);
+    $network->update(['backup_before_risky' => false]);
+    $log = [];
+    $group = app(NetworkBackups::class)->take($network->refresh(), 'event test')['backup'];
+    $group->refresh()->refreshStatus();
+    check('triggers: a finished network backup raises backup.done', in_array('command west say backup done', $log, true) && $group->status === 'done', json_encode([$group->status, $log]));
+    \Ginjer\Network\Models\NetworkTrigger::where('network_id', $network->id)->delete();
+
+    // world folders
+    $worlds = app(\Ginjer\Network\Services\Ops\WorldTools::class);
+    $fs[$west->uuid]['world/level.dat'] = 'L';
+    $fs[$west->uuid]['world/region/r.0.0.mca'] = 'R';
+    $fs[$west->uuid]['world_nether/level.dat'] = 'N';
+    $fs[$west->uuid]['world_nether/DIM-1/region/r.0.0.mca'] = 'NR';
+    $fs[$west->uuid]['world_the_end/level.dat'] = 'E';
+    $fs[$east->uuid]['world/level.dat'] = 'L';
+    $found = $worlds->folders($network->refresh());
+    check('worlds: the world folders on the shards, the Nether and End only where they are', collect($found['worlds']['world'])->sort()->values()->all() === ['east', 'west'] && $found['worlds']['world_nether'] === ['west'] && $found['worlds']['world_the_end'] === ['west'] && !isset($found['worlds']['plugins']), json_encode($found));
+    $network->update(['backup_before_risky' => true]);
+    $GLOBALS['backupsSucceed'] = false;
+    $log = [];
+    app()->call([new \Ginjer\Network\Jobs\ResetWorldFolder($network->id, 'world_nether', ['west'], $user->id), 'handle']);
+    check('worlds: a failed backup stops a reset before the server is touched', isset($fs[$west->uuid]['world_nether/level.dat']) && !collect($log)->contains(fn ($l) => str_contains($l, 'power west stop')), json_encode($log));
+    $GLOBALS['backupsSucceed'] = true;
+    $log = [];
+    app()->call([new \Ginjer\Network\Jobs\ResetWorldFolder($network->id, 'world', ['west', 'east'], $user->id), 'handle']);
+    check('worlds: the sharded world is refused, nothing stopped', isset($fs[$west->uuid]['world/level.dat']) && !collect($log)->contains(fn ($l) => str_contains($l, ' stop')) && DB::table('notifications')->where('notifiable_id', $user->id)->get()->pluck('data')->contains(fn ($d) => str_contains($d, 'sharded world')));
+    $network->update(['backup_before_risky' => false]);
+    $log = [];
+    app()->call([new \Ginjer\Network\Jobs\ResetWorldFolder($network->id, 'world_nether', ['west'], $user->id), 'handle']);
+    $oldNether = collect(array_keys($fs[$west->uuid]))->first(fn ($k) => preg_match('#^world_nether\.old-\d{8}-\d{6}/level\.dat$#', $k));
+    check('worlds: the Nether is set aside, not deleted: renamed with the time, the leader stopped and started again', $oldNether !== null && !isset($fs[$west->uuid]['world_nether/level.dat']) && isset($fs[$west->uuid][str_replace('level.dat', 'DIM-1/region/r.0.0.mca', $oldNether)])
+        && array_search('power west stop', $log, true) < collect($log)->search(fn ($l) => str_starts_with($l, 'rename west world_nether -> world_nether.old-')) && $state[$west->uuid] === 'running' && isset($fs[$west->uuid]['world_the_end/level.dat']), json_encode($log));
+    check('worlds: the other shards weren\'t stopped', !in_array('power east stop', $log, true) && $state[$east->uuid] === 'running');
+    $found = $worlds->folders($network);
+    $oldName = array_key_first($found['old']);
+    check('worlds: the old copy is listed', $oldName !== null && str_starts_with($oldName, 'world_nether.old-') && $found['old'][$oldName] === ['west'] && !isset($found['worlds']['world_nether']));
+    $worlds->rename($west, $oldName, 'world_nether');
+    check('worlds: renaming it back restores the folder', isset($fs[$west->uuid]['world_nether/level.dat']) && $worlds->exists($west, 'world_nether') && !$worlds->exists($west, $oldName));
+    $worlds->rename($west, 'world_nether', $oldName);
+    $worlds->delete($west, $oldName);
+    check('worlds: deleting an old copy removes everything in it', !collect(array_keys($fs[$west->uuid]))->contains(fn ($k) => str_starts_with($k, 'world_nether')));
+
+    // refreshing the shards' copies of each other's land
+    $payload = fn (string $data) => pack('N', strlen($data) + 1) . chr(2) . $data;
+    $A = \Ginjer\Network\Services\Rebalance\Anvil::class;
+    $network->update(['regions' => "- {server: west, min-x: -30000000, min-z: -30000000, max-x: 0, max-z: 30000000}\n- {server: east, min-x: 0, min-z: -30000000, max-x: 30000000, max-z: 30000000}\n- {server: north, min-x: 30000000, min-z: 0, max-x: 30000016, max-z: 16}\n", 'world' => 'world', 'world_refreshed_at' => null, 'backup_before_risky' => false]);
+    // r.-1.0 holds west's land (chunk x -32..-1); r.0.0 holds east's (x 0..31)
+    $fs[$west->uuid]['world/region/r.-1.0.mca'] = $A::write([20 => ['payload' => $payload('west builds, new'), 'time' => 9]]);
+    $fs[$east->uuid]['world/region/r.-1.0.mca'] = $A::write([20 => ['payload' => $payload('east\'s stale view of west'), 'time' => 1]]);
+    $fs[$east->uuid]['world/region/r.0.0.mca'] = $A::write([5 => ['payload' => $payload('east builds, new'), 'time' => 9], 6 => ['payload' => $payload('east too'), 'time' => 9]]);
+    $fs[$west->uuid]['world/region/r.0.0.mca'] = $A::write([5 => ['payload' => $payload('west\'s stale view of east'), 'time' => 1]]);
+    $eastOwnBefore = $A::read($fs[$east->uuid]['world/region/r.0.0.mca']);
+    $shardServers = ['west' => $west, 'east' => $east, 'north' => $north];
+    $mover = app(\Ginjer\Network\Services\Rebalance\ChunkMover::class);
+    $map = new \Ginjer\Network\Services\Rebalance\ShardMap(\Ginjer\Network\Services\RegionList::parse($network->regions));
+    $GLOBALS['mtimes'] = [$west->uuid . ':world/region/r.-1.0.mca' => now()->subDay()->toIso8601String(), $west->uuid . ':world/region/r.0.0.mca' => now()->subDay()->toIso8601String(),
+        $east->uuid . ':world/region/r.-1.0.mca' => now()->subDay()->toIso8601String(), $east->uuid . ':world/region/r.0.0.mca' => now()->subMinutes(30)->toIso8601String()];
+    $plan = $mover->planRefresh($shardServers, 'world', $map, now()->subHours(2));
+    check('refresh: only region files changed since the last refresh are looked at', $plan['looked'] === 1 && array_keys($plan['moves']) === ['west', 'north'] && array_keys($plan['moves']['west']) === ['r.0.0.mca'], json_encode([$plan['looked'], array_keys($plan['moves'])]));
+    $GLOBALS['mtimes'] = [];
+    $log = [];
+    $state[$north->uuid] = 'offline';
+    $state[$proxy->uuid] = 'running';
+    app()->call([new \Ginjer\Network\Jobs\RefreshWorldCopies($network->id, $user->id, true), 'handle']);
+    $westNow = $A::read($fs[$west->uuid]['world/region/r.0.0.mca']);
+    $eastNow = $A::read($fs[$east->uuid]['world/region/r.-1.0.mca']);
+    check('refresh: each shard gets the other\'s current land', $westNow[5]['payload'] === $payload('east builds, new') && ($westNow[6]['payload'] ?? '') === $payload('east too') && $eastNow[20]['payload'] === $payload('west builds, new'));
+    check('refresh: a shard\'s own land is never overwritten', $A::read($fs[$east->uuid]['world/region/r.0.0.mca']) === $eastOwnBefore && $A::read($fs[$west->uuid]['world/region/r.-1.0.mca'])[20]['payload'] === $payload('west builds, new'));
+    check('refresh: replaced files are kept, everything stopped first and started again, the time is recorded', isset($fs[$west->uuid]['world/region/r.0.0.mca.ginjer-old']) && array_search('power proxy stop', $log, true) < collect($log)->search(fn ($l) => str_starts_with($l, 'write ')) && $state[$west->uuid] === 'running' && $state[$proxy->uuid] === 'running' && $network->refresh()->world_refreshed_at !== null, json_encode($log));
+    check('refresh: in the activity log', \Ginjer\Network\Models\NetworkEvent::where('network_id', $network->id)->where('kind', 'world')->where('title', 'World copies refreshed')->exists());
+    $network->update(['backup_before_risky' => false, 'regions' => '']);
 
     // ---------------- Chunky and spark
     $tools = app(\Ginjer\Network\Services\Ops\ServerTools::class);

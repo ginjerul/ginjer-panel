@@ -43,9 +43,10 @@ class NetworkSchedulesPage extends Page implements HasTable
 
     protected static string $resource = NetworkResource::class;
 
+    /** A schedule runs console commands, so it needs the console permission, not just control. */
     protected function networkAbility(): string
     {
-        return 'control';
+        return 'console';
     }
 
     public function mount(int|string $record): void

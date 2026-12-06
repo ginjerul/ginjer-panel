@@ -84,7 +84,7 @@ final class VelocityConfig
             if (preg_match('/^\s*\[/', $line)) {
                 break;
             }
-            if (preg_match('/^(\s*' . preg_quote($key, '/') . '\s*=\s*)("[^"]*"|\S+)(.*)$/', $line, $m)) {
+            if (preg_match('/^(\s*' . preg_quote($key, '/') . '\s*=\s*)("(?:[^"\\\\]|\\\\.)*"|\S+)(.*)$/', $line, $m)) {
                 $lines[$i] = $m[1] . self::string($value) . $m[3];
 
                 return implode("\n", $lines);

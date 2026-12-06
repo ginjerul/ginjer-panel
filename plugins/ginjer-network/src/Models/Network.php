@@ -59,6 +59,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property ?array $last_rebalance
  * @property bool $status_public
  * @property ?string $status_token
+ * @property bool $metrics_enabled
+ * @property ?string $metrics_token
+ * @property ?\Illuminate\Support\Carbon $world_refreshed_at
+ * @property bool $join_feed
  * @property Collection<int, NetworkMember> $members
  */
 class Network extends Model
@@ -112,6 +116,10 @@ class Network extends Model
         'last_rebalance',
         'status_public',
         'status_token',
+        'metrics_enabled',
+        'metrics_token',
+        'world_refreshed_at',
+        'join_feed',
     ];
 
     protected $hidden = ['redis_password', 'github_token'];
@@ -126,6 +134,9 @@ class Network extends Model
             'backup_before_risky' => 'boolean',
             'last_rebalance' => 'array',
             'status_public' => 'boolean',
+            'metrics_enabled' => 'boolean',
+            'join_feed' => 'boolean',
+            'world_refreshed_at' => 'datetime',
             'health_alerts' => 'boolean',
             'restart_on_lag' => 'boolean',
             'last_backup_at' => 'datetime',

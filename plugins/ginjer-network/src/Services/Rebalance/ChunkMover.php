@@ -64,6 +64,49 @@ class ChunkMover
     }
 
     /**
+     * Which chunks each shard needs from the others to see their land as it is now: for every
+     * chunk, a copy from the shard that owns it into every shard that doesn't (they only keep their
+     * own area up to date). Only region files modified since $since are looked at when it's given.
+     * A shard never receives a chunk it owns itself, so nothing it saved is overwritten.
+     *
+     * @param  array<string, Server>  $shards  shard name => server
+     * @return array{moves: array<string, array<string, array<string, list<int>>>>, chunks: int, files: int, looked: int}
+     */
+    public function planRefresh(array $shards, string $world, ShardMap $map, ?\Illuminate\Support\Carbon $since = null): array
+    {
+        $moves = [];
+        $chunks = 0;
+        $looked = 0;
+        foreach ($shards as $owner => $server) {
+            $entries = rescue(fn () => $this->files->setServer($server)->getDirectory("$world/region"), [], false);
+            foreach ($entries as $entry) {
+                $name = (string) ($entry['name'] ?? '');
+                if (!($entry['file'] ?? false) || !preg_match('/^r\.-?\d+\.-?\d+\.mca$/', $name) || ($entry['size'] ?? 0) === 0) {
+                    continue;
+                }
+                if ($since !== null && isset($entry['modified']) && rescue(fn () => \Illuminate\Support\Carbon::parse($entry['modified'])->lt($since), false, false)) {
+                    continue;
+                }
+                $looked++;
+                [$rx, $rz] = Anvil::regionOf($name);
+                for ($i = 0; $i < 1024; $i++) {
+                    if ($map->chunkOwner($rx * 32 + ($i % 32), $rz * 32 + intdiv($i, 32)) !== $owner) {
+                        continue;
+                    }
+                    foreach (array_keys($shards) as $target) {
+                        if ($target !== $owner) {
+                            $moves[$target][$name][$owner][] = $i;
+                            $chunks++;
+                        }
+                    }
+                }
+            }
+        }
+
+        return ['moves' => $moves, 'chunks' => $chunks, 'files' => array_sum(array_map('count', $moves)), 'looked' => $looked];
+    }
+
+    /**
      * Copies the planned chunks. Returns how many chunks were copied (chunks a source never
      * generated are skipped).
      *

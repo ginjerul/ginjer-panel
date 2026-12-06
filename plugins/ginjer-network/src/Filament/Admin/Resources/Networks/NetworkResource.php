@@ -22,6 +22,10 @@ use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkConsolePage;
 use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkPlayersPage;
 use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkPluginUpdatesPage;
 use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkRebalancePage;
+use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkBrandingPage;
+use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkInstallPage;
+use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkTriggersPage;
+use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkWorldPage;
 use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkSchedulesPage;
 use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkConfigSyncPage;
 use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkDatabasePage;
@@ -242,7 +246,7 @@ class NetworkResource extends Resource
                     ]),
                 Section::make('Discord')
                     ->description('Posts to a Discord channel through a webhook (channel settings → Integrations → Webhooks).')
-                    ->columns(3)
+                    ->columns(4)
                     ->collapsible()
                     ->collapsed(fn (?Network $record) => blank($record?->discord_webhook))
                     ->schema([
@@ -257,6 +261,10 @@ class NetworkResource extends Resource
                             })
                             ->columnSpan(2)
                             ->helperText('Stored encrypted.'),
+                        \Filament\Forms\Components\Toggle::make('join_feed')
+                            ->label('Join and leave messages')
+                            ->helperText('One message a minute: "➕ Steve joined · ➖ Alex left". Off by default.')
+                            ->inline(false),
                         \Filament\Forms\Components\Select::make('discord_level')
                             ->label('Post')
                             ->options([
@@ -339,6 +347,18 @@ class NetworkResource extends Resource
                             ->default(true)
                             ->columnSpanFull(),
                     ]),
+                Section::make('Metrics for Grafana')
+                    ->description('Prometheus can scrape this network: TPS, tick time and players per shard, whether each shard reports, the leader. It has its own token (the status page has another).')
+                    ->columns(2)
+                    ->collapsible()
+                    ->collapsed(fn (?Network $record) => !$record?->metrics_enabled)
+                    ->schema([
+                        \Filament\Forms\Components\Toggle::make('metrics_enabled')->label('On')->live()->inline(false),
+                        \Filament\Forms\Components\Placeholder::make('metrics_link')
+                            ->label('Scrape address')
+                            ->visible(fn (?Network $record, \Filament\Schemas\Components\Utilities\Get $get) => $record !== null && $get('metrics_enabled'))
+                            ->content(fn (?Network $record) => $record ? new \Illuminate\Support\HtmlString('<code style="word-break:break-all">' . e(\Ginjer\Network\Services\Metrics\PrometheusText::url($record)) . '</code><br><span style="opacity:.7">Or send the token as "Authorization: Bearer ...". Saved when you save the network.</span>') : null),
+                    ]),
                 Section::make('Public status page')
                     ->description('A page anyone can open, without logging in: whether each shard is up, players per shard, uptime and recent outages. No server names, addresses or plugin details.')
                     ->columns(2)
@@ -380,6 +400,10 @@ class NetworkResource extends Resource
             'plugin-updates' => NetworkPluginUpdatesPage::route('/{record}/plugin-updates'),
             'rebalance' => NetworkRebalancePage::route('/{record}/rebalance'),
             'schedules' => NetworkSchedulesPage::route('/{record}/schedules'),
+            'server-list' => NetworkBrandingPage::route('/{record}/server-list'),
+            'install' => NetworkInstallPage::route('/{record}/install'),
+            'triggers' => NetworkTriggersPage::route('/{record}/triggers'),
+            'worlds' => NetworkWorldPage::route('/{record}/worlds'),
             'database' => NetworkDatabasePage::route('/{record}/database'),
         ];
     }

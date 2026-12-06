@@ -240,11 +240,29 @@ class EditNetwork extends EditRecord
                     ->icon('tabler-list-details')
                     ->visible(fn () => $this->userCan('view'))
                     ->url(fn () => NetworkResource::getUrl('activity', ['record' => $this->getRecord()])),
+                Action::make('exclude_page_server_list')
+                    ->label('Server list')
+                    ->tooltip('The message and icon players see')
+                    ->icon('tabler-message-2')
+                    ->visible(fn () => $this->userCan('update'))
+                    ->url(fn () => NetworkResource::getUrl('server-list', ['record' => $this->getRecord()])),
+                Action::make('exclude_page_triggers')
+                    ->label('Triggers')
+                    ->tooltip('When something happens, run a command or post to Discord')
+                    ->icon('tabler-bolt')
+                    ->visible(fn () => $this->userCan('update'))
+                    ->url(fn () => NetworkResource::getUrl('triggers', ['record' => $this->getRecord()])),
+                Action::make('exclude_page_worlds')
+                    ->label('Worlds')
+                    ->tooltip('Refresh the shards\' copies, reset the Nether or End')
+                    ->icon('tabler-world')
+                    ->visible(fn () => $this->userCan('update'))
+                    ->url(fn () => NetworkResource::getUrl('worlds', ['record' => $this->getRecord()])),
                 Action::make('exclude_page_schedules')
                     ->label('Schedules')
                     ->tooltip('Announcements and commands at set times')
                     ->icon('tabler-calendar-time')
-                    ->visible(fn () => $this->userCan('control'))
+                    ->visible(fn () => $this->userCan('console'))
                     ->url(fn () => NetworkResource::getUrl('schedules', ['record' => $this->getRecord()])),
                 Action::make('exclude_page_history')
                     ->label('History')
@@ -264,6 +282,12 @@ class EditNetwork extends EditRecord
                     ->icon('tabler-plug')
                     ->visible(fn () => $this->userCan('update'))
                     ->url(fn () => NetworkResource::getUrl('plugins', ['record' => $this->getRecord()])),
+                Action::make('exclude_page_install')
+                    ->label('Install a plugin')
+                    ->tooltip('Search Modrinth and install on every shard')
+                    ->icon('tabler-download')
+                    ->visible(fn () => $this->userCan('update'))
+                    ->url(fn () => NetworkResource::getUrl('install', ['record' => $this->getRecord()])),
                 Action::make('exclude_page_plugin_updates')
                     ->label('Plugin updates')
                     ->tooltip('Newer versions, and copies that differ')
@@ -322,6 +346,18 @@ class EditNetwork extends EditRecord
                         \Ginjer\Network\Jobs\CopyNetwork::dispatch($this->getRecord()->id, ['name' => $data['name'], 'memory_percent' => (int) $data['memory_percent']], (int) auth()->id());
                         NetworkLog::record($this->getRecord(), 'copy', "Test copy \"{$data['name']}\" started");
                         Notification::make()->title('Making the test copy')->body('It takes a while for a big world. You\'ll get a notification when it\'s ready.')->success()->send();
+                    }),
+                Action::make('exclude_rotate_metrics')
+                    ->label('New metrics token')
+                    ->icon('tabler-key')
+                    ->visible(fn () => $this->userCan('update') && $this->getRecord()->metrics_enabled)
+                    ->requiresConfirmation()
+                    ->modalDescription('The old scrape address stops working: update Prometheus with the new one.')
+                    ->action(function () {
+                        \Ginjer\Network\Services\Metrics\PrometheusText::token($this->getRecord(), true);
+                        NetworkLog::record($this->getRecord(), 'settings', 'Metrics token changed');
+                        Notification::make()->title('New metrics token')->body('The new scrape address is in the "Metrics for Grafana" section.')->success()->send();
+                        $this->redirect(NetworkResource::getUrl('edit', ['record' => $this->getRecord()]));
                     }),
                 Action::make('exclude_open_original')
                     ->label('Open the real network')

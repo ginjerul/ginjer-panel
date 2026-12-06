@@ -31,26 +31,73 @@ class ServerTools
             ->first(fn ($file) => preg_match('/^' . preg_quote($name, '/') . '[^\/]*\.jar$/i', (string) $file));
     }
 
-    /** Downloads the newest Paper build of a Modrinth project into plugins/. Returns the file name. */
-    public function installFromModrinth(Server $server, string $project): string
+    /**
+     * Downloads a Modrinth project's newest build for this server into plugins/ and returns the
+     * file name. With the server's Minecraft version known (Paper's version_history.json) only
+     * builds made for it are considered, so a plugin that hasn't been updated yet is refused
+     * instead of installed and broken. Wings downloads it, not the panel.
+     *
+     * @param  list<string>  $loaders  Paper servers: ["paper"] (or paper, spigot, bukkit); Velocity: ["velocity"]
+     */
+    public function installFromModrinth(Server $server, string $project, array $loaders = ['paper'], ?string $minecraft = null): string
     {
-        $versions = Http::asJson()->timeout(10)->withHeaders(['User-Agent' => 'ginjer-network'])
-            ->get("https://api.modrinth.com/v2/project/$project/version", ['loaders' => '["paper"]'])
-            ->throw()
-            ->json();
-        $file = collect($versions[0]['files'] ?? [])->first(fn ($f) => !empty($f['primary'])) ?? ($versions[0]['files'][0] ?? null);
-        if ($file === null || !preg_match('/^[\w.+-]+\.jar$/', $file['filename'] ?? '')) {
-            throw new RuntimeException("Modrinth has no Paper download for $project.");
+        $found = self::pickVersion($this->versions($project, $loaders, $minecraft ?? $this->minecraftVersion($server)));
+        if ($found === null) {
+            throw new RuntimeException("Modrinth has no " . implode('/', $loaders) . " build of $project" . (($minecraft ?? $this->minecraftVersion($server)) ? ' for Minecraft ' . ($minecraft ?? $this->minecraftVersion($server)) : '') . '.');
         }
 
         $this->files->setServer($server)->getHttpClient()->timeout(600)->post("/api/servers/{$server->uuid}/files/pull", [
-            'url' => $file['url'],
+            'url' => $found['url'],
             'root' => '/plugins',
-            'file_name' => $file['filename'],
+            'file_name' => $found['filename'],
             'foreground' => true,
         ]);
 
-        return $file['filename'];
+        return $found['filename'];
+    }
+
+    /** @param  list<string>  $loaders @return list<array<string, mixed>> versions, newest first */
+    public function versions(string $project, array $loaders, ?string $minecraft = null): array
+    {
+        $query = ['loaders' => json_encode($loaders)];
+        if ($minecraft !== null) {
+            $query['game_versions'] = json_encode([$minecraft]);
+        }
+
+        return Http::asJson()->timeout(10)->withHeaders(['User-Agent' => 'ginjer-network'])
+            ->get('https://api.modrinth.com/v2/project/' . rawurlencode($project) . '/version', $query)
+            ->throw()
+            ->json() ?? [];
+    }
+
+    /**
+     * The file to download from a version list: the first (newest) version's primary file, if its
+     * name is a plain .jar and it's on Modrinth's CDN.
+     *
+     * @param  list<array<string, mixed>>  $versions
+     * @return array{url: string, filename: string, version: string}|null
+     */
+    public static function pickVersion(array $versions): ?array
+    {
+        $version = $versions[0] ?? null;
+        $file = $version ? (collect($version['files'] ?? [])->first(fn ($f) => !empty($f['primary'])) ?? ($version['files'][0] ?? null)) : null;
+        if ($file === null || !preg_match('/^[\w.+-]+\.jar$/', $file['filename'] ?? '') || parse_url((string) ($file['url'] ?? ''), PHP_URL_HOST) !== 'cdn.modrinth.com') {
+            return null;
+        }
+
+        return ['url' => $file['url'], 'filename' => $file['filename'], 'version' => (string) ($version['version_number'] ?? '')];
+    }
+
+    /** The Minecraft version a Paper-based server runs (version_history.json), or null. */
+    public function minecraftVersion(Server $server): ?string
+    {
+        try {
+            $json = json_decode((string) $this->files->setServer($server)->getContent('version_history.json', 65536), true);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return is_array($json) && preg_match('/MC: ([\d.]+)/', (string) ($json['currentVersion'] ?? ''), $m) ? $m[1] : null;
     }
 
     /**

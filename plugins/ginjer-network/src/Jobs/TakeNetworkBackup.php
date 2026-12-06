@@ -38,6 +38,7 @@ class TakeNetworkBackup implements ShouldQueue
                 ->sendToDatabase($user);
         } catch (Throwable $exception) {
             report($exception);
+            rescue(fn () => \Ginjer\Network\Services\Triggers\TriggerEngine::fire($network, 'backup.failed', ['detail' => $exception->getMessage()]), report: false);
             \Ginjer\Network\Services\Activity\NetworkLog::record($network, 'backup.failed', 'Network backup failed', $exception->getMessage(), 'danger', $user?->id);
             $user && Notification::make()->title("Backing up {$network->name} failed")->body($exception->getMessage())->danger()->sendToDatabase($user);
         } finally {
