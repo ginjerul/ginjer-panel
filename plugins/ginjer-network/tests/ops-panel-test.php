@@ -580,6 +580,53 @@ try {
     check('maintenance: over: the original MOTD is back', str_contains($fs[$proxy->uuid]['velocity.toml'], 'motd = "<#09add3>A Velocity Server"') && !isset($fs[$proxy->uuid]['velocity.toml.ginjer-motd']));
     check('maintenance: over: the offline shard too, and the markers are gone', str_contains($fs[$north->uuid]['server.properties'], 'white-list=false') && !isset($fs[$west->uuid][\Ginjer\Network\Services\Ops\Maintenance::MARKER]));
 
+    // ---------------- war mode
+    $warReef = "lag:\n  dynamic-distance:\n    # Turn it on or off.\n    enabled: false\n    min-view-distance: 5\n    min-simulation-distance: 3\n    lower-above-mspt: 45.0\n    raise-below-mspt: 35.0\n    raise-after-seconds: 60\n  entity-clearer:\n    scheduled:\n      enabled: false\n      every-minutes: 30\n      warn-seconds: 60\n    chunk-limits:\n      enabled: true\n      items: 300\n      arrows: 100\n      xp: 100\n";
+    $warNodes = "maxConcurrentAttacks: 0\nexplodeChests: true\nsharding:\n  role: follower\n";
+    $before = [];
+    foreach ([$west, $east, $north] as $s) {
+        $before[$s->uuid] = [$fs[$s->uuid]['reef.yml'] ?? null, $fs[$s->uuid]['plugins/nodes/config.yml'] ?? null];
+        $fs[$s->uuid]['reef.yml'] = $warReef;
+        $fs[$s->uuid]['plugins/nodes/config.yml'] = $warNodes;
+    }
+    $state[$west->uuid] = 'running';
+    $state[$east->uuid] = 'running';
+    $state[$north->uuid] = 'offline';
+    $network->update(['backup_before_risky' => false, 'war_settings' => ['nodes_max_attacks' => 3, 'nodes_explode_chests' => false]]);
+    $war = app(\Ginjer\Network\Services\War\WarMode::class);
+    $log = [];
+    $report = $war->enable($network->refresh());
+    check('war: the network knows', $network->refresh()->war_mode === true && $network->war_started_at !== null);
+    check('war: Reef\'s settings change on every shard, the offline one too', collect([$west, $east, $north])->every(fn ($s) => str_contains($fs[$s->uuid]['reef.yml'], "enabled: true\n    min-view-distance: 4") && str_contains($fs[$s->uuid]['reef.yml'], 'items: 100') && str_contains($fs[$s->uuid]['reef.yml'], '# Turn it on or off.')), $fs[$west->uuid]['reef.yml']);
+    check('war: Nodes\' chosen settings change, the rest of its config doesn\'t', $fs[$west->uuid]['plugins/nodes/config.yml'] === "maxConcurrentAttacks: 3\nexplodeChests: false\nsharding:\n  role: follower\n", $fs[$west->uuid]['plugins/nodes/config.yml']);
+    check('war: running shards reload both plugins and clear the ground', in_array('command west reef reload + nodesadmin reload config + reef clear all 15', $log, true), json_encode($log));
+    check('war: an offline shard is told it will use them when it starts', collect($report)->contains(fn ($l) => str_starts_with($l, 'north: offline')) && !collect($log)->contains(fn ($l) => str_contains($l, ' north ')), json_encode($report));
+    $log = [];
+    $again = $war->enable($network);
+    check('war: starting twice changes nothing and keeps what was saved', $again === ['War mode is already on.'] && $log === [] && ($network->refresh()->war_saved[(string) $west->id]['reef.yml']['lag.dynamic-distance.enabled'] ?? null) === false);
+    check('war: the checklist works with no Redis, and says so', collect($war->checklist($network))->contains(fn ($r) => $r['level'] === 'bad' && str_contains($r['title'], 'Redis')));
+    check('war: the live table has every shard', array_column($war->live($network), 'shard') === ['east', 'north', 'west']);
+    $log = [];
+    $report = $war->disable($network);
+    check('war: ending puts every file back exactly', collect([$west, $east, $north])->every(fn ($s) => $fs[$s->uuid]['reef.yml'] === $warReef && $fs[$s->uuid]['plugins/nodes/config.yml'] === $warNodes));
+    check('war: ending reloads the running shards and clears the saved values', in_array('command west reef reload + nodesadmin reload config', $log, true) && $network->refresh()->war_mode === false && $network->war_saved === null);
+
+    // planned start and end, run by the scheduler
+    $network->update(['war_start_at' => now()->subMinute(), 'war_end_at' => now()->addHour()]);
+    \Illuminate\Support\Facades\Artisan::call('p:ginjer:war');
+    check('war: a planned start turns it on', $network->refresh()->war_mode === true && $network->war_start_at === null && $network->war_end_at !== null);
+    $network->update(['war_end_at' => now()->subMinute()]);
+    \Illuminate\Support\Facades\Artisan::call('p:ginjer:war');
+    check('war: a planned end turns it off and the files are back', $network->refresh()->war_mode === false && $network->war_end_at === null && $fs[$west->uuid]['reef.yml'] === $warReef);
+    \Illuminate\Support\Facades\Artisan::call('p:ginjer:war'); // nothing planned: nothing happens
+    check('war: nothing planned, nothing done', $network->refresh()->war_mode === false);
+    foreach ([$west, $east, $north] as $s) {
+        [$reefBefore, $nodesBefore] = $before[$s->uuid];
+        $reefBefore === null ? $fs[$s->uuid] = array_diff_key($fs[$s->uuid], ['reef.yml' => 1]) : $fs[$s->uuid]['reef.yml'] = $reefBefore;
+        $nodesBefore === null ? $fs[$s->uuid] = array_diff_key($fs[$s->uuid], ['plugins/nodes/config.yml' => 1]) : $fs[$s->uuid]['plugins/nodes/config.yml'] = $nodesBefore;
+    }
+    $network->update(['backup_before_risky' => false, 'war_settings' => null]);
+
     // ---------------- players
     $fs[$west->uuid]['banned-players.json'] = json_encode([['uuid' => 'u1', 'name' => 'Griefer', 'created' => '2026-11-20 10:00:00 +0000', 'source' => 'Server', 'expires' => 'forever', 'reason' => 'griefing']]);
     $fs[$east->uuid]['banned-players.json'] = json_encode([['uuid' => 'u1', 'name' => 'Griefer', 'created' => '2026-11-20 10:00:00 +0000', 'source' => 'Server', 'expires' => 'forever', 'reason' => 'griefing'],

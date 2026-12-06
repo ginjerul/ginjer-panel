@@ -23,6 +23,7 @@ class GinjerNetworkProvider extends ServiceProvider
             $schedule->command('p:ginjer:health')->everyMinute()->withoutOverlapping(5);
             $schedule->command('p:ginjer:restarts')->everyMinute()->withoutOverlapping(5);
             $schedule->command('p:ginjer:schedules')->everyMinute()->withoutOverlapping(5);
+            $schedule->command('p:ginjer:war')->everyMinute()->withoutOverlapping(5);
             $schedule->command('p:ginjer:backups')->everyFifteenMinutes()->withoutOverlapping(60);
         });
     }

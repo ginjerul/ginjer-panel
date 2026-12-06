@@ -120,6 +120,12 @@ class Network extends Model
         'metrics_token',
         'world_refreshed_at',
         'join_feed',
+        'war_mode',
+        'war_started_at',
+        'war_settings',
+        'war_saved',
+        'war_start_at',
+        'war_end_at',
     ];
 
     protected $hidden = ['redis_password', 'github_token'];
@@ -136,6 +142,12 @@ class Network extends Model
             'status_public' => 'boolean',
             'metrics_enabled' => 'boolean',
             'join_feed' => 'boolean',
+            'war_mode' => 'boolean',
+            'war_started_at' => 'datetime',
+            'war_settings' => 'array',
+            'war_saved' => 'array',
+            'war_start_at' => 'datetime',
+            'war_end_at' => 'datetime',
             'world_refreshed_at' => 'datetime',
             'health_alerts' => 'boolean',
             'restart_on_lag' => 'boolean',

@@ -20,6 +20,9 @@ use Ginjer\Network\Services\Rebalance\LoadSampler;
 use Ginjer\Network\Services\Rebalance\Rebalancer;
 use Ginjer\Network\Services\Rebalance\ShardMap;
 use Ginjer\Network\Services\Ops\ScheduleRules;
+use Ginjer\Network\Services\War\WarChecklist;
+use Ginjer\Network\Services\War\WarSettings;
+use Ginjer\Network\Services\War\WarView;
 use Ginjer\Network\Services\Metrics\PrometheusText;
 use Ginjer\Network\Services\Ops\NetworkInstaller;
 use Ginjer\Network\Services\Ops\ServerTools;
@@ -446,6 +449,45 @@ check('status page: names are escaped', str_contains($html, '&lt;Ginjer&gt;') &&
 check('status page: says some shards are down, with players and uptime', str_contains($html, 'Some shards are down') && str_contains($html, '5 online') && str_contains($html, '99.5%') && str_contains($html, '–'));
 check('status page: an outage with how long it lasted', str_contains($html, 'east was down') && str_contains($html, '12 minutes'));
 check('status page: works on a phone and in dark mode', str_contains($html, 'width=device-width') && str_contains($html, 'prefers-color-scheme:dark'));
+
+// ---------------- war mode
+$defaults = WarSettings::normalize(null);
+check('war: defaults are in range, and raising is below lowering', $defaults['min_view'] === 4 && $defaults['raise_below_mspt'] < $defaults['lower_above_mspt'] && $defaults['nodes_max_attacks'] === null);
+$odd = WarSettings::normalize(['min_view' => 500, 'min_simulation' => 'x', 'lower_above_mspt' => 30, 'raise_below_mspt' => 40, 'chunk_items' => 1, 'nodes_max_attacks' => '7', 'nodes_explode_chests' => false, 'unknown' => 1]);
+check('war: values are clamped and a bad one falls back', $odd['min_view'] === 32 && $odd['min_simulation'] === 3 && $odd['chunk_items'] === 10 && $odd['nodes_max_attacks'] === 7 && $odd['nodes_explode_chests'] === false && !isset($odd['unknown']));
+check('war: raising can\'t be at or above lowering', $odd['raise_below_mspt'] < $odd['lower_above_mspt'], json_encode($odd));
+check('war: Nodes keys only when chosen', WarSettings::nodesChanges([]) === [] && WarSettings::nodesChanges(['nodes_max_attacks' => 0, 'nodes_explode_chests' => false]) === ['maxConcurrentAttacks' => 0, 'explodeChests' => false]);
+
+$reef = "# Reef\nlag:\n  dynamic-distance:\n    # Turn it on or off.\n    enabled: false\n    min-view-distance: 5\n    min-simulation-distance: 3\n    lower-above-mspt: 45.0\n    raise-below-mspt: 35.0\n    raise-after-seconds: 60\n  entity-clearer:\n    scheduled:\n      enabled: false\n      every-minutes: 30\n      warn-seconds: 60\n    chunk-limits:\n      enabled: true\n      items: 300\n      arrows: 100\n      xp: 100\nsharding:\n  this-server: west\n";
+$changes = WarSettings::reefChanges([]);
+$on = WarSettings::apply($reef, $changes);
+$parsed = \Symfony\Component\Yaml\Yaml::parse($on['content']);
+check('war: reef.yml is changed', $parsed['lag']['dynamic-distance']['enabled'] === true && $parsed['lag']['dynamic-distance']['min-view-distance'] === 4 && $parsed['lag']['entity-clearer']['scheduled']['every-minutes'] === 10 && $parsed['lag']['entity-clearer']['chunk-limits']['items'] === 100, $on['content']);
+check('war: comments and other sections stay', str_contains($on['content'], '# Turn it on or off.') && str_contains($on['content'], 'this-server: west'));
+check('war: the old values are kept', $on['saved']['lag.dynamic-distance.enabled'] === false && $on['saved']['lag.dynamic-distance.lower-above-mspt'] === 45.0 && $on['saved']['lag.entity-clearer.chunk-limits.items'] === 300 && $on['missing'] === [], json_encode($on['saved']));
+$off = WarSettings::restore($on['content'], $on['saved']);
+check('war: ending puts the file back exactly', $off['content'] === $reef && $off['missing'] === [], $off['content']);
+$partial = WarSettings::apply("lag:\n  dynamic-distance:\n    enabled: true\n", $changes);
+check('war: settings the file doesn\'t have are reported, not invented', in_array('lag.entity-clearer.scheduled.enabled', $partial['missing'], true) && !str_contains($partial['content'], 'entity-clearer') && $partial['saved'] === ['lag.dynamic-distance.enabled' => true]);
+$nodes = "maxConcurrentAttacks: 0 # 0 is unlimited\nexplodeChests: true\nsharding:\n  role: follower\n";
+$nodesOn = WarSettings::apply($nodes, WarSettings::nodesChanges(['nodes_max_attacks' => 3, 'nodes_explode_chests' => false]));
+check('war: Nodes config keeps its comment and the shard\'s role', $nodesOn['content'] === "maxConcurrentAttacks: 3 # 0 is unlimited\nexplodeChests: false\nsharding:\n  role: follower\n", $nodesOn['content']);
+check('war: Nodes config comes back', WarSettings::restore($nodesOn['content'], $nodesOn['saved'])['content'] === $nodes);
+
+$now = Carbon::parse('2026-12-06 18:00:00');
+$ready = ['now' => $now, 'shards' => 3, 'running' => 3, 'reef_missing' => [], 'redis_ok' => true, 'leader' => 'west', 'lagging' => [], 'unbalanced' => false,
+    'last_backup_at' => $now->copy()->subHours(3), 'backups_on' => true, 'maintenance' => false, 'world_refreshed_at' => $now->copy()->subDays(2), 'entities' => 1200, 'war_mode' => false];
+$levels = fn (array $f) => array_count_values(array_column(WarChecklist::evaluate($f), 'level'));
+check('checklist: a healthy network is all ok', array_keys($levels($ready)) === ['ok'], json_encode(WarChecklist::evaluate($ready)));
+$bad = $levels(array_replace($ready, ['running' => 2, 'redis_ok' => false, 'reef_missing' => ['east']]));
+check('checklist: a down shard, no Redis and no Reef are problems', ($bad['bad'] ?? 0) === 3, json_encode($bad));
+$warn = $levels(array_replace($ready, ['lagging' => ['west'], 'unbalanced' => true, 'last_backup_at' => $now->copy()->subDays(3), 'world_refreshed_at' => null, 'maintenance' => true, 'entities' => 9000]));
+check('checklist: lag, uneven load, an old backup and world copies, maintenance and many entities are warnings', ($warn['warn'] ?? 0) === 6 && !isset($warn['bad']), json_encode($warn));
+check('checklist: no leader is a problem', ($levels(array_replace($ready, ['leader' => null]))['bad'] ?? 0) === 1);
+check('checklist: a single shard needs no world copies', !collect(WarChecklist::evaluate(array_replace($ready, ['shards' => 1, 'running' => 1, 'world_refreshed_at' => null])))->contains(fn ($r) => str_contains($r['title'], 'World copies')));
+$view = WarView::checklist([['level' => 'bad', 'title' => '<b>x</b>', 'detail' => 'd']]) . WarView::live([['shard' => 'we<st', 'role' => 'leader', 'players' => 4, 'tps' => 19.8, 'mspt' => 31.2, 'mspt_max' => 80.0, 'entities' => 2500, 'chunks' => 900, 'view' => 6, 'simulation' => 4]]);
+check('war view: shows the numbers and escapes names', str_contains($view, '2,500') && str_contains($view, '6 / 4') && str_contains($view, '(leader)') && str_contains($view, 'we&lt;st') && !str_contains($view, '<b>x</b>'));
+check('war view: a shard with no numbers shows dashes', str_contains(WarView::live([['shard' => 'n', 'role' => null, 'players' => null, 'tps' => null, 'mspt' => null, 'mspt_max' => null, 'entities' => null, 'chunks' => null, 'view' => null, 'simulation' => null]]), '–'));
 
 echo $failures === 0 ? "\nAll checks passed\n" : "\n$failures check(s) failed\n";
 exit($failures === 0 ? 0 : 1);

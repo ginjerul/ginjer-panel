@@ -25,6 +25,7 @@ use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkRebalancePage;
 use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkBrandingPage;
 use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkInstallPage;
 use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkTriggersPage;
+use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkWarPage;
 use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkWorldPage;
 use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkSchedulesPage;
 use Ginjer\Network\Filament\Admin\Resources\Networks\Pages\NetworkConfigSyncPage;
@@ -404,6 +405,7 @@ class NetworkResource extends Resource
             'install' => NetworkInstallPage::route('/{record}/install'),
             'triggers' => NetworkTriggersPage::route('/{record}/triggers'),
             'worlds' => NetworkWorldPage::route('/{record}/worlds'),
+            'war' => NetworkWarPage::route('/{record}/war'),
             'database' => NetworkDatabasePage::route('/{record}/database'),
         ];
     }

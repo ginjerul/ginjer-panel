@@ -252,6 +252,13 @@ class EditNetwork extends EditRecord
                     ->icon('tabler-bolt')
                     ->visible(fn () => $this->userCan('update'))
                     ->url(fn () => NetworkResource::getUrl('triggers', ['record' => $this->getRecord()])),
+                Action::make('exclude_page_war')
+                    ->label(fn () => $this->getRecord()->war_mode ? 'War mode (on)' : 'War mode')
+                    ->tooltip('Keep every shard smooth during a war, and watch them')
+                    ->icon('tabler-swords')
+                    ->color(fn () => $this->getRecord()->war_mode ? 'danger' : 'gray')
+                    ->visible(fn () => $this->userCan('view'))
+                    ->url(fn () => NetworkResource::getUrl('war', ['record' => $this->getRecord()])),
                 Action::make('exclude_page_worlds')
                     ->label('Worlds')
                     ->tooltip('Refresh the shards\' copies, reset the Nether or End')
