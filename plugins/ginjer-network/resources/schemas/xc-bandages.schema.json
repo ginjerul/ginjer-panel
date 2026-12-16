@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Bandage (generated)",
+  "description": "Generated from 3 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "item": {
+      "type": "object",
+      "description": "Slower, stronger bandage that is interrupted by moving and by getting hit.",
+      "properties": {
+        "item_model": {
+          "type": "string",
+          "examples": [
+            "bandage"
+          ]
+        },
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "material": {
+          "type": "string",
+          "examples": [
+            "PAPER"
+          ]
+        },
+        "model": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            -1
+          ]
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "&fBandage",
+            "&6Field Dressing",
+            "&fLinen Bandage"
+          ]
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "cancel_on_damage": {
+          "type": "boolean",
+          "description": "taking damage cancels it",
+          "examples": [
+            false,
+            true
+          ]
+        },
+        "cancel_on_move": {
+          "type": "boolean",
+          "description": "moving cancels it",
+          "examples": [
+            false,
+            true
+          ]
+        },
+        "heal": {
+          "type": "number",
+          "description": "hp healed, 2.0 = 1 heart",
+          "x-number": "float",
+          "examples": [
+            6.0,
+            12.0,
+            20.0
+          ]
+        },
+        "move_radius": {
+          "type": "number",
+          "description": "blocks you may drift while binding",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        },
+        "regen_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "slowness_level": {
+          "type": "number",
+          "description": "slowness while bandaging (0 = none, 1 = Slowness I)",
+          "x-number": "int",
+          "examples": [
+            0,
+            2,
+            3
+          ]
+        },
+        "stops_bleeding": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "use_seconds": {
+          "type": "number",
+          "description": "time until you are healed",
+          "x-number": "float",
+          "examples": [
+            4.0,
+            8.0,
+            10.0
+          ]
+        }
+      }
+    }
+  }
+}

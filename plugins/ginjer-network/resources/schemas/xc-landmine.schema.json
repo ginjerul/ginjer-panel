@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Landmine (generated)",
+  "description": "Generated from 1 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "explosion": {
+      "type": "object",
+      "description": "Explosion damage properties.",
+      "properties": {
+        "armor_reduction": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.25
+          ]
+        },
+        "blast_prot_reduction": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.25
+          ]
+        },
+        "block_damage_power": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "damage": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            40.0
+          ]
+        },
+        "damage_type": {
+          "type": "string",
+          "examples": [
+            "EXPLOSIVE"
+          ]
+        },
+        "falloff": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            4.0
+          ]
+        },
+        "fire_ticks": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "max_distance": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            4.0
+          ]
+        },
+        "particles": {
+          "type": "object",
+          "description": "Explosion particle settings",
+          "properties": {
+            "count": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                8
+              ]
+            },
+            "random_x": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.5
+              ]
+            },
+            "random_y": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.5
+              ]
+            },
+            "random_z": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.5
+              ]
+            },
+            "type": {
+              "type": "string",
+              "examples": [
+                "EXPLOSION"
+              ]
+            }
+          }
+        },
+        "radius": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            4.0
+          ]
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "description": "Item properties",
+      "properties": {
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "landmine_debug"
+          ]
+        }
+      }
+    },
+    "material": {
+      "type": "string",
+      "description": "ingame material",
+      "examples": [
+        "WARPED_PRESSURE_PLATE"
+      ]
+    },
+    "sound": {
+      "type": "object",
+      "description": "sounds",
+      "properties": {
+        "explosion": {
+          "type": "string",
+          "examples": [
+            "minecraft:entity.generic.explode"
+          ]
+        }
+      }
+    }
+  }
+}

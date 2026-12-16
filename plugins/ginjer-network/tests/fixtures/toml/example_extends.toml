@@ -1,0 +1,13 @@
+# A sword that only lists what is different from its preset (presets/one_handed_blade.toml).
+# Everything not written here comes from the preset; tables like [stats] are merged key by key.
+extends = "one_handed_blade"
+
+[item]
+name = "&fPreset Sword"
+lore = [
+    "&7Built from a preset.",
+]
+
+# only damage is changed here, attack_speed, reach and the rest of [stats] come from the preset
+[stats]
+damage = 8.0

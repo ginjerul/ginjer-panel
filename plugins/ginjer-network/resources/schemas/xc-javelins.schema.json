@@ -1,0 +1,161 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Javelin (generated)",
+  "description": "Generated from 3 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "item": {
+      "type": "object",
+      "properties": {
+        "flight_model": {
+          "type": "string",
+          "description": "show this item model while it flies instead of the vanilla trident (the model",
+          "examples": [
+            "javelin",
+            "xc:aod/aod_javelin",
+            "xc:crusades/crus_javelin"
+          ]
+        },
+        "flight_offset": {
+          "type": "number",
+          "description": "blocks: moves the model forward (+) / back (-) so its middle sits on the projectile",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            0.625
+          ]
+        },
+        "flight_scale": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        },
+        "item_model": {
+          "type": "string",
+          "examples": [
+            "javelin",
+            "xc:aod/aod_javelin",
+            "xc:crusades/crus_javelin"
+          ]
+        },
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "model": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            -1
+          ]
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "&fJavelin"
+          ]
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "damage": {
+          "type": "number",
+          "description": "damage of a thrown javelin",
+          "x-number": "float",
+          "examples": [
+            9.0
+          ]
+        },
+        "despawn_ticks": {
+          "type": "number",
+          "description": "how long a javelin stuck in a block stays visible",
+          "x-number": "int",
+          "examples": [
+            60
+          ]
+        },
+        "disable_seconds": {
+          "type": "number",
+          "description": "how long it is disabled",
+          "x-number": "float",
+          "examples": [
+            8.0
+          ]
+        },
+        "dismount": {
+          "type": "boolean",
+          "description": "pull riders off their horse",
+          "examples": [
+            true
+          ]
+        },
+        "dismount_min_speed": {
+          "type": "number",
+          "description": "min speed at impact (blocks/tick) to unhorse; a full throw is ~2.5",
+          "x-number": "float",
+          "examples": [
+            1.2
+          ]
+        },
+        "max_throws": {
+          "type": "number",
+          "description": "throws before it is disabled",
+          "x-number": "int",
+          "examples": [
+            3
+          ]
+        },
+        "reset_seconds": {
+          "type": "number",
+          "description": "throw counter resets after this long without throwing",
+          "x-number": "float",
+          "examples": [
+            10.0
+          ]
+        },
+        "slowness_level": {
+          "type": "number",
+          "description": "1 = Slowness I, 2 = Slowness II, ...",
+          "x-number": "int",
+          "examples": [
+            2,
+            1
+          ]
+        },
+        "slowness_seconds": {
+          "type": "number",
+          "description": "slowness given to whoever is hit (0 = none)",
+          "x-number": "float",
+          "examples": [
+            3.0,
+            2.0
+          ]
+        },
+        "speed_multiplier": {
+          "type": "number",
+          "description": "throw speed (1.0 = vanilla trident)",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        }
+      }
+    }
+  }
+}

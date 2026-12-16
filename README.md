@@ -187,6 +187,18 @@ Every jar in `plugins/` with an on/off switch. Off renames `X.jar` to `X.jar.dis
 
 ![The Plugins page: two plugins switched off, one back on, and a warning](docs/screenshots/plugins.png)
 
+### xc / xv configs
+
+A form for the xc and xv config files: swords, armor, shields, bows, guns, ammo, vehicles and the rest of `plugins/xc/` and `plugins/xv/vehicle/`, plus `config.toml` and the `presets/` folders. Pick a file and every option it has is a field, with its description and example values. Options the file doesn't set are listed after the ones it does, empty: fill one in to add it, clear one to remove it (the plugin falls back to its default).
+
+- **Saving only changes what you changed.** The file is re-read first and the changed keys are patched in place, so comments, other keys and their order stay as they are, and so does anything somebody else saved meanwhile.
+- **Reload** sends `/xc reload` and `/xv reload` to the running server.
+- The options and descriptions come from schemas bundled in `resources/schemas/`, generated from the shipped config files by `tools/schema/gen_schema.py` in the ginjer-xc-xv repository (`python3 tools/schema/gen_schema.py --copy-to <this repo>/plugins/ginjer-network/resources/schemas`, then delete the extra `taplo.toml`). Keys the schema doesn't know still show up if the file has them.
+- Table lists such as `[[element]]` in a vehicle, and values the form can't show (dates, mixed arrays), are left alone: edit those in the file editor.
+- A file can start with `extends = "preset"` to only list what differs from a preset (xc and xv read it, the form leaves that line as it is).
+
+Needs the file update permission, like the Plugins page.
+
 ## Setting up a sharded network
 
 1. **Redis:** create a server from a Redis egg (for example the one in [pelican-eggs/database](https://github.com/pelican-eggs/database)) and give it a password.
@@ -227,7 +239,11 @@ php plugins/ginjer-network/tests/velocity-test.php
 php plugins/ginjer-network/tests/health-test.php
 php plugins/ginjer-network/tests/tools-test.php <vendor/autoload.php>
 php plugins/ginjer-network/tests/network-tools-test.php <vendor/autoload.php>
+php plugins/ginjer-network/tests/tomldoc-test.php
+php plugins/ginjer-network/tests/configs-test.php
 ```
+
+The two config tests check the in-place toml editor against Python's `tomllib` on real xc/xv files (`tests/fixtures/toml/`, expected values from `make_expected.py`) and the form rows built from the bundled schemas.
 
 
 ```bash
@@ -240,6 +256,7 @@ The end-to-end tests run inside a real panel with the plugin installed, with Win
 cd <panel>
 php plugins/ginjer-network/tests/panel-test.php [path/to/nodes/config.yml]
 php plugins/ginjer-network/tests/ops-panel-test.php
+php plugins/ginjer-network/tests/configs-panel-test.php
 GINJER_EGG=<repo>/eggs/egg-reef-shard.yaml php plugins/ginjer-network/tests/split-panel-test.php <world.json> <towns.json>
 ```
 

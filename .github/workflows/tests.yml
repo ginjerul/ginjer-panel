@@ -59,6 +59,8 @@ jobs:
           php plugins/ginjer-network/tests/health-test.php
           php plugins/ginjer-network/tests/tools-test.php $A
           php plugins/ginjer-network/tests/network-tools-test.php $A
+          php plugins/ginjer-network/tests/tomldoc-test.php
+          php plugins/ginjer-network/tests/configs-test.php
 
       - name: Panel tests
         working-directory: panel
@@ -66,4 +68,5 @@ jobs:
           F=plugins/ginjer-network/tests/fixtures
           php plugins/ginjer-network/tests/panel-test.php
           php plugins/ginjer-network/tests/ops-panel-test.php
+          php plugins/ginjer-network/tests/configs-panel-test.php
           GINJER_EGG=$GITHUB_WORKSPACE/eggs/egg-reef-shard.yaml php plugins/ginjer-network/tests/split-panel-test.php $F/nodes-world.json $F/nodes-towns.json

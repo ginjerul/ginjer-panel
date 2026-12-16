@@ -1,0 +1,315 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Shield (generated)",
+  "description": "Generated from 10 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "active": {
+      "type": "object",
+      "description": "Active: right-click makes you immune to arrows and other projectiles for a few seconds.",
+      "properties": {
+        "cooldown_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            20.0
+          ]
+        },
+        "seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            3.0
+          ]
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "can not be raised to block",
+          "examples": [
+            false
+          ]
+        }
+      }
+    },
+    "hp": {
+      "type": "object",
+      "properties": {
+        "break_seconds": {
+          "type": "number",
+          "description": "disabled this long at 0 HP",
+          "x-number": "float",
+          "examples": [
+            4.0,
+            6.0,
+            5.0,
+            8.0
+          ]
+        },
+        "combat_seconds": {
+          "type": "number",
+          "description": "no regeneration while in combat: hit or hitting anyone within this many seconds",
+          "x-number": "float",
+          "examples": [
+            10.0,
+            8.0
+          ]
+        },
+        "cost_per_damage": {
+          "type": "number",
+          "description": "extra HP lost per point of blocked damage",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            0.1
+          ]
+        },
+        "enabled": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "hit_cost": {
+          "type": "number",
+          "description": "HP lost per blocked hit",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            3.0,
+            2.5
+          ]
+        },
+        "max": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            20.0,
+            30.0,
+            7.0,
+            10.0
+          ]
+        },
+        "regen_delay_seconds": {
+          "type": "number",
+          "description": "no regeneration this long after a hit",
+          "x-number": "float",
+          "examples": [
+            5.0,
+            6.0,
+            4.0,
+            8.0
+          ]
+        },
+        "regen_per_second": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.5,
+            0.4,
+            0.6,
+            0.35
+          ]
+        },
+        "show_bar": {
+          "type": "boolean",
+          "description": "show the HP in the action bar while the shield is held up (right-click)",
+          "examples": [
+            true
+          ]
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "description": "Normal shield that is disabled for a while after ONE blocked hit of any kind.",
+      "properties": {
+        "item_model": {
+          "type": "string",
+          "examples": [
+            "xc:aod/aod_buckler",
+            "xc:aod/aod_heater_shield",
+            "xc:aod/aod_pavise",
+            "xc:aod/aod_swordbreaker"
+          ]
+        },
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "model": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            -1
+          ]
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "&7Buckler",
+            "&6Heavy Shield",
+            "&bParrying Shield",
+            "&7Tower Shield"
+          ]
+        }
+      }
+    },
+    "knockback": {
+      "type": "object",
+      "properties": {
+        "strength": {
+          "type": "number",
+          "description": "melee attackers whose hit is blocked are pushed back this hard (0 = none)",
+          "x-number": "float",
+          "examples": [
+            0.6,
+            0.8,
+            0.0,
+            0.5
+          ]
+        }
+      }
+    },
+    "offhand": {
+      "type": "object",
+      "description": "Held in the OFF hand, every melee hit you land with your main hand deals this much more damage (a swordbreaker / parrying dagger). 0 = off.",
+      "properties": {
+        "damage_bonus": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            0.5
+          ]
+        }
+      }
+    },
+    "parry": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "fail_cooldown_seconds": {
+          "type": "number",
+          "description": "disabled this long when nothing was parried",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            2.5
+          ]
+        },
+        "multiplier": {
+          "type": "number",
+          "description": "reflected damage = incoming damage * this (3.0 = triple)",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            1.0
+          ]
+        },
+        "success_cooldown_seconds": {
+          "type": "number",
+          "description": "disabled this long after a successful parry",
+          "x-number": "float",
+          "examples": [
+            0.5,
+            0.6
+          ]
+        },
+        "window_ms": {
+          "type": "number",
+          "description": "parry window after right-click, in milliseconds (1000 = 1 second). Can be under a tick (< 50)",
+          "x-number": "int",
+          "examples": [
+            400,
+            300
+          ]
+        }
+      }
+    },
+    "projectile_resist": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "description": "40% less damage from projectiles while held",
+          "x-number": "float",
+          "examples": [
+            0.4,
+            0.3,
+            0.5,
+            0.85
+          ]
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "durability": {
+          "type": "number",
+          "description": "0 = default",
+          "x-number": "int",
+          "examples": [
+            336,
+            450,
+            168,
+            500
+          ]
+        },
+        "unbreakable": {
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        }
+      }
+    },
+    "sword_disable": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            5.0
+          ]
+        },
+        "swords_only": {
+          "type": "boolean",
+          "description": "false = any blocked hit disables it, true = only sword hits (axes excluded)",
+          "examples": [
+            false
+          ]
+        }
+      }
+    }
+  }
+}

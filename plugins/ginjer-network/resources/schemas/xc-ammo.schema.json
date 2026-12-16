@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Ammo (generated)",
+  "description": "Generated from 38 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "id": {
+      "type": "number",
+      "description": "Ammo id. This is the ammo custom model data.",
+      "x-number": "int",
+      "examples": [
+        507,
+        513,
+        508,
+        514
+      ]
+    },
+    "item": {
+      "type": "object",
+      "description": "Item properties",
+      "properties": {
+        "item_model": {
+          "type": "string",
+          "description": "icon (resource pack)",
+          "examples": [
+            "xc:ordnance/grenade_40mm",
+            "xc:ordnance/stone",
+            "xc:ordnance/grapeshot",
+            "xc:ordnance/roundshot"
+          ]
+        },
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "12 Gauge 00 Buckshot",
+            ".32 ACP Magazine",
+            "7.62x54mmR Magazine / Belt",
+            "40mm M406 HE Grenade"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,4135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xv Vehicle (generated)",
+  "description": "Generated from 61 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "airplane": {
+      "type": "object",
+      "description": "plane big component, contains model, controls, etc.",
+      "properties": {
+        "acceleration": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.02
+          ]
+        },
+        "ad_turn_rate": {
+          "type": "number",
+          "description": "A / D bank-turn the plane (deg/tick at cruise); it then eases back to where you look",
+          "x-number": "float",
+          "examples": [
+            3.0,
+            3.5,
+            3.4,
+            3.6
+          ]
+        },
+        "aim_recenter_rate": {
+          "type": "number",
+          "description": "deg/tick back to your view after A / D (0 = keep the new heading)",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        },
+        "air_spawn": {
+          "type": "boolean",
+          "description": "can spawn in the air with /airbattle (lineup)",
+          "examples": [
+            false,
+            true
+          ]
+        },
+        "air_spawn_speed": {
+          "type": "number",
+          "description": "spawns flying at this x speed_steady",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        },
+        "animation_damage_stages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "animation_destroyed": {
+          "type": "string",
+          "examples": [
+            "destroyed"
+          ]
+        },
+        "animation_fly": {
+          "type": "string",
+          "examples": [
+            "fly"
+          ]
+        },
+        "animation_hit": {
+          "type": "string",
+          "examples": [
+            "damaged"
+          ]
+        },
+        "animation_idle": {
+          "type": "string",
+          "description": "model scale (x1.62) is baked into the .bbmodel (tools/bake_scale.py), no runtime bettermodel_scale",
+          "examples": [
+            "idle"
+          ]
+        },
+        "animation_speed_ref": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.2
+          ]
+        },
+        "animation_turn_left": {
+          "type": "string",
+          "examples": [
+            "turn_left"
+          ]
+        },
+        "animation_turn_right": {
+          "type": "string",
+          "examples": [
+            "turn_right"
+          ]
+        },
+        "armorstand_visible": {
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        },
+        "bettermodel": {
+          "type": "string",
+          "description": "bomber.bbmodel (BetterModel)",
+          "examples": [
+            "biplane",
+            "bomber",
+            "cw_helicopter",
+            "cw_jet"
+          ]
+        },
+        "bettermodel_scale": {
+          "type": "number",
+          "description": "scaled up with tools/scale_vehicle.py (positions in this file scaled to match)",
+          "x-number": "float",
+          "examples": [
+            1.62
+          ]
+        },
+        "bullet_convergence_distance": {
+          "type": "number",
+          "description": "guns converge at this range (blocks), set per plane",
+          "x-number": "float",
+          "examples": [
+            80.0
+          ]
+        },
+        "bullet_convergence_distance_max": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            140.0
+          ]
+        },
+        "bullet_convergence_distance_min": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            60.0
+          ]
+        },
+        "bullet_offset": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "bullet_offset_2": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "ceiling_air_density": {
+          "type": "number",
+          "description": "thinner air up high: less thrust and lift near y_height_max",
+          "x-number": "float",
+          "examples": [
+            0.5
+          ]
+        },
+        "coast_decel": {
+          "type": "number",
+          "description": "throttle 0: speed lost per tick, the plane glides and slows down gradually",
+          "x-number": "float",
+          "examples": [
+            0.0025
+          ]
+        },
+        "crash_pitch": {
+          "type": "number",
+          "description": "touching down nose down this many degrees is a crash",
+          "x-number": "float",
+          "examples": [
+            15.0,
+            22.0,
+            89.0
+          ]
+        },
+        "crash_roll": {
+          "type": "number",
+          "description": "touching down banked more than this many degrees is a crash",
+          "x-number": "float",
+          "examples": [
+            30.0,
+            40.0,
+            179.0
+          ]
+        },
+        "crash_sink_rate": {
+          "type": "number",
+          "description": "touching down while descending faster than this (blocks/tick) is a crash",
+          "x-number": "float",
+          "examples": [
+            0.32,
+            0.48,
+            99.0
+          ]
+        },
+        "crash_speed": {
+          "type": "number",
+          "description": "touching down faster than this is a crash, even when level",
+          "x-number": "float",
+          "examples": [
+            1.3,
+            2.9,
+            1.8,
+            99.0
+          ]
+        },
+        "crash_wingspan_fraction": {
+          "type": "number",
+          "description": "wingtips (this fraction of hitbox width) crash into blocks while flying",
+          "x-number": "float",
+          "examples": [
+            0.9
+          ]
+        },
+        "deceleration": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.02
+          ]
+        },
+        "drone": {
+          "type": "string",
+          "examples": [
+            "bomber",
+            "fpv",
+            "loiter"
+          ]
+        },
+        "drone_battery_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            360.0,
+            180.0,
+            240.0
+          ]
+        },
+        "drone_range": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            650.0,
+            450.0,
+            1000.0
+          ]
+        },
+        "drone_spot_range": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            40.0
+          ]
+        },
+        "drone_warhead_damage": {
+          "type": "number",
+          "description": "vs vehicles (shaped charge, HEAT)",
+          "x-number": "float",
+          "examples": [
+            45.0,
+            70.0
+          ]
+        },
+        "drone_warhead_power": {
+          "type": "number",
+          "description": "blast: hurts players nearby, no block damage",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            2.5
+          ]
+        },
+        "drone_warhead_radius": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            2.5,
+            3.0
+          ]
+        },
+        "engine_cool_rate": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.3
+          ]
+        },
+        "engine_heat_rate": {
+          "type": "number",
+          "description": "heats slowly above 85 % throttle (minutes at 100 %), fast on WEP (HUD Eng %, warning at 80, damage over 100)",
+          "x-number": "float",
+          "examples": [
+            0.03
+          ]
+        },
+        "engine_sound": {
+          "type": "string",
+          "description": "jet whine loop",
+          "examples": [
+            "minecraft:item.elytra.flying"
+          ]
+        },
+        "engine_sound_period": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            60
+          ]
+        },
+        "engine_sound_volume": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            3.0
+          ]
+        },
+        "extinguishers": {
+          "type": "number",
+          "description": "Q while burning puts the fire out",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        },
+        "firerate": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        },
+        "flap_stages": {
+          "type": "boolean",
+          "description": "automatic flaps Up / Combat / Takeoff / Landing (less stall speed, more drag)",
+          "examples": [
+            true,
+            false
+          ]
+        },
+        "flaps_drag": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.006
+          ]
+        },
+        "flaps_rip_seconds": {
+          "type": "number",
+          "description": "seconds over a stage's speed limit before the flaps tear off",
+          "x-number": "float",
+          "examples": [
+            3.0
+          ]
+        },
+        "flaps_stall_multiplier": {
+          "type": "number",
+          "description": "hold S in the air: flaps lower the stall speed (and add drag)",
+          "x-number": "float",
+          "examples": [
+            0.8
+          ]
+        },
+        "flares": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            6,
+            8
+          ]
+        },
+        "g_blackout": {
+          "type": "number",
+          "description": "g above this for g_onset_seconds blacks the pilot out (darkness, then blindness)",
+          "x-number": "float",
+          "examples": [
+            7.5,
+            8.0
+          ]
+        },
+        "g_onset_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.5
+          ]
+        },
+        "g_rip": {
+          "type": "number",
+          "description": "g above this for 0.5 s rips the wings off",
+          "x-number": "float",
+          "examples": [
+            12.0,
+            14.0
+          ]
+        },
+        "gear_drag": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.15
+          ]
+        },
+        "gravity_speed_factor": {
+          "type": "number",
+          "description": "diving gains speed, climbing loses it (steep climbs stall)",
+          "x-number": "float",
+          "examples": [
+            0.04
+          ]
+        },
+        "ground_acceleration": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.02
+          ]
+        },
+        "ground_brake": {
+          "type": "number",
+          "description": "hold S on the ground: wheel brakes (gentle: a landing rolls out a while)",
+          "x-number": "float",
+          "examples": [
+            0.035,
+            0.06
+          ]
+        },
+        "ground_deceleration": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.012,
+            0.02
+          ]
+        },
+        "ground_pitch": {
+          "type": "number",
+          "description": "nose gear jet: sits level on the runway (no tail-sitting stance)",
+          "x-number": "float",
+          "examples": [
+            20.0,
+            0.0,
+            6.1,
+            9.0
+          ]
+        },
+        "gun_cool_rate": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.6
+          ]
+        },
+        "gun_heat_per_shot": {
+          "type": "number",
+          "description": "long bursts overheat and jam the guns (HUD Guns %)",
+          "x-number": "float",
+          "examples": [
+            2.5
+          ]
+        },
+        "health_controllable": {
+          "type": "number",
+          "description": "minimum health for plane to still be controlled",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            0.5
+          ]
+        },
+        "health_damage_per_crash": {
+          "type": "number",
+          "description": "hitting blocks at speed destroys the plane and kills the pilot (no refund)",
+          "x-number": "float",
+          "examples": [
+            9999.0,
+            15.0,
+            0.5
+          ]
+        },
+        "heli_accel": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.04,
+            0.09
+          ]
+        },
+        "heli_autorotation_sink": {
+          "type": "number",
+          "description": "no lift without power: it drops",
+          "x-number": "float",
+          "examples": [
+            0.4,
+            0.6
+          ]
+        },
+        "heli_climb_rate": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.35,
+            0.6
+          ]
+        },
+        "heli_crash_speed": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.7,
+            99.0
+          ]
+        },
+        "heli_tilt_max": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            14.0,
+            32.0
+          ]
+        },
+        "heli_yaw_rate": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            3.0,
+            4.0,
+            8.0
+          ]
+        },
+        "helicopter": {
+          "type": "boolean",
+          "description": "helicopter flight model",
+          "examples": [
+            true
+          ]
+        },
+        "hitbox": {
+          "type": "array",
+          "description": "cabin + tail root (from the skids top up to the cabin roof), solid: you can not walk into it",
+          "items": {
+            "type": "number"
+          }
+        },
+        "hitbox_y_offset": {
+          "type": "number",
+          "description": "model origin is at the wheels, so the box starts on the ground",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            0.91,
+            1.62
+          ]
+        },
+        "landing_gear": {
+          "type": "boolean",
+          "description": "SPRINT raises / lowers the gear: up = faster, landing with it up = crash",
+          "examples": [
+            true,
+            false
+          ]
+        },
+        "lift_sink": {
+          "type": "number",
+          "description": "lift ~ speed squared: below cruise speed the plane sinks",
+          "x-number": "float",
+          "examples": [
+            0.2
+          ]
+        },
+        "model_offset": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "oil_leak_chance": {
+          "type": "number",
+          "description": "penetrating hit: chance of an oil leak (engine seizes after oil_seize_seconds)",
+          "x-number": "float",
+          "examples": [
+            0.12
+          ]
+        },
+        "oil_seize_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            60.0
+          ]
+        },
+        "parachute_height": {
+          "type": "number",
+          "description": "bail out higher than this: parachute (slow falling)",
+          "x-number": "float",
+          "examples": [
+            6.0
+          ]
+        },
+        "pilot_hit_radius": {
+          "type": "number",
+          "description": "a shot this close to the pilot's head stuns the controls (cosmetic)",
+          "x-number": "float",
+          "examples": [
+            0.486,
+            0.685,
+            0.648
+          ]
+        },
+        "pilot_stun_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.5
+          ]
+        },
+        "pitch_acceleration": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.02
+          ]
+        },
+        "pitch_max": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            50.0,
+            60.0
+          ]
+        },
+        "pitch_min": {
+          "type": "number",
+          "description": "steep terminal dive",
+          "x-number": "float",
+          "examples": [
+            -70.0,
+            -85.0
+          ]
+        },
+        "pitch_rate_max": {
+          "type": "number",
+          "description": "fastest nose up / down following the mouse (deg/tick)",
+          "x-number": "float",
+          "examples": [
+            3.0,
+            4.0
+          ]
+        },
+        "pitch_speed_max": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        },
+        "prop_torque": {
+          "type": "number",
+          "description": "full throttle at low speed pulls the nose to the side",
+          "x-number": "float",
+          "examples": [
+            0.3
+          ]
+        },
+        "roll_bone": {
+          "type": "string",
+          "description": "model bone that rolls (roll_sign = 1.0 if it rolls the wrong way)",
+          "examples": [
+            "airframe"
+          ]
+        },
+        "roll_rad_per_yaw_speed": {
+          "type": "number",
+          "description": "mouse aim banks up to ~63 deg into a full rate turn (War Thunder style: rolls in, then pulls)",
+          "x-number": "float",
+          "examples": [
+            1.1
+          ]
+        },
+        "roll_rate": {
+          "type": "number",
+          "description": "A / D roll the wings (deg/tick), a banked plane turns (ad_turn_rate x sin(bank)), full rolls possible",
+          "x-number": "float",
+          "examples": [
+            6.0,
+            3.5,
+            5.0,
+            7.0
+          ]
+        },
+        "roll_recenter_rate": {
+          "type": "number",
+          "description": "letting go of A / D levels the wings this fast (deg/tick)",
+          "x-number": "float",
+          "examples": [
+            4.0
+          ]
+        },
+        "roll_sign": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            -1.0,
+            1.0
+          ]
+        },
+        "safe_landing_pitch": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            -30.0
+          ]
+        },
+        "seat_controller": {
+          "type": "number",
+          "description": "seat for controlling gun",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "seat_to_mount": {
+          "type": "number",
+          "description": "seat mounted when clicked",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "shoot_mouse_weapon": {
+          "type": "number",
+          "description": "which ammo group to shoot",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "shoot_offset_y": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.62,
+            2.281,
+            2.16
+          ]
+        },
+        "speed_dive_max": {
+          "type": "number",
+          "description": "max speed in a dive",
+          "x-number": "float",
+          "examples": [
+            2.2,
+            3.2,
+            2.05
+          ]
+        },
+        "speed_fast": {
+          "type": "number",
+          "description": "top speed (blocks/tick)",
+          "x-number": "float",
+          "examples": [
+            1.6,
+            3.2,
+            1.1,
+            2.3
+          ]
+        },
+        "speed_fly_min": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.7,
+            1.2,
+            0.6
+          ]
+        },
+        "speed_liftoff": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.0,
+            1.6,
+            0.8
+          ]
+        },
+        "speed_slow": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.8,
+            1.4,
+            1.0,
+            0.74
+          ]
+        },
+        "speed_steady": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.2,
+            2.4,
+            1.6,
+            1.12
+          ]
+        },
+        "spin_rate": {
+          "type": "number",
+          "description": "stalling in a very hard turn spins the plane (push the nose down to recover)",
+          "x-number": "float",
+          "examples": [
+            4.0
+          ]
+        },
+        "stall_pitch_factor": {
+          "type": "number",
+          "description": "pulling the nose up past 25 deg raises the stall speed (angle of attack)",
+          "x-number": "float",
+          "examples": [
+            0.01
+          ]
+        },
+        "throttle_control": {
+          "type": "boolean",
+          "description": "W / S move the throttle lever (shown in the HUD), it stays where you set it",
+          "examples": [
+            true
+          ]
+        },
+        "throttle_rate": {
+          "type": "number",
+          "description": "lever speed (0 -> 100 % in ~3.5 s)",
+          "x-number": "float",
+          "examples": [
+            0.015,
+            0.02,
+            0.03,
+            0.05
+          ]
+        },
+        "thrust_acceleration": {
+          "type": "number",
+          "description": "full throttle: levels out at speed_fast against air drag",
+          "x-number": "float",
+          "examples": [
+            0.03,
+            0.06,
+            0.04
+          ]
+        },
+        "turn_speed_loss": {
+          "type": "number",
+          "description": "hard turns bleed speed",
+          "x-number": "float",
+          "examples": [
+            0.01
+          ]
+        },
+        "use_multiple_bullet_offsets": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "wheel_contact": {
+          "type": "array",
+          "description": "main wheels (blocks: up, forward of the origin): the parked model is lowered onto them",
+          "items": {
+            "type": "number"
+          }
+        },
+        "wing_damage_below": {
+          "type": "number",
+          "description": "below half health the damaged wings pull it to one side",
+          "x-number": "float",
+          "examples": [
+            0.5
+          ]
+        },
+        "yaw_acceleration": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.2,
+            0.35
+          ]
+        },
+        "yaw_speed_max": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            4.0,
+            3.0,
+            4.5
+          ]
+        },
+        "yaw_speed_on_ground": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        }
+      }
+    },
+    "ammo": {
+      "type": "object",
+      "description": "ammos and their associated guns or throwable item",
+      "properties": {
+        "can_reload_inside": {
+          "type": "boolean",
+          "description": "load torpedoes / depth charges from your seat",
+          "examples": [
+            true,
+            false
+          ]
+        },
+        "can_reload_outside": {
+          "type": "boolean",
+          "examples": [
+            true,
+            false
+          ]
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ammo_per_item": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  50,
+                  250,
+                  10,
+                  1
+                ]
+              },
+              "bolt_kills": {
+                "type": "boolean",
+                "examples": [
+                  false
+                ]
+              },
+              "break_blocks": {
+                "type": "boolean",
+                "examples": [
+                  true
+                ]
+              },
+              "burst": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  8,
+                  40,
+                  16
+                ]
+              },
+              "burst_pause": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  14,
+                  10,
+                  16
+                ]
+              },
+              "cooldown": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  2,
+                  40,
+                  60,
+                  10
+                ]
+              },
+              "damage": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  2.6,
+                  40.0,
+                  50.0,
+                  90.0
+                ]
+              },
+              "fuse": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  3.0,
+                  1.0,
+                  12.0,
+                  15.0
+                ]
+              },
+              "height": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  6.0,
+                  7.0
+                ]
+              },
+              "length": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  4
+                ]
+              },
+              "max_ammo": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  100,
+                  1000,
+                  500,
+                  150
+                ]
+              },
+              "max_reload": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  2,
+                  1,
+                  3,
+                  4
+                ]
+              },
+              "name": {
+                "type": "string",
+                "examples": [
+                  "23 mm HEI-T",
+                  "MG",
+                  "Bombs",
+                  "Rear MG"
+                ]
+              },
+              "ordnance": {
+                "type": "string",
+                "examples": [
+                  "flak",
+                  "bomb",
+                  "atgm",
+                  "rocket"
+                ]
+              },
+              "power": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  3.0,
+                  3.5,
+                  2.0,
+                  1.5
+                ]
+              },
+              "radius": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  2.5,
+                  6.0,
+                  7.0,
+                  3.5
+                ]
+              },
+              "speed": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  8.0,
+                  2.2,
+                  1.6,
+                  2.0
+                ]
+              },
+              "torpedo": {
+                "type": "boolean",
+                "examples": [
+                  true
+                ]
+              },
+              "torpedo_damage": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  40.0
+                ]
+              },
+              "torpedo_speed": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  0.7
+                ]
+              }
+            }
+          }
+        },
+        "loader_seat": {
+          "type": "number",
+          "description": "nobody in the loader seat: reload takes no_loader_multiplier x longer",
+          "x-number": "int",
+          "examples": [
+            -1,
+            1,
+            2,
+            3
+          ]
+        },
+        "no_loader_multiplier": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.6,
+            1.0,
+            1.5
+          ]
+        },
+        "time_reload_inside": {
+          "type": "number",
+          "description": "milliseconds: swap both 50 round boxes",
+          "x-number": "int",
+          "examples": [
+            8000,
+            1000,
+            2000,
+            4000
+          ]
+        },
+        "time_reload_outside": {
+          "type": "number",
+          "description": "milliseconds",
+          "x-number": "int",
+          "examples": [
+            2000,
+            1000,
+            24000,
+            9000
+          ]
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ammo": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  475,
+                  421,
+                  450,
+                  422
+                ]
+              },
+              "group": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  0,
+                  1,
+                  2
+                ]
+              },
+              "gun": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  1602,
+                  1702,
+                  1705,
+                  1704
+                ]
+              },
+              "throwable": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  50,
+                  60
+                ]
+              }
+            }
+          }
+        },
+        "wounded_multiplier": {
+          "type": "number",
+          "description": "wounded crew reload slower (10 s after a wound)",
+          "x-number": "float",
+          "examples": [
+            1.3
+          ]
+        }
+      }
+    },
+    "ammo_fire_when_loaded": {
+      "type": "object",
+      "description": "this makes ammo fire immediately after reload",
+      "properties": {}
+    },
+    "despawn_time": {
+      "type": "number",
+      "description": "picking a ship up takes this long (progress bar): it is not a one-second grab",
+      "x-number": "float",
+      "examples": [
+        2.0,
+        4.0,
+        1.0,
+        20.0
+      ]
+    },
+    "element": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "gun_turret": {
+            "type": "object",
+            "properties": {
+              "stabilizer": {
+                "type": "boolean",
+                "description": "heavy tank: stabilized gun, accurate on the move",
+                "examples": [
+                  true
+                ]
+              }
+            }
+          },
+          "health": {
+            "type": "object",
+            "properties": {
+              "ammo_cook_off_chance": {
+                "type": "number",
+                "description": "side hit on the ammo rack: chance the whole tank blows up at once",
+                "x-number": "float",
+                "examples": [
+                  0.05
+                ]
+              },
+              "armor_front": {
+                "type": "number",
+                "description": "directional armor: damage multiplier by where a bullet / shell lands",
+                "x-number": "float",
+                "examples": [
+                  0.5
+                ]
+              },
+              "armor_front_mm": {
+                "type": "number",
+                "description": "armor in mm vs shell penetration (xc gun projectile.penetration); slopes in degrees from vertical",
+                "x-number": "int",
+                "examples": [
+                  60
+                ]
+              },
+              "armor_front_slope": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  50
+                ]
+              },
+              "armor_rear": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  1.5
+                ]
+              },
+              "armor_rear_mm": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  30
+                ]
+              },
+              "armor_rear_slope": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  10
+                ]
+              },
+              "armor_side": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  1.0
+                ]
+              },
+              "armor_side_mm": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  40
+                ]
+              },
+              "armor_side_slope": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  0
+                ]
+              },
+              "armor_top": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  1.5
+                ]
+              },
+              "armor_top_mm": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  15
+                ]
+              },
+              "burn_below": {
+                "type": "number",
+                "description": "catches fire below this health fraction and burns down (water puts it out)",
+                "x-number": "float",
+                "examples": [
+                  0.25
+                ]
+              },
+              "burn_damage": {
+                "type": "number",
+                "description": "health per second while burning",
+                "x-number": "float",
+                "examples": [
+                  1.5
+                ]
+              },
+              "crew_damage": {
+                "type": "boolean",
+                "description": "penetrating hits wound crew nearby (never kills)",
+                "examples": [
+                  true
+                ]
+              },
+              "damage_multiplier": {
+                "type": "object",
+                "description": "damage taken = weapon damage * multiplier for its damage type. types not listed take NO damage. types: BULLET (rifles, muskets, pistols), MELEE, ANTI_TANK_RIFLE, ARMOR_PIERCING, ARMOR_PIERCING_SHELL, EXPLOSIVE (grenades), EXPLOSIVE_BOMB (plane bombs), EXPLOSIVE_SHELL (artillery, tank HE), FIRE, FLAMETHROWER, FLAK, M...",
+                "properties": {
+                  "ANTI_TANK_RIFLE": {
+                    "type": "number",
+                    "x-number": "float",
+                    "examples": [
+                      0.15
+                    ]
+                  },
+                  "ARMOR_PIERCING": {
+                    "type": "number",
+                    "x-number": "float",
+                    "examples": [
+                      1.0
+                    ]
+                  },
+                  "ARMOR_PIERCING_SHELL": {
+                    "type": "number",
+                    "x-number": "float",
+                    "examples": [
+                      1.0
+                    ]
+                  },
+                  "BULLET": {
+                    "type": "number",
+                    "x-number": "float",
+                    "examples": [
+                      1.0
+                    ]
+                  },
+                  "EXPLOSIVE": {
+                    "type": "number",
+                    "x-number": "float",
+                    "examples": [
+                      0.16
+                    ]
+                  },
+                  "EXPLOSIVE_BOMB": {
+                    "type": "number",
+                    "x-number": "float",
+                    "examples": [
+                      1.0
+                    ]
+                  },
+                  "EXPLOSIVE_SHELL": {
+                    "type": "number",
+                    "x-number": "float",
+                    "examples": [
+                      0.5
+                    ]
+                  },
+                  "FIRE": {
+                    "type": "number",
+                    "x-number": "float",
+                    "examples": [
+                      0.3
+                    ]
+                  },
+                  "FLAK": {
+                    "type": "number",
+                    "x-number": "float",
+                    "examples": [
+                      0.2
+                    ]
+                  },
+                  "FLAMETHROWER": {
+                    "type": "number",
+                    "x-number": "float",
+                    "examples": [
+                      0.5
+                    ]
+                  },
+                  "MOLOTOV": {
+                    "type": "number",
+                    "x-number": "float",
+                    "examples": [
+                      1.3
+                    ]
+                  }
+                }
+              },
+              "death_explosion_power": {
+                "type": "number",
+                "description": "blows up when destroyed (tnt = 4), hurts players nearby, no block damage",
+                "x-number": "float",
+                "examples": [
+                  4.0
+                ]
+              },
+              "death_particle": {
+                "type": "string",
+                "examples": [
+                  "EXPLOSION_EMITTER"
+                ]
+              },
+              "death_particle_count": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  1
+                ]
+              },
+              "death_sound": {
+                "type": "string",
+                "examples": [
+                  "minecraft:entity.generic.explode"
+                ]
+              },
+              "max": {
+                "type": "number",
+                "description": "a penetrating AP shell (32 dmg) takes ~1/4, APHE ~1/3",
+                "x-number": "float",
+                "examples": [
+                  160.0
+                ]
+              },
+              "modules": {
+                "type": "boolean",
+                "description": "engine / tracks / turret ring / fuel tank / ammo rack can be knocked out",
+                "examples": [
+                  true
+                ]
+              },
+              "wreck_explosion_power": {
+                "type": "number",
+                "description": "the wreck blows apart at the end (tnt = 4, 0 = just vanishes), never breaks blocks",
+                "x-number": "float",
+                "examples": [
+                  3.0
+                ]
+              },
+              "wreck_seconds": {
+                "type": "number",
+                "description": "destroyed wreck burns and stays this long (seconds), then despawns",
+                "x-number": "int",
+                "examples": [
+                  30
+                ]
+              }
+            }
+          },
+          "land_movement_controls": {
+            "type": "object",
+            "description": "handles player's input controls for land movement",
+            "properties": {
+              "acceleration": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  0.03
+                ]
+              },
+              "clearance_height": {
+                "type": "number",
+                "description": "blocks of headroom needed (can not drive under lower overhangs)",
+                "x-number": "int",
+                "examples": [
+                  2
+                ]
+              },
+              "climb_min_run": {
+                "type": "number",
+                "description": "unused: vehicles climb any slope",
+                "x-number": "float",
+                "examples": [
+                  0.0
+                ]
+              },
+              "climb_speed_multiplier": {
+                "type": "number",
+                "description": "speed kept when climbing a block step",
+                "x-number": "float",
+                "examples": [
+                  0.75
+                ]
+              },
+              "crush_blocks": {
+                "type": "boolean",
+                "description": "drives through bushes, leaves, fences, glass panes",
+                "examples": [
+                  true
+                ]
+              },
+              "engine_sound": {
+                "type": "string",
+                "description": "pitch follows rpm",
+                "examples": [
+                  "xc:veh.engine_diesel"
+                ]
+              },
+              "engine_sound_volume": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  0.6
+                ]
+              },
+              "engine_start_ticks": {
+                "type": "number",
+                "description": "engine needs 2 s to start when the driver gets in",
+                "x-number": "int",
+                "examples": [
+                  40
+                ]
+              },
+              "fall_damage_height": {
+                "type": "number",
+                "description": "falling more blocks than this damages the vehicle",
+                "x-number": "int",
+                "examples": [
+                  3
+                ]
+              },
+              "fall_damage_per_block": {
+                "type": "number",
+                "description": "heavy vehicle, hits hard",
+                "x-number": "float",
+                "examples": [
+                  3.0
+                ]
+              },
+              "gear_shift_ticks": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  8
+                ]
+              },
+              "gears": {
+                "type": "number",
+                "description": "forward gears: low gears pull hard, shifting up takes a moment",
+                "x-number": "int",
+                "examples": [
+                  5
+                ]
+              },
+              "headlights": {
+                "type": "boolean",
+                "description": "blackout: no lights at night",
+                "examples": [
+                  false
+                ]
+              },
+              "ice_traction": {
+                "type": "number",
+                "description": "grip on ice",
+                "x-number": "float",
+                "examples": [
+                  0.5
+                ]
+              },
+              "lateral_grip": {
+                "type": "number",
+                "description": "how hard it holds a line in turns; low = slides / drifts (ice makes it lower)",
+                "x-number": "float",
+                "examples": [
+                  3.0
+                ]
+              },
+              "mass": {
+                "type": "number",
+                "description": "tonnes: shoves lighter vehicles out of the way",
+                "x-number": "float",
+                "examples": [
+                  30.0
+                ]
+              },
+              "max_cornering": {
+                "type": "number",
+                "description": "wheeled: sideways grip limit, fast = wider turns (understeer)",
+                "x-number": "float",
+                "examples": [
+                  1.0
+                ]
+              },
+              "road_speed_multiplier": {
+                "type": "number",
+                "description": "top speed on paved ground",
+                "x-number": "float",
+                "examples": [
+                  1.0
+                ]
+              },
+              "run_over_damage": {
+                "type": "number",
+                "description": "damage to players hit at 0.3 blocks/tick, scales with speed",
+                "x-number": "float",
+                "examples": [
+                  10.0
+                ]
+              },
+              "run_over_speed_min": {
+                "type": "number",
+                "description": "slower than this pushes players without hurting",
+                "x-number": "float",
+                "examples": [
+                  0.1
+                ]
+              },
+              "seat_controller": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  0
+                ]
+              },
+              "soft_ground_speed_multiplier": {
+                "type": "number",
+                "description": "tracks handle sand / gravel / mud / snow well",
+                "x-number": "float",
+                "examples": [
+                  0.85
+                ]
+              },
+              "speed_max_forward": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  0.3
+                ]
+              },
+              "speed_max_reverse": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  0.2
+                ]
+              },
+              "suspension_damping": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  0.4
+                ]
+              },
+              "suspension_stiffness": {
+                "type": "number",
+                "description": "body bounce over bumps (higher = stiffer)",
+                "x-number": "float",
+                "examples": [
+                  0.2
+                ]
+              },
+              "tip_angle": {
+                "type": "number",
+                "description": "side slope that rolls it over",
+                "x-number": "float",
+                "examples": [
+                  40.0
+                ]
+              },
+              "track_turn_drag": {
+                "type": "number",
+                "description": "tracked: speed lost turning on the move (skid steering)",
+                "x-number": "float",
+                "examples": [
+                  0.04
+                ]
+              },
+              "turn_speed_ref": {
+                "type": "number",
+                "description": "tracked: can pivot in place",
+                "x-number": "float",
+                "examples": [
+                  0.0
+                ]
+              },
+              "wall_bounce": {
+                "type": "number",
+                "description": "hard wall hits knock it back",
+                "x-number": "float",
+                "examples": [
+                  0.15
+                ]
+              },
+              "water_speed_multiplier": {
+                "type": "number",
+                "description": "top speed driving through water",
+                "x-number": "float",
+                "examples": [
+                  0.4
+                ]
+              }
+            }
+          },
+          "model": {
+            "type": "object",
+            "description": "armor stand model",
+            "properties": {
+              "seat_to_mount": {
+                "type": "number",
+                "description": "seat mounted when clicked",
+                "x-number": "int",
+                "examples": [
+                  0
+                ]
+              }
+            }
+          },
+          "name": {
+            "type": "string",
+            "examples": [
+              "base",
+              "left_turret",
+              "right_turret"
+            ]
+          },
+          "parent": {
+            "type": "string",
+            "examples": [
+              "base"
+            ]
+          },
+          "seats": {
+            "type": "object",
+            "description": "seats, needed for controllable vehicle",
+            "properties": {
+              "seats": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "armor": {
+                      "type": "number",
+                      "x-number": "float",
+                      "examples": [
+                        4.0
+                      ]
+                    },
+                    "offset": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "seats_raycast": {
+            "type": "object",
+            "description": "use seat raycasting for mounting",
+            "properties": {}
+          },
+          "transform": {
+            "type": "object",
+            "description": "main boat position, rotation, etc.",
+            "properties": {
+              "offset": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "fuel": {
+      "type": "object",
+      "properties": {
+        "amount_per_item": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        },
+        "ignore": {
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        },
+        "material": {
+          "type": "string",
+          "examples": [
+            "DRAGON_BREATH"
+          ]
+        },
+        "max": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            100,
+            64
+          ]
+        },
+        "max_amount_per_refuel": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            32
+          ]
+        },
+        "time_per_fuel_when_idle": {
+          "type": "number",
+          "description": "ticks per fuel item idling (1 min)",
+          "x-number": "int",
+          "examples": [
+            1000,
+            200,
+            1200,
+            3000
+          ]
+        },
+        "time_per_fuel_when_moving": {
+          "type": "number",
+          "description": "ticks per fuel item driving (18 s: a full tank lasts ~19 min of driving)",
+          "x-number": "int",
+          "examples": [
+            200,
+            60,
+            360,
+            800
+          ]
+        }
+      }
+    },
+    "gravity": {
+      "type": "object",
+      "description": "apply gravity so vehicle falls NOTE: due to minecraft client side interpolation, sometimes vehicle will appear to fall into ground. but after relogging, it will properly be on top of block again...",
+      "properties": {
+        "area": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        },
+        "delay": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        }
+      }
+    },
+    "gun_barrel": {
+      "type": "object",
+      "description": "armor stand gun barrel",
+      "properties": {
+        "barrel_offset": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "control_pitch": {
+          "type": "string",
+          "examples": [
+            "mouse",
+            "wasd"
+          ]
+        },
+        "control_yaw": {
+          "type": "string",
+          "examples": [
+            "mouse"
+          ]
+        },
+        "hitbox": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "hitbox_y_offset": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.5
+          ]
+        },
+        "model_id": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            106000,
+            101000
+          ]
+        },
+        "pitch_max": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            30.0,
+            70.0
+          ]
+        },
+        "pitch_min": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            -30.0,
+            30.0
+          ]
+        },
+        "pitch_rotation_speed": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.2
+          ]
+        },
+        "seat_to_mount": {
+          "type": "number",
+          "description": "seat mounted when clicked",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "update_transform": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        }
+      }
+    },
+    "gun_turret": {
+      "type": "object",
+      "description": "rotating gun turret, controlled by mouse",
+      "properties": {
+        "animation_destroyed": {
+          "type": "string",
+          "examples": [
+            "destroyed"
+          ]
+        },
+        "animation_fire": {
+          "type": "string",
+          "examples": [
+            "fire"
+          ]
+        },
+        "animation_hit": {
+          "type": "string",
+          "examples": [
+            "damaged"
+          ]
+        },
+        "artillery": {
+          "type": "boolean",
+          "description": "fire control HUD: elevation, impact range + flight time, impact marker",
+          "examples": [
+            true
+          ]
+        },
+        "ballistic_computer": {
+          "type": "boolean",
+          "description": "laser range -> one aim dot",
+          "examples": [
+            false,
+            true
+          ]
+        },
+        "barrel_bettermodel": {
+          "type": "string",
+          "description": "model scale (x2.025) is baked into the .bbmodel (tools/bake_scale.py), no runtime bettermodel_scale",
+          "examples": [
+            "aa_guns",
+            "cw_apc_barrel",
+            "cw_bmp_barrel",
+            "cw_d30_barrel"
+          ]
+        },
+        "barrel_control_pitch": {
+          "type": "string",
+          "description": "W/S pitch barrel (aim mode only)",
+          "examples": [
+            "mouse",
+            "toggle"
+          ]
+        },
+        "barrel_control_yaw": {
+          "type": "string",
+          "description": "A/D do nothing to the barrel (it stays on the carriage)",
+          "examples": [
+            "mouse",
+            "none"
+          ]
+        },
+        "barrel_elevation_speed": {
+          "type": "number",
+          "description": "24 deg/s",
+          "x-number": "float",
+          "examples": [
+            1.2,
+            1.0,
+            0.9,
+            0.8
+          ]
+        },
+        "barrel_hinge_dist": {
+          "type": "number",
+          "description": "hinge lock: distance (blocks) from the pivot back to the breech end of the tube. barrel sinks into the base -> raise this, floats off the base -> lower it.",
+          "x-number": "float",
+          "examples": [
+            0.4
+          ]
+        },
+        "barrel_lift_min": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            -1.0
+          ]
+        },
+        "barrel_model_id": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            104003
+          ]
+        },
+        "barrel_offset": {
+          "type": "array",
+          "description": "trunnion height on the mount",
+          "items": {
+            "type": "number"
+          }
+        },
+        "barrel_pitch_lift_down": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            -0.008
+          ]
+        },
+        "barrel_pitch_lift_up": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            -0.008
+          ]
+        },
+        "barrel_pitch_max": {
+          "type": "number",
+          "description": "high angle fire over hills",
+          "x-number": "float",
+          "examples": [
+            85.0,
+            50.0,
+            30.0,
+            70.0
+          ]
+        },
+        "barrel_pitch_min": {
+          "type": "number",
+          "description": "low turret roof: poor gun depression",
+          "x-number": "float",
+          "examples": [
+            -5.0,
+            -8.0,
+            -4.0,
+            -7.0
+          ]
+        },
+        "barrel_pitch_offset": {
+          "type": "number",
+          "description": "Pitch lock: moves the barrel as it pitches so the hinge stays on the base. blocks per degree of pitch-up. negative lowers the barrel as it pitches up. at max pitch: tube floats -> make lift_up more negative (-0.012); tube sinks into the base -> make it less negative (-0.004). 0 = no correction. elevation baked into...",
+          "x-number": "float",
+          "examples": [
+            -50.0
+          ]
+        },
+        "barrel_pitch_rotation_speed": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.0,
+            0.8
+          ]
+        },
+        "barrel_pitch_rotator": {
+          "type": "boolean",
+          "description": "whole-model pitch: BetterModel tilts the entire barrel model about its own origin. The model origin is the hinge: the point on the bore axis where the barrel rests on the carriage saddle, and barrel_offset above puts that point on the saddle. The barrel stays seated on the saddle at every pitch; the muzzle swings up...",
+          "examples": [
+            true,
+            false
+          ]
+        },
+        "barrel_pitch_shift_down": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "barrel_pitch_shift_up": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "barrel_pivot_height": {
+          "type": "number",
+          "description": "the hinge is the model origin itself (no height above it), so no extra shift is needed",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            0.001
+          ]
+        },
+        "barrel_roll_bone": {
+          "type": "string",
+          "examples": [
+            "gun",
+            "arm"
+          ]
+        },
+        "barrel_yaw_half_arc": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            30.0
+          ]
+        },
+        "barrel_yaw_rotation_speed": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.5
+          ]
+        },
+        "bettermodel_scale": {
+          "type": "number",
+          "description": "scaled up with tools/scale_vehicle.py (positions in this file scaled to match)",
+          "x-number": "float",
+          "examples": [
+            1.35
+          ]
+        },
+        "hitbox": {
+          "type": "array",
+          "description": "turret body up to the roof (cupola sticks out above)",
+          "items": {
+            "type": "number"
+          }
+        },
+        "hitbox_y_offset": {
+          "type": "number",
+          "description": "turret box sits on the turret ring",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            -0.5,
+            -0.4
+          ]
+        },
+        "hull_mounted": {
+          "type": "boolean",
+          "description": "the turret ring stays put on the hull and the turret turns on it (without this the ring orbited the hull centre)",
+          "examples": [
+            true
+          ]
+        },
+        "hull_pivot_height": {
+          "type": "number",
+          "description": "hull tilts around this height; the turret swings above it",
+          "x-number": "float",
+          "examples": [
+            1.264,
+            0.9,
+            1.2,
+            1.0
+          ]
+        },
+        "move_spread": {
+          "type": "number",
+          "description": "degrees of spread at full speed (stopped = accurate)",
+          "x-number": "float",
+          "examples": [
+            2.5,
+            4.0,
+            8.0,
+            6.0
+          ]
+        },
+        "muzzle_smoke": {
+          "type": "boolean",
+          "description": "smoke cloud + flash at the muzzle",
+          "examples": [
+            true
+          ]
+        },
+        "projectile_offset": {
+          "type": "number",
+          "description": "hinge -> muzzle (blocks): shells and smoke leave the barrel tip",
+          "x-number": "float",
+          "examples": [
+            3.0,
+            2.5,
+            4.9,
+            3.4
+          ]
+        },
+        "recoil_distance": {
+          "type": "number",
+          "description": "barrel kicks back on every shot, slides forward again",
+          "x-number": "float",
+          "examples": [
+            0.4,
+            0.5,
+            0.3,
+            0.15
+          ]
+        },
+        "recoil_recovery": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.08,
+            0.06,
+            0.12,
+            0.1
+          ]
+        },
+        "roll_sign": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        },
+        "seat_controller": {
+          "type": "number",
+          "description": "the gunner aims and fires the gun",
+          "x-number": "int",
+          "examples": [
+            0,
+            1,
+            4
+          ]
+        },
+        "seat_to_mount": {
+          "type": "number",
+          "description": "clicking the turret: gunner seat",
+          "x-number": "int",
+          "examples": [
+            0,
+            1,
+            4
+          ]
+        },
+        "shoot_mouse_weapon": {
+          "type": "number",
+          "description": "which ammo group to shoot",
+          "x-number": "int",
+          "examples": [
+            0,
+            -1
+          ]
+        },
+        "shoot_offset_y": {
+          "type": "number",
+          "description": "shot starts at the hinge height (0.65) and goes projectile_offset along the barrel",
+          "x-number": "float",
+          "examples": [
+            2.843,
+            0.395,
+            0.41,
+            1.22
+          ]
+        },
+        "stabilizer": {
+          "type": "boolean",
+          "description": "accurate on the move",
+          "examples": [
+            true,
+            false
+          ]
+        },
+        "thermal": {
+          "type": "boolean",
+          "description": "sight shows enemy hot spots",
+          "examples": [
+            true,
+            false
+          ]
+        },
+        "turret_bettermodel": {
+          "type": "string",
+          "description": "ring mount + gun shield",
+          "examples": [
+            "aa_mount",
+            "cw_apc_turret",
+            "cw_bmp_turret",
+            "cw_d30_mount"
+          ]
+        },
+        "turret_control_yaw": {
+          "type": "string",
+          "description": "turns all around, no limits",
+          "examples": [
+            "mouse",
+            "follow"
+          ]
+        },
+        "turret_model_fixed": {
+          "type": "boolean",
+          "description": "the platform model stays with the truck, only the launcher pack (barrel model) turns and pitches",
+          "examples": [
+            true
+          ]
+        },
+        "turret_model_id": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            104002
+          ]
+        },
+        "turret_offset": {
+          "type": "array",
+          "description": "turntable on the rear platform",
+          "items": {
+            "type": "number"
+          }
+        },
+        "turret_roll_bone": {
+          "type": "string",
+          "description": "turret and barrel lean with the hull",
+          "examples": [
+            "turret",
+            "mount",
+            "base"
+          ]
+        },
+        "turret_traverse_acceleration": {
+          "type": "number",
+          "description": "traverse motor spins up over ~0.5 s",
+          "x-number": "float",
+          "examples": [
+            0.2,
+            0.25,
+            0.1,
+            0.3
+          ]
+        },
+        "turret_traverse_speed": {
+          "type": "number",
+          "description": "degrees/tick = 30 deg/s, hand wheels",
+          "x-number": "float",
+          "examples": [
+            1.5,
+            1.2,
+            1.0,
+            2.0
+          ]
+        },
+        "turret_yaw_half_arc": {
+          "type": "number",
+          "description": "the real launcher traverses ~51 deg either side (102 total); it now turns in place on the platform, so this is less than that to keep the pack over the truck",
+          "x-number": "float",
+          "examples": [
+            120.0,
+            35.0,
+            45.0
+          ]
+        },
+        "update_transform": {
+          "type": "boolean",
+          "description": "the mount (and the gunner seat on it) turns with the guns",
+          "examples": [
+            true,
+            false
+          ]
+        }
+      }
+    },
+    "health": {
+      "type": "object",
+      "properties": {
+        "ammo_cook_off_chance": {
+          "type": "number",
+          "description": "side hit on the ammo rack: chance the whole tank blows up at once",
+          "x-number": "float",
+          "examples": [
+            0.05,
+            0.25,
+            0.15,
+            0.08
+          ]
+        },
+        "armor_front": {
+          "type": "number",
+          "description": "directional armor: damage multiplier by where a bullet / shell lands",
+          "x-number": "float",
+          "examples": [
+            0.5,
+            0.9,
+            0.8,
+            0.7
+          ]
+        },
+        "armor_front_mm": {
+          "type": "number",
+          "description": "gun shield",
+          "x-number": "int",
+          "examples": [
+            10,
+            20,
+            0,
+            23
+          ]
+        },
+        "armor_front_slope": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            10,
+            45,
+            0,
+            80
+          ]
+        },
+        "armor_rear": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.5,
+            1.2,
+            1.3,
+            1.4
+          ]
+        },
+        "armor_rear_mm": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            4,
+            10,
+            0,
+            16
+          ]
+        },
+        "armor_rear_slope": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            10,
+            0
+          ]
+        },
+        "armor_side": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        },
+        "armor_side_mm": {
+          "type": "number",
+          "description": "rifle rounds bounce, .50 cal and autocannons go through",
+          "x-number": "int",
+          "examples": [
+            4,
+            13,
+            0,
+            16
+          ]
+        },
+        "armor_side_slope": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "armor_top": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.5,
+            1.2,
+            1.0,
+            1.4
+          ]
+        },
+        "armor_top_mm": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            2,
+            8,
+            0,
+            6
+          ]
+        },
+        "armor_turret_front_mm": {
+          "type": "number",
+          "description": "turret armor: faces follow where the turret points (hits above the hull)",
+          "x-number": "int",
+          "examples": [
+            13,
+            23,
+            2,
+            15
+          ]
+        },
+        "armor_turret_front_slope": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            20,
+            0,
+            10
+          ]
+        },
+        "armor_turret_rear_mm": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            8,
+            13,
+            2,
+            10
+          ]
+        },
+        "armor_turret_side_mm": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            10,
+            19,
+            2,
+            12
+          ]
+        },
+        "burn_below": {
+          "type": "number",
+          "description": "catches fire below this health fraction and burns down (water puts it out)",
+          "x-number": "float",
+          "examples": [
+            0.3,
+            0.25
+          ]
+        },
+        "burn_damage": {
+          "type": "number",
+          "description": "health per second while burning",
+          "x-number": "float",
+          "examples": [
+            0.5,
+            1.5,
+            0.4,
+            0.6
+          ]
+        },
+        "crew_damage": {
+          "type": "boolean",
+          "description": "penetrating hits wound crew nearby (never kills)",
+          "examples": [
+            true
+          ]
+        },
+        "damage_multiplier": {
+          "type": "object",
+          "description": "damage taken = weapon damage * multiplier for its damage type. types not listed take NO damage. types: BULLET (rifles, muskets, pistols), MELEE, ANTI_TANK_RIFLE, ARMOR_PIERCING, ARMOR_PIERCING_SHELL, EXPLOSIVE (grenades), EXPLOSIVE_BOMB (plane bombs), EXPLOSIVE_SHELL (artillery, tank HE), FIRE, FLAMETHROWER, FLAK, M...",
+          "properties": {
+            "ANTI_TANK_RIFLE": {
+              "type": "number",
+              "description": "T-Gewehr / armour piercing rounds",
+              "x-number": "float",
+              "examples": [
+                0.5,
+                0.15,
+                1.0,
+                0.8
+              ]
+            },
+            "ARMOR_PIERCING": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0
+              ]
+            },
+            "ARMOR_PIERCING_SHELL": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0
+              ]
+            },
+            "BULLET": {
+              "type": "number",
+              "description": "rifle bullets only splash off the plates",
+              "x-number": "float",
+              "examples": [
+                0.1,
+                0.15,
+                1.0,
+                0.25
+              ]
+            },
+            "EXPLOSIVE": {
+              "type": "number",
+              "description": "grenade bundles",
+              "x-number": "float",
+              "examples": [
+                0.8,
+                0.16,
+                1.0,
+                0.6
+              ]
+            },
+            "EXPLOSIVE_BOMB": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0
+              ]
+            },
+            "EXPLOSIVE_SHELL": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0,
+                0.5,
+                0.8
+              ]
+            },
+            "FIRE": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                0.5,
+                1.0,
+                0.3,
+                1.5
+              ]
+            },
+            "FLAK": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                0.5,
+                1.75,
+                0.2,
+                1.0
+              ]
+            },
+            "FLAMETHROWER": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0,
+                1.5,
+                0.5,
+                2.0
+              ]
+            },
+            "MELEE": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0,
+                0.5,
+                0.1,
+                0.0
+              ]
+            },
+            "MOLOTOV": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0,
+                0.5,
+                1.3,
+                1.5
+              ]
+            }
+          }
+        },
+        "death_explosion_power": {
+          "type": "number",
+          "description": "blows up when destroyed (tnt = 4), hurts players nearby, no block damage",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            3.0,
+            4.0,
+            5.0
+          ]
+        },
+        "death_particle": {
+          "type": "string",
+          "examples": [
+            "EXPLOSION_EMITTER",
+            "POOF",
+            "EXPLOSION",
+            "BLOCK"
+          ]
+        },
+        "death_particle_count": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1,
+            8
+          ]
+        },
+        "death_particle_random_x": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.5
+          ]
+        },
+        "death_particle_random_y": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.75
+          ]
+        },
+        "death_particle_random_z": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.5
+          ]
+        },
+        "death_passenger_damage": {
+          "type": "number",
+          "description": "the crew is thrown out of the wreck, not killed with it",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "death_sound": {
+          "type": "string",
+          "examples": [
+            "minecraft:entity.generic.explode"
+          ]
+        },
+        "era_panels": {
+          "type": "number",
+          "description": "ERA bricks: each stops one HEAT shell / rocket / ATGM",
+          "x-number": "int",
+          "examples": [
+            0,
+            8
+          ]
+        },
+        "flammable": {
+          "type": "number",
+          "description": "wood / fabric: fire arrows, fire pots, pitch, greek fire can set it alight",
+          "x-number": "float",
+          "examples": [
+            0.3,
+            0.2,
+            0.25,
+            0.4
+          ]
+        },
+        "hull_break_damage": {
+          "type": "number",
+          "description": "one HE shell this big (before armor) wrecks it outright",
+          "x-number": "float",
+          "examples": [
+            40.0,
+            30.0,
+            90.0,
+            45.0
+          ]
+        },
+        "max": {
+          "type": "number",
+          "description": "a penetrating AP shell (32 dmg) takes ~1/4, APHE ~1/3",
+          "x-number": "float",
+          "examples": [
+            30.0,
+            20.0,
+            40.0,
+            110.0
+          ]
+        },
+        "modules": {
+          "type": "boolean",
+          "description": "engine / tracks / turret ring / fuel tank / ammo rack can be knocked out",
+          "examples": [
+            true
+          ]
+        },
+        "wreck_explosion_power": {
+          "type": "number",
+          "description": "the wreck blows apart at the end (tnt = 4, 0 = just vanishes), never breaks blocks",
+          "x-number": "float",
+          "examples": [
+            3.0,
+            0.0,
+            2.0
+          ]
+        },
+        "wreck_seconds": {
+          "type": "number",
+          "description": "burnt out wreck stays this long before it is removed",
+          "x-number": "int",
+          "examples": [
+            20,
+            30,
+            40,
+            45
+          ]
+        }
+      }
+    },
+    "item_custom_model_data": {
+      "type": "number",
+      "x-number": "int",
+      "examples": [
+        100100,
+        150000,
+        100000,
+        120000
+      ]
+    },
+    "item_lore": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "item_model": {
+      "type": "string",
+      "description": "inventory icon (resource pack)",
+      "examples": [
+        "xc:aod/icon_bombard",
+        "xc:aod/icon_caravel",
+        "xc:aod/icon_cog",
+        "xc:aod/icon_field_gun"
+      ]
+    },
+    "item_name": {
+      "type": "string",
+      "description": "contains position, rotation, etc.",
+      "examples": [
+        "ZU-23-2",
+        "Biplane",
+        "Bomber",
+        "BTR-80A"
+      ]
+    },
+    "land_movement_controls": {
+      "type": "object",
+      "description": "handles player's input controls for land movement",
+      "properties": {
+        "acceleration": {
+          "type": "number",
+          "description": "full speed in about 5 s",
+          "x-number": "float",
+          "examples": [
+            0.008,
+            0.02,
+            0.01,
+            0.007
+          ]
+        },
+        "clearance_height": {
+          "type": "number",
+          "description": "tall tank, needs 3 blocks of headroom",
+          "x-number": "mixed",
+          "examples": [
+            4.739,
+            2.326,
+            2.2,
+            3.4
+          ]
+        },
+        "climb_min_run": {
+          "type": "number",
+          "description": "unused: vehicles climb any slope",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "climb_speed_multiplier": {
+          "type": "number",
+          "description": "speed kept when climbing a block step",
+          "x-number": "float",
+          "examples": [
+            0.9,
+            0.6,
+            0.5,
+            0.85
+          ]
+        },
+        "contact_points": {
+          "type": "array",
+          "description": "footprint matches the scaled 3.5 x 5.8 hull: [front right, front left, rear right, rear left] as x, y, z",
+          "items": {
+            "type": "number"
+          }
+        },
+        "crash_damage": {
+          "type": "number",
+          "description": "health per block/tick above crash_speed_min (a rammed vehicle takes the same)",
+          "x-number": "float",
+          "examples": [
+            40.0,
+            30.0
+          ]
+        },
+        "crash_speed_min": {
+          "type": "number",
+          "description": "hitting a wall / vehicle faster than this (blocks/tick) damages it",
+          "x-number": "float",
+          "examples": [
+            0.2
+          ]
+        },
+        "crush_blocks": {
+          "type": "boolean",
+          "description": "drives through bushes, leaves, fences, glass panes",
+          "examples": [
+            true,
+            false
+          ]
+        },
+        "deceleration_multiplier": {
+          "type": "number",
+          "description": "rolls a bit before stopping",
+          "x-number": "float",
+          "examples": [
+            0.93,
+            0.9,
+            0.8
+          ]
+        },
+        "engine_sound": {
+          "type": "string",
+          "description": "pitch follows rpm",
+          "examples": [
+            "xc:veh.engine_diesel",
+            "xc:veh.engine_petrol"
+          ]
+        },
+        "engine_sound_volume": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.6,
+            0.4
+          ]
+        },
+        "engine_start_ticks": {
+          "type": "number",
+          "description": "engine needs 2 s to start when the driver gets in",
+          "x-number": "int",
+          "examples": [
+            40,
+            20,
+            60
+          ]
+        },
+        "fall_damage_height": {
+          "type": "number",
+          "description": "falling more blocks than this damages the vehicle",
+          "x-number": "int",
+          "examples": [
+            3
+          ]
+        },
+        "fall_damage_per_block": {
+          "type": "number",
+          "description": "heavy vehicle, hits hard",
+          "x-number": "float",
+          "examples": [
+            3.0,
+            2.0
+          ]
+        },
+        "flood_damage": {
+          "type": "number",
+          "description": "health per second while flooded",
+          "x-number": "float",
+          "examples": [
+            0.5,
+            0.3
+          ]
+        },
+        "gear_shift_ticks": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            8,
+            5,
+            12
+          ]
+        },
+        "gears": {
+          "type": "number",
+          "description": "forward gears: low gears pull hard, shifting up takes a moment",
+          "x-number": "int",
+          "examples": [
+            5,
+            4,
+            7,
+            3
+          ]
+        },
+        "headlights": {
+          "type": "boolean",
+          "description": "blackout: no lights at night",
+          "examples": [
+            false,
+            true
+          ]
+        },
+        "ice_traction": {
+          "type": "number",
+          "description": "grip on ice",
+          "x-number": "float",
+          "examples": [
+            0.5,
+            0.3
+          ]
+        },
+        "lateral_grip": {
+          "type": "number",
+          "description": "how hard it holds a line in turns; low = slides / drifts (ice makes it lower)",
+          "x-number": "float",
+          "examples": [
+            3.0,
+            1.5,
+            1.6,
+            1.2
+          ]
+        },
+        "mass": {
+          "type": "number",
+          "description": "tonnes",
+          "x-number": "float",
+          "examples": [
+            13.6,
+            0.27,
+            13.3,
+            13.7
+          ]
+        },
+        "max_cornering": {
+          "type": "number",
+          "description": "wheeled: sideways grip limit, fast = wider turns (understeer)",
+          "x-number": "float",
+          "examples": [
+            1.0,
+            0.6
+          ]
+        },
+        "road_speed_multiplier": {
+          "type": "number",
+          "description": "top speed on paved ground",
+          "x-number": "float",
+          "examples": [
+            1.0,
+            1.25,
+            1.15,
+            1.1
+          ]
+        },
+        "run_over_damage": {
+          "type": "number",
+          "description": "damage to players hit at 0.3 blocks/tick, scales with speed",
+          "x-number": "float",
+          "examples": [
+            10.0,
+            6.0,
+            8.0,
+            4.0
+          ]
+        },
+        "run_over_speed_min": {
+          "type": "number",
+          "description": "slower than this pushes players without hurting",
+          "x-number": "float",
+          "examples": [
+            0.1,
+            0.06,
+            1.0
+          ]
+        },
+        "seat_controller": {
+          "type": "number",
+          "description": "the driver drives",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "smoke_charges": {
+          "type": "number",
+          "description": "Q (in a seat without weapons to switch) throws a smoke screen ahead",
+          "x-number": "int",
+          "examples": [
+            3,
+            0,
+            2,
+            4
+          ]
+        },
+        "soft_ground_speed_multiplier": {
+          "type": "number",
+          "description": "tracks handle sand / gravel / mud / snow well",
+          "x-number": "float",
+          "examples": [
+            0.85,
+            0.6,
+            0.7,
+            0.5
+          ]
+        },
+        "speed_max_forward": {
+          "type": "number",
+          "description": "~61 km/h",
+          "x-number": "float",
+          "examples": [
+            0.85,
+            1.0,
+            0.9,
+            0.7
+          ]
+        },
+        "speed_max_reverse": {
+          "type": "number",
+          "description": "the real one backs up at 4 km/h; kept playable",
+          "x-number": "float",
+          "examples": [
+            0.3,
+            0.35,
+            0.2,
+            0.1
+          ]
+        },
+        "suspension_damping": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.4,
+            0.3,
+            0.35,
+            0.25
+          ]
+        },
+        "suspension_stiffness": {
+          "type": "number",
+          "description": "body bounce over bumps (higher = stiffer)",
+          "x-number": "float",
+          "examples": [
+            0.2,
+            0.3,
+            0.25
+          ]
+        },
+        "tip_angle": {
+          "type": "number",
+          "description": "side slope that rolls it over (only really steep sides)",
+          "x-number": "float",
+          "examples": [
+            55.0,
+            35.0,
+            30.0,
+            26.0
+          ]
+        },
+        "track_turn_drag": {
+          "type": "number",
+          "description": "tracked: speed lost turning on the move (skid steering)",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            0.04,
+            0.06
+          ]
+        },
+        "turn_speed_ref": {
+          "type": "number",
+          "description": "wheeled: needs speed to turn",
+          "x-number": "float",
+          "examples": [
+            0.15,
+            0.2,
+            0.0
+          ]
+        },
+        "wading_depth": {
+          "type": "number",
+          "description": "deepest water (blocks) the engine survives, tanks can ford about 2 blocks of water",
+          "x-number": "int",
+          "examples": [
+            2,
+            1
+          ]
+        },
+        "wall_bounce": {
+          "type": "number",
+          "description": "hard wall hits knock it back",
+          "x-number": "float",
+          "examples": [
+            0.15
+          ]
+        },
+        "water_speed_multiplier": {
+          "type": "number",
+          "description": "top speed driving through water",
+          "x-number": "float",
+          "examples": [
+            0.4,
+            0.55,
+            0.3
+          ]
+        },
+        "yaw_rotation_acceleration": {
+          "type": "number",
+          "description": "reaches full pivot speed in ~8 ticks",
+          "x-number": "float",
+          "examples": [
+            0.15,
+            0.18,
+            0.1,
+            0.0
+          ]
+        },
+        "yaw_rotation_deceleration_multiplier": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.6
+          ]
+        },
+        "yaw_rotation_speed_max": {
+          "type": "number",
+          "description": "pivot ~24 deg/s",
+          "x-number": "float",
+          "examples": [
+            1.2,
+            1.8,
+            2.2,
+            2.0
+          ]
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "description": "armor stand model",
+      "properties": {
+        "animation_ambient": {
+          "type": "string",
+          "description": "flags and sails: always at normal speed, they do not slow down with the ship",
+          "examples": [
+            "ambient"
+          ]
+        },
+        "animation_damage_stages": {
+          "type": "array",
+          "description": "loops while health <= 50% / 25% (smoke, fire)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "animation_destroyed": {
+          "type": "string",
+          "examples": [
+            "destroyed"
+          ]
+        },
+        "animation_dismount": {
+          "type": "string",
+          "examples": [
+            "dismount"
+          ]
+        },
+        "animation_fire": {
+          "type": "string",
+          "examples": [
+            "fire"
+          ]
+        },
+        "animation_hit": {
+          "type": "string",
+          "examples": [
+            "damaged"
+          ]
+        },
+        "animation_idle": {
+          "type": "string",
+          "description": "BetterModel animations on the body (all optional, a model without them just ignores them):",
+          "examples": [
+            "idle"
+          ]
+        },
+        "animation_mount": {
+          "type": "string",
+          "examples": [
+            "mount"
+          ]
+        },
+        "animation_move": {
+          "type": "string",
+          "examples": [
+            "move"
+          ]
+        },
+        "animation_reverse": {
+          "type": "string",
+          "examples": [
+            "reverse"
+          ]
+        },
+        "animation_speed_ref": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.3,
+            0.5,
+            0.4,
+            0.6
+          ]
+        },
+        "animation_speed_scale": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "animation_turn_left": {
+          "type": "string",
+          "examples": [
+            "turn_left"
+          ]
+        },
+        "animation_turn_right": {
+          "type": "string",
+          "examples": [
+            "turn_right"
+          ]
+        },
+        "bettermodel": {
+          "type": "string",
+          "description": "static ground base: stays put while the mount above turns with the guns (update_transform)",
+          "examples": [
+            "aa_base",
+            "cw_apc_hull",
+            "cw_atv",
+            "cw_bmp_hull"
+          ]
+        },
+        "bettermodel_scale": {
+          "type": "number",
+          "description": "scaled up with tools/scale_vehicle.py (positions in this file scaled to match)",
+          "x-number": "float",
+          "examples": [
+            1.35
+          ]
+        },
+        "decals": {
+          "type": "string",
+          "examples": [
+            "panzer_ii_tomate_body"
+          ]
+        },
+        "fixed_yaw": {
+          "type": "boolean",
+          "description": "model scale (x2.025) is baked into the .bbmodel (tools/bake_scale.py), no runtime bettermodel_scale",
+          "examples": [
+            true
+          ]
+        },
+        "hitbox": {
+          "type": "array",
+          "description": "model scale (x1.688) is baked into the .bbmodel (tools/bake_scale.py), no runtime bettermodel_scale",
+          "items": {
+            "type": "number"
+          }
+        },
+        "hitbox_y_offset": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "ladder": {
+          "type": "array",
+          "description": "ladder on the back face: walk up to it and look at it to climb (sneak = hold), at the top you step onto the roof",
+          "items": {
+            "type": "number"
+          }
+        },
+        "model_id": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            104001
+          ]
+        },
+        "roll_bone": {
+          "type": "string",
+          "description": "leans sideways when one track is down a ledge (needs the new tank_hull.bbmodel)",
+          "examples": [
+            "hull_body",
+            "body",
+            "hull"
+          ]
+        },
+        "roll_sign": {
+          "type": "number",
+          "description": "set -1.0 if it leans the wrong way",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        },
+        "seat_to_mount": {
+          "type": "number",
+          "description": "clicking the hull: driver seat",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "solid_height": {
+          "type": "number",
+          "description": "deck you walk on (collision top)",
+          "x-number": "float",
+          "examples": [
+            1.282,
+            1.08,
+            1.147,
+            1.609
+          ]
+        }
+      }
+    },
+    "name": {
+      "type": "string",
+      "description": "Twin barrel anti-aircraft gun. The whole mount turns 360 deg with the mouse (the gunner rides on it), the guns elevate to 85 deg. Flak shells burst next to aircraft (proximity fuse, radius) or at their time fuse, a black puff that damages planes in the radius.",
+      "examples": [
+        "aa_gun",
+        "biplane",
+        "bomber",
+        "cw_apc"
+      ]
+    },
+    "particles": {
+      "type": "object",
+      "description": "lava particles when health < 25%",
+      "properties": {
+        "count": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            4
+          ]
+        },
+        "health_threshold": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            5.0,
+            10.0,
+            20.0,
+            35.0
+          ]
+        },
+        "offset_x": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "offset_y": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.62,
+            1.58,
+            2.281,
+            2.16
+          ]
+        },
+        "offset_z": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "particle": {
+          "type": "string",
+          "examples": [
+            "LAVA",
+            "SPLASH"
+          ]
+        },
+        "random_x": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.3,
+            0.5
+          ]
+        },
+        "random_y": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        },
+        "random_z": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.3,
+            0.5
+          ]
+        },
+        "tick_period": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            2
+          ]
+        }
+      }
+    },
+    "seats": {
+      "type": "object",
+      "description": "seats: actually for airplane, this is a DUMMY seat, the airplane component custom handles mounting player onto airplane model armorstand itself (this reduces desync between player sitting and airplane model)",
+      "properties": {
+        "max_mount_distance": {
+          "type": "number",
+          "description": "TODO",
+          "x-number": "float",
+          "examples": [
+            2.0
+          ]
+        },
+        "protect_passengers": {
+          "type": "boolean",
+          "description": "open vehicle: the crew can be shot and hit by blasts",
+          "examples": [
+            false
+          ]
+        },
+        "radar_range": {
+          "type": "number",
+          "description": "Gun Dish radar: aircraft on the HUD",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            400.0
+          ]
+        },
+        "seats": {
+          "type": "array",
+          "description": "each seat fires only its own weapons: space = <group> fires on SPACE (held, MG), click = <group> on LEFT CLICK (bombs, shells). Q switches click weapons if a seat has more. weapons = ammo group numbers from [ammo] groups below",
+          "items": {
+            "type": "object",
+            "properties": {
+              "armor": {
+                "type": "number",
+                "x-number": "float",
+                "examples": [
+                  4.0,
+                  9001.0,
+                  2.0,
+                  8.0
+                ]
+              },
+              "click": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  0,
+                  1
+                ]
+              },
+              "name": {
+                "type": "string",
+                "examples": [
+                  "Gunner",
+                  "Pilot",
+                  "Bombardier",
+                  "Rear gunner"
+                ]
+              },
+              "offset": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "space": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  0,
+                  2,
+                  1
+                ]
+              },
+              "weapons": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "seats_raycast": {
+      "type": "object",
+      "description": "use seat raycasting for mounting",
+      "properties": {
+        "hitbox_height": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.755,
+            1.0,
+            1.688
+          ]
+        },
+        "hitbox_height_offset": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            -0.439,
+            -0.25,
+            -0.421
+          ]
+        },
+        "hitbox_width": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.316,
+            0.75,
+            1.266
+          ]
+        }
+      }
+    },
+    "ship_movement_controls": {
+      "type": "object",
+      "description": "handles player's input controls for ship movement",
+      "properties": {
+        "acceleration": {
+          "type": "number",
+          "description": "translational speed parameters (all positive)",
+          "x-number": "float",
+          "examples": [
+            0.02,
+            0.015,
+            0.008,
+            0.005
+          ]
+        },
+        "backward_contacts_displace": {
+          "type": "array",
+          "description": "stern collision points = bow points moved back by this",
+          "items": {
+            "type": "number"
+          }
+        },
+        "coast_rate": {
+          "type": "number",
+          "description": "how slowly it loses way (big ship: coasts a long way)",
+          "x-number": "float",
+          "examples": [
+            0.2,
+            0.25,
+            0.35,
+            0.1
+          ]
+        },
+        "collision_cooldown_ticks": {
+          "type": "number",
+          "description": "collision settings i-frame after collision, -1 to disable",
+          "x-number": "int",
+          "examples": [
+            60
+          ]
+        },
+        "collision_damage": {
+          "type": "number",
+          "description": "ramming: health lost per block/tick of speed when hitting land / rocks",
+          "x-number": "float",
+          "examples": [
+            20.0
+          ]
+        },
+        "deceleration_multiplier": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.8,
+            0.4
+          ]
+        },
+        "front_contact_points": {
+          "type": "array",
+          "description": "bow collision: center, top left / right, bottom left / right (front = +z)",
+          "items": {
+            "type": "number"
+          }
+        },
+        "ground_contact_points": {
+          "type": "array",
+          "description": "contact points for gravity",
+          "items": {
+            "type": "number"
+          }
+        },
+        "heel_turn": {
+          "type": "number",
+          "description": "degrees of lean in a hard turn at full speed",
+          "x-number": "float",
+          "examples": [
+            8.0,
+            6.0,
+            0.0,
+            4.0
+          ]
+        },
+        "heel_wind": {
+          "type": "number",
+          "description": "degrees of lean in a full crosswind on the sail",
+          "x-number": "float",
+          "examples": [
+            12.0,
+            10.0,
+            0.0,
+            14.0
+          ]
+        },
+        "lateral_grip": {
+          "type": "number",
+          "description": "how much the hull grips the water: low = slides sideways through turns",
+          "x-number": "float",
+          "examples": [
+            0.6,
+            0.5,
+            0.8,
+            0.25
+          ]
+        },
+        "min_collision_speed": {
+          "type": "number",
+          "description": "min speed needed to register a collision, -1 to disable",
+          "x-number": "float",
+          "examples": [
+            0.2
+          ]
+        },
+        "ram_bow": {
+          "type": "boolean",
+          "description": "reinforced ram: ramming another boat only damages the one rammed",
+          "examples": [
+            true,
+            false
+          ]
+        },
+        "rudder_min_turn": {
+          "type": "number",
+          "description": "turning needs speed (rudder); stopped it only turns this much (oars)",
+          "x-number": "float",
+          "examples": [
+            0.15,
+            0.0,
+            0.1,
+            0.2
+          ]
+        },
+        "sail": {
+          "type": "number",
+          "description": "top speed +50% in a full tailwind, -50% into the wind",
+          "x-number": "float",
+          "examples": [
+            0.5,
+            0.6,
+            0.3,
+            1.6
+          ]
+        },
+        "seat_controller": {
+          "type": "number",
+          "description": "seat index that controls vehicle",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "sink_below": {
+          "type": "number",
+          "description": "holed below this health fraction: slows, settles lower and sinks",
+          "x-number": "float",
+          "examples": [
+            0.25
+          ]
+        },
+        "sink_speed": {
+          "type": "number",
+          "description": "how fast it settles (blocks/tick)",
+          "x-number": "float",
+          "examples": [
+            0.004
+          ]
+        },
+        "speed_max_forward": {
+          "type": "number",
+          "description": "28.7 knots = 53 km/h",
+          "x-number": "float",
+          "examples": [
+            0.74,
+            0.75,
+            0.4,
+            0.45
+          ]
+        },
+        "speed_max_reverse": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.3,
+            0.5,
+            0.25,
+            0.05
+          ]
+        },
+        "telegraph": {
+          "type": "boolean",
+          "description": "W / S step the order: Full Astern, Half Astern, Stop, Slow, Half, Full Ahead",
+          "examples": [
+            false,
+            true
+          ]
+        },
+        "wake": {
+          "type": "boolean",
+          "description": "a sailing ship leaves no motorboat spray",
+          "examples": [
+            true,
+            false
+          ]
+        },
+        "wave_rocking": {
+          "type": "number",
+          "description": "degrees of rocking in the waves",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            0.0
+          ]
+        },
+        "yaw_rotation_acceleration": {
+          "type": "number",
+          "description": "yaw turning rate parameters",
+          "x-number": "float",
+          "examples": [
+            0.1
+          ]
+        },
+        "yaw_rotation_deceleration_multiplier": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.5
+          ]
+        },
+        "yaw_rotation_effective_speed": {
+          "type": "number",
+          "description": "the speed at which boats can turn at the full turn accel",
+          "x-number": "float",
+          "examples": [
+            0.1,
+            0.3
+          ]
+        },
+        "yaw_rotation_speed_max": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            2.5,
+            1.3,
+            0.9
+          ]
+        }
+      }
+    },
+    "smoke_particles": {
+      "type": "object",
+      "description": "smoke particles when health < 50%",
+      "properties": {
+        "extra_data": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.22
+          ]
+        },
+        "force": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "health_threshold": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            10.0,
+            20.0,
+            70.0,
+            75.0
+          ]
+        },
+        "offset_x": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "offset_y": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.62,
+            1.58,
+            2.281,
+            2.16
+          ]
+        },
+        "offset_z": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            -4.388,
+            -4.219
+          ]
+        },
+        "particle": {
+          "type": "string",
+          "examples": [
+            "CAMPFIRE_SIGNAL_SMOKE",
+            "CAMPFIRE_COSY_SMOKE"
+          ]
+        },
+        "random_x": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.75,
+            0.25
+          ]
+        },
+        "random_y": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.4,
+            0.3
+          ]
+        },
+        "random_z": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.75,
+            0.25
+          ]
+        },
+        "speed": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.22
+          ]
+        },
+        "tick_period": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            0,
+            4,
+            3
+          ]
+        }
+      }
+    },
+    "spawn_at_target_block": {
+      "type": "boolean",
+      "examples": [
+        true
+      ]
+    },
+    "spawn_offset_y": {
+      "type": "number",
+      "x-number": "float",
+      "examples": [
+        1.0
+      ]
+    },
+    "spawn_offset_yaw": {
+      "type": "number",
+      "x-number": "float",
+      "examples": [
+        90.0
+      ]
+    },
+    "spawn_time": {
+      "type": "number",
+      "x-number": "float",
+      "examples": [
+        2.0,
+        4.0,
+        1.0
+      ]
+    },
+    "tier": {
+      "type": "number",
+      "description": "shown on the item (I..V)",
+      "x-number": "int",
+      "examples": [
+        2,
+        1,
+        4,
+        3
+      ]
+    },
+    "transform": {
+      "type": "object",
+      "description": "contains position, rotation, etc.",
+      "properties": {}
+    },
+    "vehicle_class": {
+      "type": "string",
+      "description": "shown on the item",
+      "examples": [
+        "Anti-Aircraft Gun",
+        "Biplane Fighter",
+        "Bomber",
+        "IFV"
+      ]
+    }
+  }
+}

@@ -1,0 +1,129 @@
+# Cannon using BetterModel (2 models: cannon_carriage + cannon_barrel)
+# Models are 2.5x scale, so offsets below are scaled to match.
+
+name = "debug_cannon"
+
+item_name = "Debug Cannon"
+tier = 1 # shown on the item (I..V)
+vehicle_class = "Field Gun" # shown on the item
+item_custom_model_data = 100000
+item_lore = [
+    "This is a debug cannon.",
+]
+
+spawn_time = 2.0
+despawn_time = 2.0
+
+[transform]
+
+[gravity]
+area = 1
+delay = 1
+
+[gun_turret]
+recoil_distance = 0.3 # barrel kicks back on every shot, slides forward again
+recoil_recovery = 0.12
+muzzle_smoke = true # smoke cloud + flash at the muzzle
+# carriage model sits at the vehicle origin
+turret_offset = [0.0, 0.0, 0.0]
+# barrel pivot (trunnions, a bit behind the barrel middle): 1.27 up, 0.625 forward.
+# +z = vehicle forward (model front is Blockbench north / -z).
+barrel_offset = [0.0, 1.25, -0.05]
+barrel_pitch_min = -5.0
+barrel_pitch_max = 20.0
+barrel_pitch_rotation_speed = 1.0
+# whole-model pitch: BetterModel tilts the entire barrel model about its own origin.
+# The model origin is the hinge: the point on the bore axis where the barrel rests on the
+# carriage saddle, and barrel_offset above puts that point on the saddle. The barrel
+# stays seated on the saddle at every pitch; the muzzle swings up/down, the breech dips.
+barrel_pitch_rotator = true
+# the hinge is the model origin itself (no height above it), so no extra shift is needed
+barrel_pivot_height = 0.001
+barrel_lift_min = -1.0
+# Sprint key toggles: DRIVE mode (WASD moves the cannon, see
+# [land_movement_controls]) <-> AIM mode (WASD moves the barrel)
+turret_control_yaw = "follow"   # carriage turns with the vehicle
+barrel_control_yaw = "none"     # A/D do nothing to the barrel (it stays on the carriage)
+barrel_control_pitch = "toggle" # W/S pitch barrel (aim mode only)
+barrel_yaw_half_arc = 30.0
+barrel_yaw_rotation_speed = 0.5
+turret_bettermodel = "cannon_carriage"
+barrel_bettermodel = "cannon_barrel"
+seat_to_mount = 0
+seat_controller = 0
+update_transform = false # carriage yaw comes from the vehicle itself
+shoot_mouse_weapon = 0
+hitbox = [2.4, 2.4, 2.4]
+hitbox_y_offset = 0.0
+shoot_offset_y = 1.3
+# distance from pivot to the muzzle (~30 model px)
+projectile_offset = 1.9
+
+[seats]
+protect_passengers = false # open vehicle: the crew can be shot and hit by blasts
+# behind the trail (rear = -z)
+seats = [
+    { offset = [0.0, 0.2, -2.3], armor = 2.0 },
+]
+
+[land_movement_controls]
+seat_controller = 0
+acceleration = 0.02
+speed_max_forward = 0.15
+speed_max_reverse = 0.1
+
+[health]
+death_passenger_damage = 0.0 # the crew is thrown out of the wreck, not killed with it
+flammable = 0.2 # wood / fabric: fire arrows, fire pots, pitch, greek fire can set it alight
+max = 20.0
+death_sound = "minecraft:entity.generic.explode"
+death_particle = "POOF"
+death_particle_count = 8
+death_particle_random_x = 0.5
+death_particle_random_y = 0.75
+death_particle_random_z = 0.5
+death_explosion_power = 1.5 # blows up when destroyed (tnt = 4), hurts players nearby, no block damage
+# directional armor: damage multiplier by where a bullet / shell lands
+armor_front = 0.7
+armor_side = 1.0
+armor_rear = 1.3
+armor_top = 1.0
+# armor in mm vs shell penetration (xc gun projectile.penetration); slopes in degrees from vertical
+armor_front_mm = 6
+armor_side_mm = 3
+armor_rear_mm = 3
+armor_top_mm = 2
+armor_front_slope = 10
+armor_side_slope = 0
+armor_rear_slope = 0
+crew_damage = true # penetrating hits wound crew nearby (never kills)
+wreck_seconds = 20 # burnt out wreck stays this long before it is removed
+
+# damage taken = weapon damage * multiplier for its damage type. types not listed take NO damage.
+# types: BULLET (rifles, muskets, pistols), MELEE, ANTI_TANK_RIFLE, ARMOR_PIERCING, ARMOR_PIERCING_SHELL,
+#        EXPLOSIVE (grenades), EXPLOSIVE_BOMB (plane bombs), EXPLOSIVE_SHELL (artillery, tank HE),
+#        FIRE, FLAMETHROWER, FLAK, MOLOTOV, UNKNOWN
+[health.damage_multiplier] # field gun
+BULLET = 0.05
+ANTI_TANK_RIFLE = 0.5
+ARMOR_PIERCING = 1.0
+ARMOR_PIERCING_SHELL = 1.0
+EXPLOSIVE = 0.75
+EXPLOSIVE_BOMB = 1.0
+EXPLOSIVE_SHELL = 1.0
+FIRE = 0.5
+FLAMETHROWER = 1.0
+MOLOTOV = 1.0
+FLAK = 0.5
+
+[ammo]
+can_reload_inside = false
+can_reload_outside = true
+time_reload_outside = 2000
+groups = [
+    { max_ammo = 1 },
+]
+types = [
+    { group = 0, ammo = 400, gun = 900 },
+    { group = 0, ammo = 402, gun = 901 },
+]

@@ -1,0 +1,272 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Bow / crossbow (generated)",
+  "description": "Generated from 8 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "enchants": {
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        },
+        "quick_charge": {
+          "type": "number",
+          "description": "quick_charge shortens the reload (0 = vanilla speed, 3 = fastest)",
+          "x-number": "int",
+          "examples": [
+            0,
+            1
+          ]
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "description": "Heavy crossbow: slow to reload, powerful and accurate.",
+      "properties": {
+        "item_model": {
+          "type": "string",
+          "examples": [
+            "yourpack_longbow",
+            "xc:aod/aod_longbow",
+            "xc:aod/aod_shortbow",
+            "xc:crusades/crus_composite_bow"
+          ]
+        },
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "material": {
+          "type": "string",
+          "examples": [
+            "CROSSBOW",
+            "BOW"
+          ]
+        },
+        "model": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            -1
+          ]
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "&7Heavy Crossbow",
+            "&6Longbow",
+            "&eVolley Crossbow",
+            "&fLongbow"
+          ]
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "armor_classes": {
+          "type": "array",
+          "description": "every worn armour piece must be one of these (empty slots are fine)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "armor_pierce": {
+          "type": "number",
+          "description": "fraction of the target's armor this bow ignores",
+          "x-number": "float",
+          "examples": [
+            0.15,
+            0.25
+          ]
+        },
+        "arrow_damage": {
+          "type": "number",
+          "description": "base arrow damage (vanilla 2.0). Hit damage is about speed x this",
+          "x-number": "float",
+          "examples": [
+            4.5,
+            3.0,
+            2.0,
+            2.7
+          ]
+        },
+        "cooldown_seconds": {
+          "type": "number",
+          "description": "after a shot (applies to all bows/crossbows)",
+          "x-number": "float",
+          "examples": [
+            1.0,
+            0.0,
+            0.5
+          ]
+        },
+        "draw_seconds": {
+          "type": "number",
+          "description": "seconds to a full draw (vanilla 1.0)",
+          "x-number": "float",
+          "examples": [
+            1.6,
+            1.4,
+            0.8,
+            1.1
+          ]
+        },
+        "durability": {
+          "type": "number",
+          "description": "0 = default",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "fire_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "gravity": {
+          "type": "boolean",
+          "description": "false = arrows fly straight",
+          "examples": [
+            true
+          ]
+        },
+        "horse_bow": {
+          "type": "boolean",
+          "description": "made for horseback: no [combat.mounted] bow penalties",
+          "examples": [
+            true
+          ]
+        },
+        "inaccuracy": {
+          "type": "number",
+          "description": "0 = perfect, vanilla bows 1.0",
+          "x-number": "float",
+          "examples": [
+            0.2,
+            0.4,
+            1.5,
+            0.35
+          ]
+        },
+        "infinite": {
+          "type": "boolean",
+          "description": "true = never uses up arrows",
+          "examples": [
+            false
+          ]
+        },
+        "knockback": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1,
+            0
+          ]
+        },
+        "min_force": {
+          "type": "number",
+          "description": "0..1, a weaker draw is cancelled",
+          "x-number": "float",
+          "examples": [
+            0.4
+          ]
+        },
+        "pierce": {
+          "type": "number",
+          "description": "entities an arrow passes through",
+          "x-number": "int",
+          "examples": [
+            2,
+            1,
+            0
+          ]
+        },
+        "projectiles": {
+          "type": "number",
+          "description": "arrows per shot",
+          "x-number": "int",
+          "examples": [
+            1,
+            3
+          ]
+        },
+        "shoot_slowness_level": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        },
+        "shoot_slowness_seconds": {
+          "type": "number",
+          "description": "shooter is slowed after firing (0 = none)",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "show_bar": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "speed": {
+          "type": "number",
+          "description": "arrow speed multiplier (1.0 = vanilla)",
+          "x-number": "float",
+          "examples": [
+            1.4,
+            1.2,
+            1.0,
+            1.15
+          ]
+        },
+        "spread_degrees": {
+          "type": "number",
+          "description": "angle between arrows when projectiles > 1",
+          "x-number": "float",
+          "examples": [
+            6.0,
+            8.0
+          ]
+        },
+        "two_handed": {
+          "type": "boolean",
+          "description": "counts as 2 hands: a shield (or other custom hand item) in the off-hand is moved back to your inventory",
+          "examples": [
+            true
+          ]
+        },
+        "unbreakable": {
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        }
+      }
+    }
+  }
+}

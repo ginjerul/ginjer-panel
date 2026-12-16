@@ -1,0 +1,34 @@
+# Custom sword. One weapon per file, the file name is the id (/xcitem sword example_longsword).
+# Reload with /xcitem reload. Colour codes with & work in name and lore.
+
+[item]
+name = "&fLongsword"
+lore = [
+    "&7A two-handed blade.",
+]
+material = "IRON_SWORD"     # base item
+model = -1                  # custom model data for your resource pack, -1 = none
+# item_model = "longsword"  # alternative: item model name from resource pack items/<name>.json
+
+[stats]
+# stamina_cost = 12     # stamina per swing in combat. Not set = damage x 1.5
+# dullness_per_hit = 0.6  # sharpness percent lost per hit (0 = never dulls). Sharpen it with a whetstone
+# dull_min_damage = 0.7   # damage multiplier at 0% sharpness
+# swap_delay_seconds = 1.4   # after switching to it it can not attack for this long. Not set = about two swings (2 / attack_speed)
+damage = 8.0          # total damage per full-strength hit (vanilla iron sword = 6)
+attack_speed = 1.4    # swings per second (vanilla sword 1.6; 20 = no cooldown, click spam)
+reach = 3.4           # blocks (vanilla 3.0)
+knockback = 0.3       # extra knockback on top of vanilla (0 = none)
+shield_damage = 4.0   # HP it takes off an HP shield (heavy shield) per blocked hit. Not set = the shield's own hit_cost
+durability = 600      # 0 = default for the material
+unbreakable = false
+
+# optional enchants (vanilla names, no namespace)
+# [enchants]
+# sharpness = 1
+
+# Damage type mix (numbers are shares, they are normalized). Armor resists each type differently.
+[damage_type]
+slash = 1
+pierce = 0
+blunt = 0

@@ -1,0 +1,1510 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Gun (generated)",
+  "description": "Generated from 77 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "ads": {
+      "type": "object",
+      "properties": {
+        "zoom": {
+          "type": "number",
+          "description": "scope magnification while aiming (FOV narrows, you also move slower)",
+          "x-number": "int",
+          "examples": [
+            4,
+            3
+          ]
+        }
+      }
+    },
+    "ammo": {
+      "type": "object",
+      "description": "Ammo id and count",
+      "properties": {
+        "desc": {
+          "type": "string",
+          "examples": [
+            "Bombard Stone",
+            "Iron Ball",
+            "Case Shot",
+            "Organ Gun Charges"
+          ]
+        },
+        "empties_others": {
+          "type": "boolean",
+          "description": "firing it empties every other gun you carry (no swapping for a second shot)",
+          "examples": [
+            true
+          ]
+        },
+        "id": {
+          "type": "number",
+          "description": "must match the rifle ammo toml below",
+          "x-number": "int",
+          "examples": [
+            410,
+            511,
+            509,
+            504
+          ]
+        },
+        "ignore": {
+          "type": "boolean",
+          "description": "ignore when gun out of ammo",
+          "examples": [
+            false
+          ]
+        },
+        "max": {
+          "type": "number",
+          "description": "5 round internal magazine",
+          "x-number": "int",
+          "examples": [
+            5,
+            30,
+            20,
+            100
+          ]
+        },
+        "per_reload": {
+          "type": "number",
+          "description": "reload to full",
+          "x-number": "int",
+          "examples": [
+            -1
+          ]
+        }
+      }
+    },
+    "animation": {
+      "type": "object",
+      "description": "Animations run on the client, driven by the item cooldown timer (the server calls setCooldown, the pack's item definition reads it), so nothing is swapped on the held item and there is no equip dip. Side effect: right click is blocked on the gun while a cooldown runs (sprint loop, the 4 recoil ticks, the reload).",
+      "properties": {
+        "ads": {
+          "type": "number",
+          "description": "aiming with hands (also plays the aim recoil)",
+          "x-number": "int",
+          "examples": [
+            2443,
+            2003,
+            2043,
+            2163
+          ]
+        },
+        "ads_in": {
+          "type": "array",
+          "description": "blend frames hip -> aim (backwards when you stop aiming)",
+          "items": {
+            "type": "number"
+          }
+        },
+        "ads_in_ticks": {
+          "type": "number",
+          "description": "ticks each aim blend frame is shown",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        },
+        "ads_shoot": {
+          "type": "array"
+        },
+        "charge": {
+          "type": "number",
+          "description": "bayonet charge pose (sprint + left click, see [bayonet])",
+          "x-number": "int",
+          "examples": [
+            1100,
+            1300
+          ]
+        },
+        "draw": {
+          "type": "array",
+          "description": "draw frames when the gun is taken out",
+          "items": {
+            "type": "number"
+          }
+        },
+        "draw_ticks": {
+          "type": "number",
+          "description": "ticks each draw frame is shown",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        },
+        "frame_ticks": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            2
+          ]
+        },
+        "idle": {
+          "type": "number",
+          "description": "hip idle with hands (also plays the recoil)",
+          "x-number": "int",
+          "examples": [
+            2442,
+            2002,
+            2042,
+            2162
+          ]
+        },
+        "recoil_ticks": {
+          "type": "number",
+          "description": "recoil length after a shot, 0 = no recoil",
+          "x-number": "int",
+          "examples": [
+            3,
+            4,
+            22,
+            16
+          ]
+        },
+        "reload": {
+          "type": "array",
+          "description": "reload model. It steps through the ramrod frames over the whole reload",
+          "items": {
+            "type": "number"
+          }
+        },
+        "reload_cooldown": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "shoot": {
+          "type": "array",
+          "description": "old way (swaps the model per frame, every swap replays the equip dip): shoot = [943, 944], reload = [947, ... 952]"
+        },
+        "sprint": {
+          "type": "array",
+          "description": "sprint model. It sways by itself (core shader in the pack)",
+          "items": {
+            "type": "number"
+          }
+        },
+        "sprint_cycle": {
+          "type": "number",
+          "description": "0 = no cooldown sway. The sprint swing is done on the client by the pack's core shader",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "sprint_in": {
+          "type": "array",
+          "description": "blend frames idle -> sprint (backwards when the sprint ends)",
+          "items": {
+            "type": "number"
+          }
+        },
+        "sprint_in_ticks": {
+          "type": "number",
+          "description": "ticks each blend frame is shown",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        },
+        "stab": {
+          "type": "array",
+          "description": "thrust frames when the charge hits",
+          "items": {
+            "type": "number"
+          }
+        },
+        "stab_ticks": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        }
+      }
+    },
+    "automatic": {
+      "type": "object",
+      "description": "[right-click] Automatic fire settings",
+      "properties": {
+        "delay_ticks": {
+          "type": "number",
+          "description": "delay between shots in ticks, either single value or array like [2, 2, 1]",
+          "x-number": "int",
+          "examples": [
+            2,
+            1,
+            3,
+            5
+          ]
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "if auto mode [right-click] is enabled",
+          "examples": [
+            false,
+            true
+          ]
+        },
+        "slowness": {
+          "type": "number",
+          "description": "slowness while using auto mode",
+          "x-number": "int",
+          "examples": [
+            0,
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "bayonet": {
+      "type": "object",
+      "description": "Bayonet charge: sprint, then left click. You keep charging (speed boost, stamina drains) while you keep sprinting, stabbing what is in front of you, until you stop sprinting or run out of stamina. Can not be started or kept while sneaking.",
+      "properties": {
+        "cooldown_ms": {
+          "type": "number",
+          "description": "wait before the next charge",
+          "x-number": "int",
+          "examples": [
+            2500
+          ]
+        },
+        "damage": {
+          "type": "number",
+          "description": "stab damage (6 hearts), goes through the target's armor like a sword hit",
+          "x-number": "float",
+          "examples": [
+            12.0,
+            14.0,
+            9.0,
+            10.0
+          ]
+        },
+        "death_message": {
+          "type": "string",
+          "description": "kill message for a bayonet kill ({0} victim, {1} killer, {2} gun; a single quote is written '')",
+          "examples": [
+            "{0} was run through by {1}''s bayonet"
+          ]
+        },
+        "duration_ticks": {
+          "type": "number",
+          "description": "longest charge in ticks, 0 = only your stamina limits it",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "no bayonets in 1444",
+          "examples": [
+            true,
+            false
+          ]
+        },
+        "knockback": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.8
+          ]
+        },
+        "range": {
+          "type": "number",
+          "description": "blocks in front of you that count as a hit",
+          "x-number": "float",
+          "examples": [
+            2.8,
+            3.0
+          ]
+        },
+        "speed_boost": {
+          "type": "number",
+          "description": "extra movement speed while charging (0.35 = +35%)",
+          "x-number": "float",
+          "examples": [
+            0.35
+          ]
+        },
+        "stab_cooldown_ticks": {
+          "type": "number",
+          "description": "ticks between two stabs, you keep charging in between",
+          "x-number": "int",
+          "examples": [
+            12
+          ]
+        },
+        "stab_cost": {
+          "type": "number",
+          "description": "stamina per stab that lands",
+          "x-number": "float",
+          "examples": [
+            6.0
+          ]
+        },
+        "stamina_cost": {
+          "type": "number",
+          "description": "stamina needed to start the charge (spent when it starts)",
+          "x-number": "float",
+          "examples": [
+            6.0
+          ]
+        },
+        "stamina_drain": {
+          "type": "number",
+          "description": "stamina per second while charging, the charge stops when it runs out (100 stamina = about 7 s)",
+          "x-number": "float",
+          "examples": [
+            14.0
+          ]
+        }
+      }
+    },
+    "crawl": {
+      "type": "object",
+      "description": "Crawl required",
+      "properties": {
+        "required": {
+          "type": "boolean",
+          "examples": [
+            false,
+            true
+          ]
+        },
+        "time": {
+          "type": "number",
+          "description": "time to finish crawl in milliseconds",
+          "x-number": "int",
+          "examples": [
+            1000,
+            1500
+          ]
+        }
+      }
+    },
+    "death": {
+      "type": "object",
+      "description": "death message",
+      "properties": {
+        "message": {
+          "type": "string",
+          "examples": [
+            "{0} was sniped by {1} using {2}",
+            "{0} was shot by {1} using {2}"
+          ]
+        }
+      }
+    },
+    "equip": {
+      "type": "object",
+      "description": "Equiped properties",
+      "properties": {
+        "delay": {
+          "type": "number",
+          "description": "delay before can fire gun [ms]",
+          "x-number": "int",
+          "examples": [
+            600,
+            450,
+            700,
+            500
+          ]
+        },
+        "no_sprint": {
+          "type": "boolean",
+          "description": "if true, cannot sprint while equipping this item",
+          "examples": [
+            false
+          ]
+        },
+        "slowness": {
+          "type": "number",
+          "description": "slowness level while equipping this item",
+          "x-number": "int",
+          "examples": [
+            0,
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "explosion": {
+      "type": "object",
+      "description": "Explosion damage properties. These are only used if the handler for block or entity hit has an explosion effect.",
+      "properties": {
+        "armor_reduction": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.5
+          ]
+        },
+        "blast_prot_reduction": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.5,
+            6.0
+          ]
+        },
+        "block_damage_power": {
+          "type": "number",
+          "description": "4 = TNT",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            2.0,
+            1.5,
+            1.2
+          ]
+        },
+        "damage": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            20.0,
+            8.0,
+            0.0,
+            12.0
+          ]
+        },
+        "damage_type": {
+          "type": "string",
+          "examples": [
+            "EXPLOSIVE_SHELL",
+            "BULLET"
+          ]
+        },
+        "falloff": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            3.0,
+            4.0,
+            0.0
+          ]
+        },
+        "max_distance": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            4.0,
+            8.0,
+            5.0,
+            3.0
+          ]
+        },
+        "particles": {
+          "type": "object",
+          "description": "Explosion particle settings",
+          "properties": {
+            "count": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                8,
+                12,
+                20
+              ]
+            },
+            "random_x": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                0.5,
+                1.5,
+                2.4499999999999997,
+                1.0499999999999998
+              ]
+            },
+            "random_y": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                0.5,
+                1.5,
+                2.4499999999999997,
+                1.0499999999999998
+              ]
+            },
+            "random_z": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                0.5,
+                1.5,
+                2.4499999999999997,
+                1.0499999999999998
+              ]
+            },
+            "type": {
+              "type": "string",
+              "examples": [
+                "POOF",
+                "EXPLOSION"
+              ]
+            }
+          }
+        },
+        "radius": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            1.0,
+            1.4,
+            0.0
+          ]
+        }
+      }
+    },
+    "guided": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "description": "lock on: hold an aircraft in the sight until LOCKED, then fire (xv homing missile, flares decoy it)",
+          "examples": [
+            "sam"
+          ]
+        }
+      }
+    },
+    "hit": {
+      "type": "object",
+      "description": "Handler for what happens when projectile hits a block or entity. If nothing specified, no effect will happen when a projectile hits. Events will still be emitted, allowing custom handlers to be used. So disable these if you are managing hits in external plugin. Valid options for entity: [\"damage\", \"explosion\"] Valid...",
+      "properties": {
+        "block": {
+          "type": "string",
+          "examples": [
+            "explosion"
+          ]
+        },
+        "block_fire_probability": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            0.05,
+            0.3
+          ]
+        },
+        "entity": {
+          "type": "string",
+          "examples": [
+            "damage",
+            "explosion"
+          ]
+        },
+        "fire_ticks": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        }
+      }
+    },
+    "id": {
+      "type": "number",
+      "description": "Unique gun id in [0, 1024]. Change if 920 is already used.",
+      "x-number": "int",
+      "examples": [
+        920,
+        2440,
+        2000,
+        2040
+      ]
+    },
+    "item": {
+      "type": "object",
+      "description": "Item properties",
+      "properties": {
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "Bolt Action Rifle",
+            "AK-74",
+            "AKM",
+            "FAL"
+          ]
+        },
+        "two_handed": {
+          "type": "boolean",
+          "description": "no shield or swordbreaker while it is in your hands",
+          "examples": [
+            true
+          ]
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "description": "custom model data on the gun material. Add a matching pack entry, or it will look like the vanilla gun material.",
+      "properties": {
+        "ads": {
+          "type": "number",
+          "description": "while using aim down sights (ADS uses offhand model)",
+          "x-number": "int",
+          "examples": [
+            -1,
+            2441,
+            2001,
+            2041
+          ]
+        },
+        "ads_offhand": {
+          "type": "boolean",
+          "description": "aim with the main hand model alone: no fake offhand item, your real offhand item is not dropped",
+          "examples": [
+            false
+          ]
+        },
+        "default": {
+          "type": "number",
+          "description": "normal model",
+          "x-number": "int",
+          "examples": [
+            920,
+            2440,
+            2000,
+            2040
+          ]
+        },
+        "empty": {
+          "type": "number",
+          "description": "no more ammo left",
+          "x-number": "int",
+          "examples": [
+            -1
+          ]
+        },
+        "reload": {
+          "type": "number",
+          "description": "while reloading",
+          "x-number": "int",
+          "examples": [
+            -1
+          ]
+        }
+      }
+    },
+    "projectile": {
+      "type": "object",
+      "description": "Projectile properties. Damage types: [\"UNKNOWN\", \"MELEE\", \"BULLET\", \"FIRE\", \"EXPLOSIVE\", \"EXPLOSIVE_SHELL\", \"ARMOR_PIERCING\", \"ARMOR_PIERCING_SHELL\"]",
+      "properties": {
+        "armor_reduction": {
+          "type": "number",
+          "description": "damage reduced / point of armor",
+          "x-number": "float",
+          "examples": [
+            0.4,
+            0.3,
+            0.5,
+            0.15
+          ]
+        },
+        "count": {
+          "type": "number",
+          "description": "number of projectiles fired",
+          "x-number": "int",
+          "examples": [
+            1,
+            9,
+            16,
+            7
+          ]
+        },
+        "damage": {
+          "type": "number",
+          "description": "7 hearts",
+          "x-number": "float",
+          "examples": [
+            14.0,
+            6.5,
+            7.5,
+            9.4
+          ]
+        },
+        "damage_drop_distance": {
+          "type": "number",
+          "description": "distance for damage drop",
+          "x-number": "float",
+          "examples": [
+            120.0,
+            160.0,
+            112.0,
+            192.0
+          ]
+        },
+        "damage_falloff_end": {
+          "type": "number",
+          "description": "then down to damage_min here",
+          "x-number": "float",
+          "examples": [
+            90.0,
+            120.0,
+            40.0,
+            600.0
+          ]
+        },
+        "damage_falloff_start": {
+          "type": "number",
+          "description": "full damage up to here (blocks)",
+          "x-number": "float",
+          "examples": [
+            45.0,
+            60.0,
+            20.0,
+            180.0
+          ]
+        },
+        "damage_min": {
+          "type": "number",
+          "description": "falls off to this at range",
+          "x-number": "float",
+          "examples": [
+            9.0,
+            3.5,
+            4.5,
+            6.0
+          ]
+        },
+        "damage_type": {
+          "type": "string",
+          "examples": [
+            "BULLET",
+            "ARMOR_PIERCING_SHELL",
+            "EXPLOSIVE_SHELL",
+            "ANTI_TANK_RIFLE"
+          ]
+        },
+        "drag": {
+          "type": "number",
+          "description": "air drag, fraction of speed lost per tick (pointed bullet, low drag)",
+          "x-number": "float",
+          "examples": [
+            0.008,
+            0.01,
+            0.012,
+            0.007
+          ]
+        },
+        "gravity": {
+          "type": "number",
+          "description": "blocks/tick^2",
+          "x-number": "float",
+          "examples": [
+            0.02,
+            0.008,
+            0.01,
+            0.007
+          ]
+        },
+        "headshot_multiplier": {
+          "type": "number",
+          "description": "a headshot does this times the damage (leave out to use [gun] headshot_multiplier in config.toml)",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            2.5,
+            1.25,
+            1.2
+          ]
+        },
+        "impact_particles": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                3,
+                1,
+                6,
+                4
+              ]
+            },
+            "force": {
+              "type": "boolean",
+              "examples": [
+                true
+              ]
+            },
+            "random_x": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                0.15,
+                0.25
+              ]
+            },
+            "random_y": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                0.15,
+                0.25
+              ]
+            },
+            "random_z": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                0.15,
+                0.25
+              ]
+            },
+            "type": {
+              "type": "string",
+              "examples": [
+                "POOF",
+                "EXPLOSION",
+                "CRIT"
+              ]
+            }
+          }
+        },
+        "lifetime": {
+          "type": "number",
+          "description": "ticks before despawning",
+          "x-number": "int",
+          "examples": [
+            400,
+            300,
+            200,
+            100
+          ]
+        },
+        "max_distance": {
+          "type": "number",
+          "description": "distance before despawning",
+          "x-number": "float",
+          "examples": [
+            220.0,
+            400.0,
+            280.0,
+            480.0
+          ]
+        },
+        "model": {
+          "type": "string",
+          "description": "3d model flying with the round",
+          "examples": [
+            "xc:ordnance/grenade_40mm",
+            "xc:ordnance/shell_heat",
+            "xc:ordnance/rpg_grenade",
+            "xc:ordnance/stone"
+          ]
+        },
+        "model_scale": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.6,
+            1.0,
+            1.3,
+            1.8
+          ]
+        },
+        "particles": {
+          "type": "object",
+          "description": "projectile particle trail properties",
+          "properties": {
+            "block_hit_particles": {
+              "type": "boolean",
+              "description": "particles on block hit",
+              "examples": [
+                true
+              ]
+            },
+            "color": {
+              "type": "array",
+              "description": "[r,g,b] in 0-255",
+              "items": {
+                "type": "number"
+              }
+            },
+            "force_render": {
+              "type": "boolean",
+              "examples": [
+                true
+              ]
+            },
+            "size": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                0.25,
+                0.6,
+                0.35,
+                0.3
+              ]
+            },
+            "spacing": {
+              "type": "number",
+              "description": "pellets: dense trails so you see the spread",
+              "x-number": "float",
+              "examples": [
+                2.0,
+                0.7,
+                1.5,
+                1.0
+              ]
+            },
+            "type": {
+              "type": "string",
+              "description": "tracer",
+              "examples": [
+                "DUST"
+              ]
+            }
+          }
+        },
+        "passthrough_doors": {
+          "type": "boolean",
+          "description": "make bullet pass through doors + trapdoors",
+          "examples": [
+            false
+          ]
+        },
+        "penetration": {
+          "type": "number",
+          "description": "mm (vehicle armor)",
+          "x-number": "float",
+          "examples": [
+            9.0,
+            12.0,
+            13.0,
+            50.0
+          ]
+        },
+        "proximity": {
+          "type": "number",
+          "description": "proximity before bullet hits",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "resist_reduction": {
+          "type": "number",
+          "description": "damage reduced / potion resist level",
+          "x-number": "float",
+          "examples": [
+            0.5,
+            0.15,
+            0.4,
+            0.25
+          ]
+        },
+        "shell_type": {
+          "type": "string",
+          "description": "AP / APHE / HE / HEAT",
+          "examples": [
+            "HEAT",
+            "AP",
+            "HE",
+            "APHE"
+          ]
+        },
+        "spread": {
+          "type": "number",
+          "description": "pellet cone (shotgun)",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            0.06
+          ]
+        },
+        "velocity": {
+          "type": "number",
+          "description": "blocks/tick, fast bullet",
+          "x-number": "float",
+          "examples": [
+            24.0,
+            27.7,
+            22.0,
+            25.8
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "type": "object",
+      "description": "heavy single-shot kick",
+      "properties": {
+        "ads_multiplier": {
+          "type": "number",
+          "description": "aiming down sights: steadier",
+          "x-number": "float",
+          "examples": [
+            0.62
+          ]
+        },
+        "auto_fire_ramp": {
+          "type": "number",
+          "description": "auto fire recoil multiplier ramp rate / tick",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            0.05,
+            0.3,
+            1.0
+          ]
+        },
+        "auto_horizontal": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            1.67,
+            3.21,
+            3.27
+          ]
+        },
+        "auto_vertical": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            3.66,
+            7.18,
+            7.31
+          ]
+        },
+        "hip_multiplier": {
+          "type": "number",
+          "description": "hip fire: kicks harder",
+          "x-number": "float",
+          "examples": [
+            1.4
+          ]
+        },
+        "single_fire_ramp": {
+          "type": "number",
+          "description": "single/burst recoil multiplier ramp rate / tick",
+          "x-number": "float",
+          "examples": [
+            0.1,
+            0.2,
+            1.0
+          ]
+        },
+        "single_horizontal": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            1.76,
+            3.38,
+            3.44
+          ]
+        },
+        "single_vertical": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            8.0,
+            3.85,
+            7.56,
+            7.7
+          ]
+        }
+      }
+    },
+    "reload": {
+      "type": "object",
+      "description": "Reload time in milliseconds",
+      "properties": {
+        "time": {
+          "type": "number",
+          "description": "the reload animation is spread over this",
+          "x-number": "int",
+          "examples": [
+            3000,
+            2600,
+            2800,
+            8000
+          ]
+        }
+      }
+    },
+    "shoot": {
+      "type": "object",
+      "description": "Bolt action = semi-auto only, long delay = bolt cycling time",
+      "properties": {
+        "burst_count": {
+          "type": "number",
+          "description": "number of shots in a burst",
+          "x-number": "int",
+          "examples": [
+            3,
+            1
+          ]
+        },
+        "burst_delay": {
+          "type": "number",
+          "description": "ticks between burst fire, either single value or array like [2, 2, 1]",
+          "x-number": "int",
+          "examples": [
+            2
+          ]
+        },
+        "consume_on_use": {
+          "type": "boolean",
+          "description": "consume gun when used, for single-use projectile items like panzerfaust",
+          "examples": [
+            false
+          ]
+        },
+        "delay": {
+          "type": "number",
+          "description": "Delay between [left-click] semi-auto mode shooting in milliseconds",
+          "x-number": "int",
+          "examples": [
+            1300,
+            95,
+            100,
+            90
+          ]
+        },
+        "fire_mode": {
+          "type": "string",
+          "description": "left click: single shots (hold right click: full auto)",
+          "examples": [
+            "single"
+          ]
+        }
+      }
+    },
+    "sound": {
+      "type": "object",
+      "description": "sounds depend on your resource pack; change the names to ones you have",
+      "properties": {
+        "cycle": {
+          "type": "object",
+          "description": "bolt worked after a shot",
+          "properties": {
+            "delay": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                4,
+                3
+              ]
+            },
+            "name": {
+              "type": "string",
+              "examples": [
+                "xc:gun.cw.carcano.cycle",
+                "xc:gun.cw.gewehr98.cycle",
+                "xc:gun.cw.lebel.cycle",
+                "xc:gun.cw.mannlicher.cycle"
+              ]
+            },
+            "pitch": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0
+              ]
+            },
+            "volume": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0
+              ]
+            }
+          }
+        },
+        "empty": {
+          "type": [
+            "object",
+            "string"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "examples": [
+                "xc:gun.cw.ak74.empty",
+                "xc:gun.cw.assault_rifle.empty",
+                "xc:gun.cw.battle_rifle.empty",
+                "xc:gun.cw.lmg.empty"
+              ]
+            },
+            "pitch": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0,
+                0.8
+              ]
+            },
+            "volume": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0
+              ]
+            }
+          },
+          "examples": [
+            "gun_empty"
+          ]
+        },
+        "explosion": {
+          "type": [
+            "object",
+            "string"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "examples": [
+                "minecraft:entity.generic.explode"
+              ]
+            },
+            "pitch": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                0.8
+              ]
+            },
+            "volume": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                6.0
+              ]
+            }
+          },
+          "examples": [
+            "xc:aod.cannon.impact",
+            "minecraft:entity.generic.explode",
+            "cannon_roundshot.impact"
+          ]
+        },
+        "reload_finish": {
+          "type": [
+            "object",
+            "string"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "examples": [
+                "xc:gun.cw.ak74.cock",
+                "xc:gun.cw.assault_rifle.cock",
+                "xc:gun.cw.battle_rifle.cock",
+                "xc:gun.cw.lmg.cock"
+              ]
+            },
+            "pitch": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0,
+                0.7
+              ]
+            },
+            "volume": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0,
+                2.0
+              ]
+            }
+          },
+          "examples": [
+            "gun_reload_finish",
+            "shotgun_m97.reload_finish",
+            "cannon_roundshot.reload_finish"
+          ]
+        },
+        "reload_start": {
+          "type": [
+            "object",
+            "string"
+          ],
+          "description": "timed to the reload animation",
+          "properties": {
+            "name": {
+              "type": "string",
+              "examples": [
+                "xc:gun.cw.ak74.reload",
+                "xc:gun.cw.assault_rifle.reload",
+                "xc:gun.cw.battle_rifle.reload",
+                "xc:gun.cw.lmg.reload"
+              ]
+            },
+            "pitch": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0,
+                0.7
+              ]
+            },
+            "volume": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.2,
+                2.0,
+                1.0
+              ]
+            }
+          },
+          "examples": [
+            "gun_reload_start",
+            "shotgun_m97.reload_start",
+            "cannon_roundshot.reload_start"
+          ]
+        },
+        "shoot": {
+          "type": [
+            "object",
+            "string"
+          ],
+          "description": "real black powder recordings, see AOD_SOUND_CREDITS.md in the pack",
+          "properties": {
+            "name": {
+              "type": "string",
+              "examples": [
+                "gun_shoot",
+                "xc:gun.cw.ak74.shoot",
+                "xc:gun.cw.assault_rifle.shoot",
+                "xc:gun.cw.battle_rifle.shoot"
+              ]
+            },
+            "pitch": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                0.8,
+                1.0,
+                0.9
+              ]
+            },
+            "volume": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                6.0,
+                4.5,
+                5.0,
+                10.0
+              ]
+            }
+          },
+          "examples": [
+            "gun_shoot"
+          ]
+        }
+      }
+    },
+    "stamina": {
+      "type": "object",
+      "description": "First person animations. Ids are custom model data on the gun material (see the resource pack). [model] default/ads above are the plain models used when a player turns animations off (/controls animations off). stamina: lighter than the musket",
+      "properties": {
+        "cost": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            8.0,
+            12.0,
+            14.0,
+            16.0
+          ]
+        }
+      }
+    },
+    "sway": {
+      "type": "object",
+      "description": "very accurate when aiming, bad hip fire",
+      "properties": {
+        "aim_down_sights": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.01,
+            0.02,
+            0.06,
+            0.004
+          ]
+        },
+        "base": {
+          "type": "number",
+          "description": "base randomness",
+          "x-number": "float",
+          "examples": [
+            0.15,
+            0.08,
+            0.1,
+            0.18
+          ]
+        },
+        "ride_armor_stand": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        },
+        "ride_boat": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            1.5
+          ]
+        },
+        "ride_horse": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            1.5
+          ]
+        },
+        "speed_multiplier": {
+          "type": "number",
+          "description": "1.0 + (player_speed * speed_multiplier)",
+          "x-number": "float",
+          "examples": [
+            3.0,
+            2.0,
+            0.1
+          ]
+        }
+      }
+    }
+  }
+}

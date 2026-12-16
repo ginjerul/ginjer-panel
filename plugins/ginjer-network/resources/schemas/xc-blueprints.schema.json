@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Blueprint (generated)",
+  "description": "Generated from 12 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "blueprint": {
+      "type": "object",
+      "properties": {
+        "profession": {
+          "type": "string",
+          "examples": [
+            "blacksmith",
+            "fletcher",
+            "siege",
+            "stable"
+          ]
+        },
+        "tier": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "properties": {
+        "item_model": {
+          "type": "string",
+          "examples": [
+            "xc:blueprint/blacksmith"
+          ]
+        },
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "material": {
+          "type": "string",
+          "examples": [
+            "NETHERITE_UPGRADE_SMITHING_TEMPLATE"
+          ]
+        },
+        "model": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            -1
+          ]
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "&6Tier 1 Blacksmith Blueprint",
+            "&6Tier 2 Blacksmith Blueprint",
+            "&6Tier 3 Blacksmith Blueprint",
+            "&6Tier 1 Fletcher Blueprint"
+          ]
+        }
+      }
+    }
+  }
+}

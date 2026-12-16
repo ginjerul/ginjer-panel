@@ -1,0 +1,527 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Sword (generated)",
+  "description": "Generated from 53 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "animation": {
+      "type": "object",
+      "description": "First person animations (xc [melee_animation] in config.toml must be on, players can turn them off with /controls animations off). The frames are in the resource pack: tools/sword_pack/melee_anim.py builds them for every sword item model xc:sword/<id>. Swords with such a model animate by default; this section tunes it.",
+      "properties": {
+        "alternate": {
+          "type": "boolean",
+          "description": "play swing set A and B in turn",
+          "examples": [
+            true
+          ]
+        },
+        "enabled": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "sprint": {
+          "type": "boolean",
+          "description": "carried low while sprinting",
+          "examples": [
+            true
+          ]
+        },
+        "style": {
+          "type": "string",
+          "description": "resource pack swing set: \"slash\" (forehand / backhand cuts), \"thrust\" (thrust / cut),",
+          "examples": [
+            "heavy"
+          ]
+        },
+        "swing_ticks": {
+          "type": "number",
+          "description": "length of one swing in ticks, 0 = from the attack speed (about 60 % of the cooldown)",
+          "x-number": "int",
+          "examples": [
+            8
+          ]
+        }
+      }
+    },
+    "armor_wear": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "description": "durability each worn armor piece loses per hit",
+          "x-number": "int",
+          "examples": [
+            3,
+            2
+          ]
+        }
+      }
+    },
+    "bleed": {
+      "type": "object",
+      "properties": {
+        "chance": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.25,
+            0.2,
+            0.4,
+            0.15
+          ]
+        },
+        "damage_per_second": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        },
+        "seconds": {
+          "type": "number",
+          "description": "0 = never stops on its own, only a bandage cures it",
+          "x-number": "float",
+          "examples": [
+            5.0,
+            4.0,
+            6.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "brace": {
+      "type": "object",
+      "description": "Crouch for crouch_seconds to brace. A braced hit deals the brace damage and pulls a rider off the horse.",
+      "properties": {
+        "crouch_seconds": {
+          "type": "number",
+          "description": "time crouching before it counts as braced",
+          "x-number": "float",
+          "examples": [
+            1.0,
+            0.8
+          ]
+        },
+        "damage": {
+          "type": "number",
+          "description": "damage of a braced hit (0 = normal damage)",
+          "x-number": "float",
+          "examples": [
+            14.0,
+            16.0,
+            13.0
+          ]
+        },
+        "dismount": {
+          "type": "boolean",
+          "description": "pull a mounted target off its horse (only when braced). Works when you hit the rider OR the horse",
+          "examples": [
+            true
+          ]
+        },
+        "enabled": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "horse_damage_fraction": {
+          "type": "number",
+          "description": "braced hit on a horse takes this fraction of its max HP, but never kills it (0 = use damage above)",
+          "x-number": "float",
+          "examples": [
+            0.75,
+            1.5
+          ]
+        },
+        "require_brace": {
+          "type": "boolean",
+          "description": "the pike can not attack at all until it is braced",
+          "examples": [
+            true,
+            false
+          ]
+        }
+      }
+    },
+    "break_shield": {
+      "type": "object",
+      "properties": {
+        "seconds": {
+          "type": "number",
+          "description": "a raised shield is disabled this long",
+          "x-number": "float",
+          "examples": [
+            9.0,
+            1.5,
+            2.0
+          ]
+        }
+      }
+    },
+    "combo": {
+      "type": "object",
+      "description": "Combo: hits within window_seconds of each other add damage once you reach `hits` in a row.",
+      "properties": {
+        "bonus_per_hit": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.5
+          ]
+        },
+        "hits": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            3
+          ]
+        },
+        "max_bonus": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            3.0
+          ]
+        },
+        "window_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            10.0
+          ]
+        }
+      }
+    },
+    "damage_type": {
+      "type": "object",
+      "description": "Damage type mix (shares, normalized). Armor resists each type differently.",
+      "properties": {
+        "blunt": {
+          "type": "number",
+          "x-number": "mixed",
+          "examples": [
+            0.0,
+            0.25,
+            0.05,
+            1
+          ]
+        },
+        "pierce": {
+          "type": "number",
+          "x-number": "mixed",
+          "examples": [
+            0.3,
+            0.0,
+            0.8,
+            0.25
+          ]
+        },
+        "slash": {
+          "type": "number",
+          "x-number": "mixed",
+          "examples": [
+            0.7,
+            0.75,
+            0.2,
+            0.9
+          ]
+        }
+      }
+    },
+    "enchants": {
+      "type": "object",
+      "properties": {
+        "sharpness": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        }
+      }
+    },
+    "hook": {
+      "type": "object",
+      "properties": {
+        "cooldown_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            3.0
+          ]
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "a hit pulls a rider off their horse",
+          "examples": [
+            true
+          ]
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "description": "Mace: crushes armor and breaks shields. Hits wear every worn armor piece, a raised shield is disabled.",
+      "properties": {
+        "item_model": {
+          "type": "string",
+          "description": "resource pack: assets/xc/items/sword/crusade_arming_sword.json",
+          "examples": [
+            "xc:sword/crusade_arming_sword",
+            "xc:sword/crusade_falchion",
+            "xc:sword/crusade_quillon_dagger",
+            "xc:sword/crusade_saif"
+          ]
+        },
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "material": {
+          "type": "string",
+          "description": "base item",
+          "examples": [
+            "IRON_SWORD"
+          ]
+        },
+        "model": {
+          "type": "number",
+          "description": "custom model data for your resource pack, -1 = none",
+          "x-number": "int",
+          "examples": [
+            -1
+          ]
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "&fKnightly Arming Sword",
+            "&fFalchion",
+            "&fQuillon Dagger",
+            "&eSaif"
+          ]
+        }
+      }
+    },
+    "proc": {
+      "type": "object",
+      "description": "every 3 hits within 7 seconds the target is wounded (slow regeneration)",
+      "properties": {
+        "hits": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            3
+          ]
+        },
+        "target_wound_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            8.0
+          ]
+        },
+        "window_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            7.0
+          ]
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "description": "only damage is changed here, attack_speed, reach and the rest of [stats] come from the preset",
+      "properties": {
+        "armor_pierce": {
+          "type": "number",
+          "description": "ignores 40% of armor",
+          "x-number": "float",
+          "examples": [
+            0.25,
+            0.1,
+            0.4,
+            0.3
+          ]
+        },
+        "attack_speed": {
+          "type": "number",
+          "description": "swings per second (vanilla sword 1.6; 20 = no cooldown, click spam)",
+          "x-number": "float",
+          "examples": [
+            1.6,
+            1.45,
+            2.8,
+            1.65
+          ]
+        },
+        "damage": {
+          "type": "number",
+          "description": "total damage per full-strength hit (vanilla iron sword = 6)",
+          "x-number": "mixed",
+          "examples": [
+            7.0,
+            8.0,
+            4.0,
+            6.5
+          ]
+        },
+        "dull_min_damage": {
+          "type": "number",
+          "description": "damage multiplier at 0% sharpness",
+          "x-number": "float",
+          "examples": [
+            0.7,
+            0.85
+          ]
+        },
+        "dullness_per_hit": {
+          "type": "number",
+          "description": "sharpness percent lost per hit (0 = never dulls). Sharpen it with a whetstone",
+          "x-number": "float",
+          "examples": [
+            0.6,
+            0.0,
+            0.15
+          ]
+        },
+        "durability": {
+          "type": "number",
+          "description": "0 = default for the material",
+          "x-number": "int",
+          "examples": [
+            940,
+            1020,
+            620,
+            920
+          ]
+        },
+        "knockback": {
+          "type": "number",
+          "description": "extra knockback on top of vanilla (0 = none)",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            0.06,
+            0.24,
+            0.18
+          ]
+        },
+        "reach": {
+          "type": "number",
+          "description": "blocks (vanilla 3.0)",
+          "x-number": "float",
+          "examples": [
+            3.12,
+            3.05,
+            2.57,
+            3.14
+          ]
+        },
+        "shield_damage": {
+          "type": "number",
+          "description": "HP it takes off an HP shield (heavy shield) per blocked hit. Not set = the shield's own hit_cost",
+          "x-number": "float",
+          "examples": [
+            3.0,
+            6.0,
+            5.0,
+            4.0
+          ]
+        },
+        "shield_pierce": {
+          "type": "number",
+          "description": "70% of a shield block is ignored",
+          "x-number": "float",
+          "examples": [
+            0.7,
+            0.35
+          ]
+        },
+        "stamina_cost": {
+          "type": "number",
+          "description": "stamina per swing in combat. Not set = damage x 1.5",
+          "x-number": "int",
+          "examples": [
+            12
+          ]
+        },
+        "swap_delay_seconds": {
+          "type": "number",
+          "description": "after switching to it it can not attack for this long. Not set = about two swings (2 / attack_speed)",
+          "x-number": "float",
+          "examples": [
+            1.4
+          ]
+        },
+        "unbreakable": {
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        }
+      }
+    },
+    "stun": {
+      "type": "object",
+      "properties": {
+        "cooldown_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            10.0,
+            6.0,
+            5.0
+          ]
+        },
+        "seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.0,
+            0.5,
+            0.6
+          ]
+        },
+        "slowness_level": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            3,
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "two_handed": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "counts as 2 hands: a shield (or other custom hand item) in the off-hand is moved back to your inventory",
+          "examples": [
+            true
+          ]
+        }
+      }
+    }
+  }
+}
