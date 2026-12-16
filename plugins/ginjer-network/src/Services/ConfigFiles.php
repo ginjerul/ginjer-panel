@@ -25,6 +25,7 @@ class ConfigFiles
 
     /**
      * Every config file, grouped by what it configures: group title => [path => file name].
+     * Lists plugins/xc and plugins/xv once, then only the folders that exist there.
      *
      * @return array<string, array<string, string>>
      */
@@ -32,38 +33,29 @@ class ConfigFiles
     {
         $repo = $this->files->setServer($server);
         $out = [];
-        $seen = [];
-        $dirs = [];
-        foreach ($this->schemas->folders() as $f) {
-            if ($f['folder'] === '') {
-                $dirs[] = [$f['dir'], $f['plugin'] . ' config.toml', true];
-
-                continue;
-            }
-            $dirs[] = [$f['dir'], $f['plugin'] . ' ' . strtolower($f['title']), false];
-            $dirs[] = [$f['dir'] . '/presets', $f['plugin'] . ' ' . strtolower($f['title']) . ' presets', false];
-        }
         foreach (['xc', 'xv'] as $plugin) {
-            $dirs[] = ["plugins/$plugin/presets", "$plugin presets (shared)", false];
-        }
-        foreach ($dirs as [$dir, $title, $single]) {
-            try {
-                $entries = $repo->getDirectory($dir);
-            } catch (Throwable) {
-                continue; // the folder doesn't exist on this server
+            $root = "plugins/$plugin";
+            $top = $this->entries($repo, $root);
+            if ($top === null) {
+                continue; // the plugin isn't installed or has no folder yet
             }
-            foreach ((array) $entries as $e) {
-                $name = (string) ($e['name'] ?? '');
-                $isFile = (bool) ($e['file'] ?? !($e['directory'] ?? false));
-                if (!$isFile || !str_ends_with(strtolower($name), '.toml')) {
+            if (in_array('config.toml', $top['files'], true)) {
+                $out["$plugin config.toml"]["$root/config.toml"] = 'config.toml';
+            }
+            foreach ($this->schemas->folders() as $f) {
+                if ($f['plugin'] !== $plugin || $f['folder'] === '' || !in_array($f['folder'], $top['dirs'], true)) {
                     continue;
                 }
-                $path = $dir . '/' . $name;
-                if (($single && $name !== 'config.toml') || isset($seen[$path]) || !self::valid($path)) {
-                    continue;
+                $dir = $f['dir'];
+                $title = $plugin . ' ' . strtolower($f['title']);
+                $inside = $this->entries($repo, $dir);
+                $this->add($out, $title, $dir, $inside['files'] ?? []);
+                if (in_array('presets', $inside['dirs'] ?? [], true)) {
+                    $this->add($out, $title . ' presets', $dir . '/presets', $this->entries($repo, $dir . '/presets')['files'] ?? []);
                 }
-                $seen[$path] = true;
-                $out[$title][$path] = $name;
+            }
+            if (in_array('presets', $top['dirs'], true)) {
+                $this->add($out, "$plugin presets (shared)", "$root/presets", $this->entries($repo, "$root/presets")['files'] ?? []);
             }
         }
         foreach ($out as &$group) {
@@ -71,6 +63,41 @@ class ConfigFiles
         }
 
         return $out;
+    }
+
+    /** @param  list<string>  $files */
+    private function add(array &$out, string $title, string $dir, array $files): void
+    {
+        foreach ($files as $name) {
+            $path = $dir . '/' . $name;
+            if (str_ends_with(strtolower($name), '.toml') && self::valid($path)) {
+                $out[$title][$path] = $name;
+            }
+        }
+    }
+
+    /** @return ?array{files: list<string>, dirs: list<string>} null if the folder can't be listed */
+    private function entries(DaemonFileRepository $repo, string $dir): ?array
+    {
+        try {
+            $entries = (array) $repo->getDirectory($dir);
+        } catch (Throwable) {
+            return null;
+        }
+        $files = $dirs = [];
+        foreach ($entries as $e) {
+            $name = (string) ($e['name'] ?? '');
+            if ($name === '') {
+                continue;
+            }
+            if ((bool) ($e['file'] ?? !($e['directory'] ?? false))) {
+                $files[] = $name;
+            } else {
+                $dirs[] = $name;
+            }
+        }
+
+        return ['files' => $files, 'dirs' => $dirs];
     }
 
     public function read(Server $server, string $path): string

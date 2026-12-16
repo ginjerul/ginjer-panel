@@ -117,7 +117,9 @@ A form for the xc and xv config files: swords, armor, shields, bows, guns, ammo,
 - Table lists such as `[[element]]` in a vehicle, and values the form can't show (dates, mixed arrays), are left alone: edit those in the file editor.
 - A file can start with `extends = "preset"` to only list what differs from a preset (xc and xv read it, the form leaves that line as it is).
 
-Needs the file update permission, like the Plugins page.
+Needs the file update permission, like the Plugins page. **Reload** also needs the console permission, since it runs console commands.
+
+One limit: changing a list that the file writes over several lines rewrites it on one line, so comments written inside that list are lost. Every other line of the file stays byte for byte.
 
 ## Setting up a sharded network
 
