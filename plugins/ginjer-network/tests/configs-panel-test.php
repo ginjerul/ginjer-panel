@@ -14,6 +14,7 @@ use App\Models\Egg;
 use App\Models\Node;
 use App\Models\Role;
 use App\Models\Server;
+use App\Models\Subuser;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Ginjer\Network\Filament\Server\Pages\Configs;
@@ -56,13 +57,22 @@ Http::fake(function (Request $request) use (&$fs, &$log) {
             $dir = trim($q['directory'] ?? '/', '/');
             $out = [];
             $found = false;
+            $subdirs = [];
+            $log[] = 'list ' . $dir;
             foreach (array_keys($fs[$uuid] ?? []) as $file) {
                 if (str_starts_with($file, $dir . '/')) {
                     $found = true;
+                    $rel = substr($file, strlen($dir) + 1);
+                    if (str_contains($rel, '/')) {
+                        $subdirs[explode('/', $rel)[0]] = true;
+                    }
                 }
                 if (dirname($file) === $dir) {
                     $out[] = ['name' => basename($file), 'file' => true, 'directory' => false, 'size' => strlen($fs[$uuid][$file])];
                 }
+            }
+            foreach (array_keys($subdirs) as $d) {
+                $out[] = ['name' => $d, 'file' => false, 'directory' => true, 'size' => 4096];
             }
 
             return $found ? $ok($out) : $ok(['error' => 'no such directory'], 404);
@@ -126,7 +136,19 @@ try {
     check('and not by somebody without file access', !Configs::canAccess());
     auth()->login($user);
 
+    // a subuser with file access but no console
+    $fileOnly = User::forceCreate(['uuid' => Uuid::uuid4()->toString(), 'username' => 'fo_' . Str::random(6), 'email' => Str::random(10) . '@example.com',
+        'password' => bcrypt('x'), 'language' => 'en', 'oauth' => [], 'external_id' => null, 'is_managed_externally' => false]);
+    Subuser::forceCreate(['user_id' => $fileOnly->id, 'server_id' => $server->id, 'permissions' => ['file.update', 'file.read', 'file.read-content']]);
+    $withConsole = User::forceCreate(['uuid' => Uuid::uuid4()->toString(), 'username' => 'wc_' . Str::random(6), 'email' => Str::random(10) . '@example.com',
+        'password' => bcrypt('x'), 'language' => 'en', 'oauth' => [], 'external_id' => null, 'is_managed_externally' => false]);
+    Subuser::forceCreate(['user_id' => $withConsole->id, 'server_id' => $server->id, 'permissions' => ['file.update', 'control.console']]);
+
+    $server->load('subusers'); // the permission checks above cached it empty
     $page = Livewire::actingAs($user)->test(Configs::class);
+    $listCalls = array_values(array_filter($log, fn ($l) => str_starts_with($l, 'list ')));
+    check('opening the page lists only the folders that exist', count($listCalls) <= 8, count($listCalls) . ' calls: ' . implode(', ', $listCalls));
+    $log = [];
     $options = $page->get('options');
     check('lists the config folders that exist', isset($options['xc sword']['plugins/xc/swords/example_longsword.toml']) && isset($options['xc gun']['plugins/xc/gun/example_musket.toml'])
         && isset($options['xv vehicle']['plugins/xv/vehicle/debug_multi_turret.toml']) && isset($options['xc config.toml']['plugins/xc/config.toml']), json_encode(array_map('array_keys', $options)));
@@ -193,6 +215,20 @@ try {
     // ---- reload
     $page->set('file', $path)->call('reload');
     check('reload sends /xc reload and /xv reload', end($log) === 'command xc reload + xv reload', json_encode(array_slice($log, -2)));
+
+    // ---- reload needs the console permission, not only file access
+    $commands = function () use (&$log) {
+        return count(array_filter($log, fn ($l) => str_starts_with($l, 'command ')));
+    };
+    $before = $commands();
+    auth()->login($fileOnly);
+    check('a subuser with file access can open the page', Configs::canAccess());
+    Livewire::actingAs($fileOnly)->test(Configs::class)->call('reload');
+    check('but cannot reload without the console permission', $commands() === $before, json_encode(array_slice($log, -3)));
+    auth()->login($withConsole);
+    Livewire::actingAs($withConsole)->test(Configs::class)->call('reload');
+    check('with the console permission they can', $commands() === $before + 1 && end($log) === 'command xc reload + xv reload');
+    auth()->login($user);
 } finally {
     DB::rollBack();
 }

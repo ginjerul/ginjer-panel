@@ -213,6 +213,9 @@ class Configs extends Page
         $text = $schema === null
             ? 'No schema for this file, so only the options it already has are shown.'
             : 'Options set in the file come first. Leave an option empty to use the plugin\'s default; clear one to remove it from the file. Saving only changes what you changed.';
+        if (preg_match('/^\s*extends\s*=/m', $this->loaded)) {
+            $text .= ' This file has extends: an empty option takes the preset\'s value, not the plugin\'s default.';
+        }
         if (str_contains($this->loaded, '[[')) {
             $text .= ' Table lists like [[element]] are not shown here, edit them in the file editor.';
         }
@@ -233,6 +236,7 @@ class Configs extends Page
                 ->label('Reload')
                 ->icon('tabler-refresh')
                 ->color('warning')
+                ->visible(fn () => $this->canSendCommands())
                 ->tooltip('Runs /xc reload and /xv reload on the server')
                 ->requiresConfirmation()
                 ->modalDescription('Re-reads every xc and xv config file on the running server.')
@@ -284,8 +288,19 @@ class Configs extends Page
         $this->open($this->file);
     }
 
+    /** Reload runs console commands, so it needs the console permission on top of file access. */
+    private function canSendCommands(): bool
+    {
+        return (bool) user()?->can(SubuserPermission::ControlConsole, $this->server());
+    }
+
     public function reload(): void
     {
+        if (!$this->canSendCommands()) {
+            Notification::make()->title('Not allowed')->body('You need the console permission to reload.')->danger()->send();
+
+            return;
+        }
         $commands = ['xc reload', 'xv reload'];
         try {
             $this->server()->send($commands);
