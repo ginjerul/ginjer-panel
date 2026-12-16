@@ -1,0 +1,253 @@
+# XC Config
+# Combat plugin for miney man
+
+# folders within `plugins/xc` containing item configs
+[configs]
+ammo = "ammo"
+armor = "armor"
+gun = "gun"
+landmine = "landmine"
+melee = "melee"
+misc = "misc"
+throwable = "throwable"
+
+# material types for custom items, must match a Material exactly
+[material]
+gun = "WARPED_FUNGUS_ON_A_STICK"
+aim_down_sights = "CARROT_ON_A_STICK"
+melee = "IRON_SWORD"
+throwable = "GOLDEN_HORSE_ARMOR"
+ammo = "SNOWBALL"
+armor = "LEATHER_HORSE_ARMOR"
+
+# max item types, equivalent to max custom model id allowed
+# to create custom items (these are used to size internal
+# storage arrays, so do not make unnecessarily large)
+[max_types]
+ammo = 1024
+gun = 8192 # the WW1 items (also on the main server) use gun ids 3000-4400+
+melee = 1024
+throwable = 1024
+hat = 1024
+
+# death messages and death stats recording
+# {0} = player name
+[deaths]
+message_explosion = "{0} was guro''d in an explosion"
+message_wither = "{0} suffocated in poison gas"
+drop_head = true
+log_save_dir = "plugins/xc/logs"
+save_interval = 1200 # in ticks
+
+# gun related global configs
+[gun]
+auto_fire_max_ticks_since_last_request = 4 # max number of ticks from last auto fire request before stopping
+recoil_recovery_rate = 0.2 # recoil recovery rate per tick
+auto_reload_guns = true # automatically reload guns when ammo = 0
+auto_fire_ticks_before_reload = 2 # number of ticks with auto guns before auto-reload happens
+third_person_ads = true # other players see you in a rifle aiming pose while you aim down sights
+third_person_charge = "spear" # other players see a bayonet charge as "spear" (spear thrust pose), "crossbow" (the aiming pose) or "none"
+headshot_multiplier = 2.0 # damage multiplier for headshots (1.0 = off). A gun can set its own with headshot_multiplier in its [projectile] section
+# explosive shells (mortar, cannon...) leave a smoke trail: a particle name (SMOKE, LARGE_SMOKE, CAMPFIRE_COSY_SMOKE,
+# CLOUD...) or "" for none. A gun can set its own in its [projectile]: trail = "..." and trail_count = n (any gun)
+shell_trail = "SMOKE"
+shell_trail_count = 2 # particles per tick
+# damage falloff for every bullet gun (damage type BULLET) that sets none itself: full damage up to damage_falloff_start blocks, then down
+# linearly to damage_falloff_min (fraction of the gun's damage) at damage_falloff_end and beyond. end = 0: off.
+# A gun can set its own in its [projectile]: damage_falloff_start, damage_falloff_end and damage_min (the damage left)
+damage_falloff_start = 0.0
+damage_falloff_end = 0.0
+damage_falloff_min = 0.5
+headshot_height = 0.82 # a hit above this fraction of the target's height counts as a headshot
+# bayonet charges when stamina is off ([stamina] enabled = false): without stamina nothing ends a charge, so instead
+bayonet_no_stamina_ticks = 50          # a charge lasts at most 2.5 s (a gun's [bayonet] duration_ticks wins if set)
+bayonet_no_stamina_stabs = 1           # and ends after this many stabs
+bayonet_no_stamina_cooldown_mult = 1.6 # the gun's bayonet cooldown_ms is this much longer
+hit_marker = true # show a marker at the crosshair when you hit something (red on a headshot)
+headshot_sound = "xc:gun.headshot.hit" # played to the shooter on a headshot (this one is in the gun pack), "" = none
+ads_sprint = "exit" # sprinting while aiming down sights: "allow", "exit" (sprinting takes you out of ADS and you can not start aiming while sprinting) or "block" (sprint is cancelled while aiming)
+
+# landmine configs
+[landmine]
+min_redstone_current = 5 # min redstone current to trigger landmine activation
+disable_drop = true # disable item drop from destroying landmine block after placed
+
+# block damage
+[block_damage]
+explosion = false
+# block damage first asks protection plugins through the normal explosion event (Nodes: no block damage outside war,
+# chests spared; WorldGuard / GriefPrevention claims). false = xc explosions ignore them
+protection_event = true
+
+# global sound effects
+[sound]
+on_hit = "minecraft:entity.experience_orb.pickup"
+on_hit_enabled = true
+on_hit_volume = 1.0
+impact_range = 400.0 # players this far from an explosion hear a distant boom from its direction (0 = off)
+impact_near = 48.0 # closer than this they already hear the real explosion
+impact_sound = "" # resource pack sound for that distant boom, played at pitch 1 (already muffled); "" = vanilla explosion
+
+# armor value enforcement
+# ensure all armor pieces have these values
+[armor]
+enforce = false
+
+[armor.values]
+leather_boots = 3
+leather_chestplate = 5
+leather_helmet = 4
+leather_leggings = 4
+golden_boots = 3
+golden_chestplate = 5
+golden_helmet = 4
+golden_leggings = 4
+chainmail_boots = 3
+chainmail_chestplate = 5
+chainmail_helmet = 4
+chainmail_leggings = 4
+iron_boots = 3
+iron_chestplate = 5
+iron_helmet = 4
+iron_leggings = 4
+diamond_boots = 3
+diamond_chestplate = 5
+diamond_helmet = 4
+diamond_leggings = 4
+netherite_boots = 4
+netherite_chestplate = 6
+netherite_helmet = 5
+netherite_leggings = 5
+
+# built-in anti combat logging module
+# punishes (kills) players for logging out during combat
+# can disable if you have another plugin that does this
+[anti_combat_log]
+enabled = true
+timeout = 20.0 # in seconds
+
+# ADVANCED ENGINE CONFIG
+# generally dont touch these...
+
+# sway config
+[sway]
+movement_speed_decay = 0.5 # exponential moving avg factor for speed decay
+movement_threshold = 3.0 # speed [block/s] threshold for sway to occur
+players_before_pipelined_sway = 4 # DEPRECATED, DOES NOTHING
+
+# crawl config
+[crawl]
+only_allowed_on_crawl_weapons = true
+
+# debug stuff
+[debug]
+do_timings_default = false # default state for whether to do debug timings
+
+# experimental stuff
+[experimental]
+async_packets = true # sends most packets using an async task
+num_projectile_threads = -1 # max number of threads to use for projectile system, use -1 for max available
+entityHitboxModern = true # toggles whether to use XV style hitbox registration or Bukkit default Boundingbox(legacy)
+
+# explosion bodge
+[explosion]
+ignored_blocks = ["AIR", "CHEST", "TRAPPED_CHEST", "FURNACE", "BARREL", "SHULKER_BOX"]
+
+# Lethal damage downs the player (crawling, cannot shoot) instead of killing them.
+# A nearby player holding sneak revives them. Logging out while downed = death.
+[knocked]
+enable = true
+time_knocked = 30  # seconds before a downed player bleeds out
+time_revive = 5    # seconds a teammate must hold sneak next to them
+
+# Skin accurate hands on the animated guns: every player gets a tiny extra resource pack (a few KB) with their own skin
+# arm, built by the plugin and served from a small built in web server. The port must be reachable by players (open /
+# allocate it on your host), url is how players reach it. Needs a restart to change. Off by default.
+[skin_hands]
+enable = false
+port = 25570
+folder = ""   # no free port? Put a folder your map serves, e.g. "plugins/dynmap/web/xc" (then url = "http://host:<map port>/xc"). Empty = own port
+url = "auto"   # "auto" = http://<the address the player joined with>:<port>. Or set it, e.g. "http://node3.adky.net:25570"
+
+# First person sword animations (custom swords with a pack item_model xc:sword/..., frames made by
+# tools/sword_pack/melee_anim.py): slashes in turn (forehand / backhand), thrusts or overhead blows, and the sword
+# carried low while sprinting. The attack charge is never reset by them. Per sword: [animation] in its toml.
+# Players can turn them off with /controls animations off.
+[melee_animation]
+enabled = true
+swing_ticks = 0              # length of a swing, 0 = from the sword's attack speed (about 60 % of its cooldown, 5-12 ticks)
+alternate = true             # forehand / backhand in turn
+sprint = true                # sword carried low while sprinting
+third_person_swing = true    # other players still see the normal arm swing
+
+[anticheat]
+# Flags clients that ignore the recoil packet (no recoil mods). Alerts go to the console and to players with xc.admin.
+# Nothing is punished automatically.
+aim_check = false # aim assist / aimbot detection: aim-snap, aim-center, aim-lock, accuracy checks (hits on players)
+aim_check_threshold = 5.0 # violations before an alert
+aim_check_flick = 15.0 # aim-snap: camera turn in degrees (within a tick or two before the shot) that counts as a snap. Lower catches smaller snaps, more false flags
+recoil_check = false
+recoil_check_threshold = 6.0 # violations before an alert (each shot where the camera did not kick = +1, a normal kick = -0.5)
+
+# hitboxes: override per entity type which mobs bullets can hit and their hitbox, and which blocks bullets
+# fly through or stop at. Entity / block names are Minecraft's (ZOMBIE, ARMOR_STAND, OAK_FENCE ...)
+[hitbox]
+pass_through_blocks = [] # e.g. ["OAK_FENCE", "IRON_BARS"]
+solid_blocks = []        # e.g. ["GLASS_PANE"]
+[hitbox.targetable]
+# ARMOR_STAND = false
+[hitbox.sizes]
+# [half width x, half width z, height, y offset]
+# ZOMBIE = [0.35, 0.35, 2.0, -0.1]
+
+# Admin item audit + duplicate detection.
+# Items handed out by admin commands / menus (/xc browse, /xc gun, /xc ammo, /xcitem give, /horseegg, /xv browse,
+# /xv repairkit) and vehicles made with /xv spawn / /xv create carry a hidden record (command, player, time). It shows
+# in the item's lore unless the player is whitelisted, and every event can be posted to a Discord webhook.
+[audit]
+enabled = true
+lore = true
+lore_format = "&c&l⚠ ADMIN ITEM &r&cfrom {command} by {player}" # also {time}
+webhook_url = "" # Discord: Server settings > Integrations > Webhooks > New webhook > Copy webhook URL
+webhook_name = "Item audit"
+dupe_webhook_url = "" # separate webhook (e.g. a staff channel) for duplicate alerts, "" = webhook_url
+whitelist = [] # player names: their items get no lore line, the webhook still shows them (marked whitelisted)
+log_console = false # also record items given by the console (shops / other plugins running commands)
+# duplicates: single items (guns, swords, armour, vehicles...) get a hidden id; an id found in two places at once
+# (online players' inventories, ender chests, open containers) is reported (console, admins, webhook)
+dupe_check = true
+dupe_scan_seconds = 30
+dupe_ignore_creative = true # players in creative mode are not scanned (they can copy items legitimately)
+dupe_action = "report" # "report" | "remove_extra" (delete the extra copies, keep one) | "remove_all" (delete every copy)
+dupe_lore_format = "&4&l⚠ DUPLICATED ITEM &r&4(id {id}, {time})" # lore added to every copy found
+# evidence: when a duplicate is found, the full inventory + ender chest of every player holding a copy is saved to
+# plugins/xc/audit/evidence (before anything is removed) and attached to the dupe alert as a text file.
+# In game: /xc audit snapshots [player], /xc audit view <name> [ender], /xc audit snapshot <player> (manual)
+evidence = true
+evidence_keep = 500 # newest snapshot files kept
+# every audit event is also written to plugins/xc/audit/history.log: /xc audit history <player> [page] shows a
+# player's items taken, admin commands, dupes, ammo jumps and anticheat flags (works without a webhook too)
+history = true
+# players who leave creative mode with xc / xv items (ammo, guns, vehicles...) they did not have when they entered it
+# are reported with the list and an inventory snapshot (whitelisted players too, marked)
+creative_check = true
+# xc anticheat flags (aim assist / no-recoil, see [anticheat]) are also posted to the dupe (staff) webhook
+anticheat_webhook = true
+# gameplay-changing admin commands (/xv health, ammo, delete, despawn, clear...) are posted with the vehicle, crew and placer
+admin_commands = true
+# ammo jumps: a player whose xc ammo grows by more than ammo_alert within ammo_alert_window seconds with no pickup,
+# container, craft or logged give is reported (with an inventory snapshot). Shift-click bulk crafting of ammo counts
+# as a craft. Shops that hand out ammo straight from a menu may need a higher value. 0 = off
+ammo_alert = 192
+ammo_alert_window = 60
+# a custom sword / armor / bow / shield holding an enchantment its own toml does not give it (enchanting table, anvil,
+# hacked item) is reported with an inventory snapshot. enchant_vanilla also checks every other item: a level above the
+# vanilla maximum (sharpness 10, protection 50, ...) or an enchantment that can not go on that item. enchant_action
+# "remove" also fixes them: a custom item goes back to its toml, a vanilla item to the vanilla maximum (an enchantment
+# that does not fit is removed). Never the item in the hand. "delete" instead deletes the whole item (also from the hand)
+# and tells the player enchant_message: CrusalisCombat's sharpness hotfix, but nobody is killed.
+# whitelisted players are reported (marked) but never changed
+enchant_check = true
+enchant_vanilla = true
+enchant_message = "Erm.. what the sigma... you shouldn't have this item..."
+enchant_action = "report"

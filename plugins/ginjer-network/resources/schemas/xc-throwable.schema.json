@@ -1,0 +1,472 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Throwable (generated)",
+  "description": "Generated from 4 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "animation": {
+      "type": "object",
+      "properties": {
+        "draw": {
+          "type": "array",
+          "description": "first person frames (custom model data ids), one per tick: tools/ww1/ww1_kit.py makes them. /controls animations off = plain models",
+          "items": {
+            "type": "number"
+          }
+        },
+        "frame_ticks": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        },
+        "ready": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "throw": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "throw_release": {
+          "type": "number",
+          "description": "the grenade leaves the hand on the last throw frame",
+          "x-number": "int",
+          "examples": [
+            7
+          ]
+        }
+      }
+    },
+    "explosion": {
+      "type": "object",
+      "description": "Explosion damage properties. These are only used if the handler for block or entity hit has an explosion effect.",
+      "properties": {
+        "armor_reduction": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.25,
+            0.5
+          ]
+        },
+        "blast_prot_reduction": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.25,
+            0.5
+          ]
+        },
+        "block_damage_power": {
+          "type": "number",
+          "description": "set > 0 to break blocks",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "damage": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            8.0,
+            24.0,
+            18.0,
+            20.0
+          ]
+        },
+        "damage_type": {
+          "type": "string",
+          "examples": [
+            "EXPLOSIVE",
+            "EXPLOSIVE_BOMB"
+          ]
+        },
+        "falloff": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            1.5,
+            2.5
+          ]
+        },
+        "fire_ticks": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "max_distance": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            8.0,
+            7.0,
+            6.0
+          ]
+        },
+        "particles": {
+          "type": "object",
+          "description": "Explosion particle settings",
+          "properties": {
+            "count": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                8,
+                1
+              ]
+            },
+            "random_x": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.5
+              ]
+            },
+            "random_y": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.5,
+                1.0
+              ]
+            },
+            "random_z": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.5
+              ]
+            },
+            "type": {
+              "type": "string",
+              "examples": [
+                "EXPLOSION",
+                "EXPLOSION_EMITTER"
+              ]
+            }
+          }
+        },
+        "radius": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.0,
+            2.0,
+            1.6,
+            1.4
+          ]
+        }
+      }
+    },
+    "handlers": {
+      "type": "object",
+      "description": "handlers (timer expired, block hit, entity hit)",
+      "properties": {
+        "block_hit": {
+          "type": "string",
+          "examples": [
+            "none",
+            "explosion"
+          ]
+        },
+        "entity_hit": {
+          "type": "string",
+          "examples": [
+            "none",
+            "explosion"
+          ]
+        },
+        "timer_expired": {
+          "type": "string",
+          "examples": [
+            "explosion"
+          ]
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "description": "Item properties",
+      "properties": {
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "grenade_debug",
+            "Aerial Bomb",
+            "&fMills Bomb",
+            "&fStielhandgranate"
+          ]
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "description": "Visual models. Default is required (otherwise placeholder will be used). Other models are optional, use -1 if they do not exist.",
+      "properties": {
+        "default": {
+          "type": "number",
+          "description": "normal model",
+          "x-number": "int",
+          "examples": [
+            0,
+            60,
+            61,
+            62
+          ]
+        },
+        "ready": {
+          "type": "number",
+          "description": "when first click -> item readies to throw",
+          "x-number": "int",
+          "examples": [
+            -1,
+            6125,
+            6225
+          ]
+        }
+      }
+    },
+    "sound": {
+      "type": "object",
+      "description": "sounds",
+      "properties": {
+        "explosion": {
+          "type": [
+            "object",
+            "string"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "examples": [
+                "minecraft:entity.generic.explode"
+              ]
+            },
+            "pitch": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.1
+              ]
+            },
+            "volume": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                6.0
+              ]
+            }
+          },
+          "examples": [
+            "grenade.explosion"
+          ]
+        },
+        "impact": {
+          "type": [
+            "object",
+            "string"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "examples": [
+                "minecraft:block.stone.hit"
+              ]
+            },
+            "pitch": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                0.8
+              ]
+            },
+            "volume": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0
+              ]
+            }
+          },
+          "examples": [
+            "grenade.impact"
+          ]
+        },
+        "ready": {
+          "type": [
+            "object",
+            "string"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "examples": [
+                "minecraft:block.tripwire.click_on"
+              ]
+            },
+            "pitch": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.4
+              ]
+            },
+            "volume": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0
+              ]
+            }
+          },
+          "examples": [
+            "grenade.ready"
+          ]
+        },
+        "throw": {
+          "type": [
+            "object",
+            "string"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "examples": [
+                "minecraft:entity.snowball.throw"
+              ]
+            },
+            "pitch": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                0.6
+              ]
+            },
+            "volume": {
+              "type": "number",
+              "x-number": "float",
+              "examples": [
+                1.0
+              ]
+            }
+          },
+          "examples": [
+            "grenade.throw"
+          ]
+        }
+      }
+    },
+    "throw": {
+      "type": "object",
+      "description": "throwable settings",
+      "properties": {
+        "cooldown": {
+          "type": "number",
+          "description": "cooldown between throwing items in milliseconds",
+          "x-number": "int",
+          "examples": [
+            1000,
+            500,
+            1200
+          ]
+        },
+        "damage": {
+          "type": "number",
+          "description": "damage when hitting an entity (only if hit handler is not none)",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "damage_armor_reduction": {
+          "type": "number",
+          "description": "damage on entity hit armor reduction",
+          "x-number": "float",
+          "examples": [
+            0.25
+          ]
+        },
+        "damage_fire_ticks": {
+          "type": "number",
+          "description": "damage fire ticks after hit",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "damage_holder_on_expired": {
+          "type": "number",
+          "description": "damage to holder when timer expires",
+          "x-number": "float",
+          "examples": [
+            20.0,
+            0.0
+          ]
+        },
+        "damage_resist_reduction": {
+          "type": "number",
+          "description": "damage on entity hit resistance reduction",
+          "x-number": "float",
+          "examples": [
+            0.25
+          ]
+        },
+        "damage_type": {
+          "type": "string",
+          "description": "damage type on entity hit",
+          "examples": [
+            "EXPLOSIVE",
+            "EXPLOSIVE_BOMB"
+          ]
+        },
+        "speed": {
+          "type": "number",
+          "description": "velocity of thrown item",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            0.0,
+            1.6,
+            2.1
+          ]
+        },
+        "time_to_explode": {
+          "type": "number",
+          "description": "time to explode (in ticks)",
+          "x-number": "int",
+          "examples": [
+            100,
+            200,
+            80
+          ]
+        }
+      }
+    }
+  }
+}

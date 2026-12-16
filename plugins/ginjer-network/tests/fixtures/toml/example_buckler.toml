@@ -1,0 +1,25 @@
+# Normal shield that is disabled for a while after ONE blocked hit of any kind.
+[item]
+name = "&7Buckler"
+lore = [
+    "&7Light shield.",
+    "&7Disabled by a single hit.",
+]
+model = -1
+
+[stats]
+durability = 336
+unbreakable = false
+
+[sword_disable]
+enabled = true
+seconds = 5.0
+swords_only = false   # false = any blocked hit disables it, true = only sword hits (axes excluded)
+
+[knockback]
+strength = 0.6              # melee attackers whose hit is blocked are pushed back this hard (0 = none)
+
+# Active: right-click makes you immune to arrows and other projectiles for a few seconds.
+[active]
+seconds = 3.0
+cooldown_seconds = 20.0

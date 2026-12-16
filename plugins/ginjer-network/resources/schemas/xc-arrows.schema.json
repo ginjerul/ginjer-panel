@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Arrow (generated)",
+  "description": "Generated from 5 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "item": {
+      "type": "object",
+      "properties": {
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "model": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            -1
+          ]
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "&4Barbed Arrow",
+            "&cBlast Arrow",
+            "&fBodkin Arrow",
+            "&6Fire Arrow"
+          ]
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "armor_pierce": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.6
+          ]
+        },
+        "bleed_chance": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.8
+          ]
+        },
+        "bleed_damage_per_second": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        },
+        "bleed_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            6.0
+          ]
+        },
+        "cooldown_seconds": {
+          "type": "number",
+          "description": "per player, per arrow type: no spamming",
+          "x-number": "float",
+          "examples": [
+            8.0
+          ]
+        },
+        "damage_type": {
+          "type": "string",
+          "description": "slash, pierce or blunt (default pierce)",
+          "examples": [
+            "blunt"
+          ]
+        },
+        "effect": {
+          "type": "string",
+          "examples": [
+            "poison"
+          ]
+        },
+        "effect_level": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        },
+        "effect_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            8.0
+          ]
+        },
+        "explosion_fire": {
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        },
+        "explosion_power": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            2.0
+          ]
+        },
+        "extra_damage": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.5,
+            1.0
+          ]
+        },
+        "fire_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            6.0
+          ]
+        },
+        "knockback": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.5
+          ]
+        },
+        "shoot_slowness_level": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            2
+          ]
+        },
+        "shoot_slowness_seconds": {
+          "type": "number",
+          "description": "shooter is slowed after firing it",
+          "x-number": "float",
+          "examples": [
+            3.0
+          ]
+        }
+      }
+    }
+  }
+}

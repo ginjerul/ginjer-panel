@@ -1,0 +1,1059 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xv config.toml (generated)",
+  "description": "Generated from the shipped config.toml. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "air_battle": {
+      "type": "object",
+      "description": "air battles (/airbattle): players build a lineup of planes (air_spawn = true in the plane's [airplane]) and spawn in the air at the nearest air spawn point (/airbattle point add <name>)",
+      "properties": {
+        "announce_seconds": {
+          "type": "number",
+          "description": "repeat the \"x/y players\" announcement",
+          "x-number": "int",
+          "examples": [
+            20
+          ]
+        },
+        "countdown": {
+          "type": "number",
+          "description": "seconds once enough players queued",
+          "x-number": "int",
+          "examples": [
+            30
+          ]
+        },
+        "lineup_size": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            4
+          ]
+        },
+        "match_minutes": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            10.0
+          ]
+        },
+        "max_players": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            10
+          ]
+        },
+        "min_players": {
+          "type": "number",
+          "description": "matches: an admin runs /airbattle host [min] [max] [minutes]; everyone sees \"[Air Battle] ... 3/4 players - /airbattle queue\" until enough pilots queue, then a countdown, Red vs Blue in the air (team spawn points alternate by name), most kills wins",
+          "x-number": "int",
+          "examples": [
+            4
+          ]
+        },
+        "respawn_cooldown": {
+          "type": "number",
+          "description": "seconds before a lost plane can be used again",
+          "x-number": "float",
+          "examples": [
+            30.0
+          ]
+        },
+        "score_limit": {
+          "type": "number",
+          "description": "kills to win early (0 = only the timer)",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "spawn_spread": {
+          "type": "number",
+          "description": "random offset (blocks) around the spawn point",
+          "x-number": "float",
+          "examples": [
+            20.0
+          ]
+        },
+        "win_points": {
+          "type": "number",
+          "description": "call-in points per winner",
+          "x-number": "int",
+          "examples": [
+            5
+          ]
+        }
+      }
+    },
+    "cold_war": {
+      "type": "object",
+      "description": "Cold War battle systems (team = Nodes nation, else town, else the player): /callin, /vpad (vehicle spawn pads), /cpoint (capture points), /vstats, /vstrobe",
+      "properties": {
+        "airstrike_damage": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            50.0
+          ]
+        },
+        "artillery_damage": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            35.0
+          ]
+        },
+        "artillery_radius": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            10.0
+          ]
+        },
+        "artillery_shells": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            8
+          ]
+        },
+        "callins": {
+          "type": "boolean",
+          "description": "/callin artillery, recon, supply drop, air strike",
+          "examples": [
+            false
+          ]
+        },
+        "capture_points": {
+          "type": "boolean",
+          "description": "/cpoint capture points (off by default: Nodes warzones cover this)",
+          "examples": [
+            false
+          ]
+        },
+        "capture_rate": {
+          "type": "number",
+          "description": "% per second per player on the point",
+          "x-number": "float",
+          "examples": [
+            5.0
+          ]
+        },
+        "cost_airstrike": {
+          "type": "number",
+          "description": "line of bombs along your view",
+          "x-number": "int",
+          "examples": [
+            10
+          ]
+        },
+        "cost_artillery": {
+          "type": "number",
+          "description": "8 shells on the spot you look at",
+          "x-number": "int",
+          "examples": [
+            8
+          ]
+        },
+        "cost_recon": {
+          "type": "number",
+          "description": "your team sees enemy vehicles on the radar HUD",
+          "x-number": "int",
+          "examples": [
+            4
+          ]
+        },
+        "cost_supply": {
+          "type": "number",
+          "description": "parachuted crate",
+          "x-number": "int",
+          "examples": [
+            3
+          ]
+        },
+        "pad_cooldown": {
+          "type": "number",
+          "description": "seconds x the vehicle's tier before you can spawn it again",
+          "x-number": "float",
+          "examples": [
+            30.0
+          ]
+        },
+        "pad_only_helicopters": {
+          "type": "boolean",
+          "description": "helipads: helicopters can only be placed (from their item) on a vehicle spawn pad (/vpad add <name> <radius> [vehicles]). Any vehicle with pad_only = true in its toml too. Pads work for this even with spawn_pads = false (that only turns off /vpad spawn)",
+          "examples": [
+            false
+          ]
+        },
+        "points_assist": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        },
+        "points_capture": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            4
+          ]
+        },
+        "points_kill": {
+          "type": "number",
+          "description": "call-in points",
+          "x-number": "int",
+          "examples": [
+            3
+          ]
+        },
+        "recon_seconds": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            30.0
+          ]
+        },
+        "spawn_pads": {
+          "type": "boolean",
+          "description": "/vpad vehicle spawn pads (off: vehicles are placed from their items as usual)",
+          "examples": [
+            false
+          ]
+        },
+        "supply_items": {
+          "type": "array",
+          "description": "repair_kit:N, xc_ammo:<ammo id>:N, or MATERIAL:N",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "culling": {
+      "type": "object",
+      "description": "world border culling system: destroy vehicles outside of border",
+      "properties": {
+        "border_max_x": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1000
+          ]
+        },
+        "border_max_y": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            300
+          ]
+        },
+        "border_max_z": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1000
+          ]
+        },
+        "border_min_x": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            -1000
+          ]
+        },
+        "border_min_y": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            -1
+          ]
+        },
+        "border_min_z": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            -1000
+          ]
+        },
+        "enabled": {
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        },
+        "period": {
+          "type": "number",
+          "description": "how often in ticks",
+          "x-number": "int",
+          "examples": [
+            200
+          ]
+        }
+      }
+    },
+    "domination": {
+      "type": "object",
+      "description": "Domination: a fun match mode like air battles (separate from Nodes wars). Admins build an arena (/dom create, /dom point, /dom spawn) and /dom start it, players /dom join (auto teams Red / Blue). Holding more points bleeds the enemy's tickets, kills cost tickets, 0 = loss. Point capture speed is [cold_war] capture_r...",
+      "properties": {
+        "announce_seconds": {
+          "type": "number",
+          "description": "\"match on <arena> (3 vs 2) - /dom join\" reminder",
+          "x-number": "int",
+          "examples": [
+            60
+          ]
+        },
+        "bleed_per_point": {
+          "type": "number",
+          "description": "tickets per second per point of difference",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        },
+        "enabled": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "minutes": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            15.0
+          ]
+        },
+        "player_kill_tickets": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            2
+          ]
+        },
+        "tickets": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            300
+          ]
+        },
+        "vehicle_kill_tickets": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            10
+          ]
+        },
+        "win_points": {
+          "type": "number",
+          "description": "call-in points for each winner",
+          "x-number": "int",
+          "examples": [
+            5
+          ]
+        }
+      }
+    },
+    "drones": {
+      "type": "object",
+      "description": "Drones (FPV, bomber, Lancet): enemy EW jammers (ew_jammer vehicle) cut drone links within this many blocks",
+      "properties": {
+        "jammer_radius": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            120.0
+          ]
+        }
+      }
+    },
+    "hud": {
+      "type": "object",
+      "description": "vehicle HUD (needs the xv HUD resource pack, examples/hud_pack)",
+      "properties": {
+        "aim_marker": {
+          "type": "boolean",
+          "description": "red marker where your shell will land",
+          "examples": [
+            true
+          ]
+        },
+        "aim_particles": {
+          "type": "boolean",
+          "description": "particles while aiming vehicle guns: impact marker (artillery), range marks, ballistic dot. false = none of them",
+          "examples": [
+            false
+          ]
+        },
+        "firing_message": {
+          "type": "string",
+          "description": "action bar when a loaded gun with fire_when_loaded fires by itself (\"\" = none)",
+          "examples": [
+            "Firing!"
+          ]
+        },
+        "gunner_sight": {
+          "type": "boolean",
+          "description": "sprint in a gunner seat toggles zoom + rangefinder",
+          "examples": [
+            true
+          ]
+        },
+        "hit_camera": {
+          "type": "boolean",
+          "description": "after a penetration the shooter sees what the shot did: what broke, HP taken",
+          "examples": [
+            true
+          ]
+        },
+        "hit_feedback": {
+          "type": "boolean",
+          "description": "shooter sees Penetration / Hit / Non-penetration",
+          "examples": [
+            true
+          ]
+        },
+        "kill_feed": {
+          "type": "boolean",
+          "description": "broadcast \"<player> destroyed <vehicle>\"",
+          "examples": [
+            true
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "description": "\"corner\" = bottom right panel, \"classic\" = old single line",
+          "examples": [
+            "corner"
+          ]
+        },
+        "offset_x": {
+          "type": "number",
+          "description": "pixels right of the screen centre",
+          "x-number": "int",
+          "examples": [
+            110
+          ]
+        },
+        "range_marks": {
+          "type": "boolean",
+          "description": "gunner sight: white / yellow / orange dots = where to aim to hit at 200 / 400 / 800 m",
+          "examples": [
+            true
+          ]
+        },
+        "vehicle_view_range": {
+          "type": "number",
+          "description": "blocks you can see vehicles from (raises the server entity tracking range; also needs view-distance >= 16 in server.properties). 0 = leave spigot.yml as is",
+          "x-number": "int",
+          "examples": [
+            256
+          ]
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "description": "placing vehicles from items (anti lag / anti spam). Players with xv.admin are not limited. 0 = no limit",
+      "properties": {
+        "max_per_chunk": {
+          "type": "number",
+          "description": "vehicles in one chunk (16x16 blocks)",
+          "x-number": "int",
+          "examples": [
+            8
+          ]
+        },
+        "max_per_player": {
+          "type": "number",
+          "description": "vehicles a player can have placed at once",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "place_cooldown": {
+          "type": "number",
+          "description": "seconds between placing two vehicles",
+          "x-number": "float",
+          "examples": [
+            3.0
+          ]
+        }
+      }
+    },
+    "material": {
+      "type": "object",
+      "description": "material types for custom items, must match a Material exactly",
+      "properties": {
+        "vehicle": {
+          "type": "string",
+          "examples": [
+            "IRON_HORSE_ARMOR"
+          ]
+        }
+      }
+    },
+    "misc": {
+      "type": "object",
+      "description": "misc random engine settings",
+      "properties": {
+        "auto_refresh_items": {
+          "type": "boolean",
+          "description": "edit a vehicle toml (or xv config / xc gun + ammo tomls) and every existing vehicle item and repair kit updates by itself (name, stats card, model; the item's own HP / fuel / ammo are kept). Placed vehicles use the new definition after /xv reload or when picked up and placed again",
+          "examples": [
+            true
+          ]
+        },
+        "create_demo_configs": {
+          "type": "boolean",
+          "description": "create default configs",
+          "examples": [
+            true
+          ]
+        },
+        "debug": {
+          "type": "boolean",
+          "description": "default debug mode when plugin reloads (can still be toggled via command)",
+          "examples": [
+            false
+          ]
+        },
+        "debug_contact_points": {
+          "type": "boolean",
+          "description": "debug show particles around vehicle contact points",
+          "examples": [
+            false
+          ]
+        },
+        "debug_damage": {
+          "type": "boolean",
+          "description": "debug print vehicle damage taken (can use when balancing damage)",
+          "examples": [
+            false
+          ]
+        },
+        "debug_seats": {
+          "type": "boolean",
+          "description": "debug vehicle seats by turning armor stands visible",
+          "examples": [
+            false
+          ]
+        },
+        "delete_invalid_armor_stands": {
+          "type": "boolean",
+          "description": "Setting this true will delete invaid armor stands when entities loaded. Default AVOID THIS because any error in load function can cause all player vehicles to be accidentally deleted (because no armor stand mappings were properly loaded)",
+          "examples": [
+            false
+          ]
+        },
+        "load_move_distance": {
+          "type": "number",
+          "description": "how far (blocks) a player may move while loading ammo or fuel, and while placing or picking up a vehicle",
+          "x-number": "float",
+          "examples": [
+            0.5
+          ]
+        },
+        "max_vehicles": {
+          "type": "number",
+          "description": "max vehicle instances allowed in world",
+          "x-number": "int",
+          "examples": [
+            10000
+          ]
+        },
+        "place_move_distance": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        },
+        "protect_passengers": {
+          "type": "boolean",
+          "description": "players riding a vehicle take no damage (guns, explosions, falls...), the vehicle takes the hits; crew wounds are only cosmetic (hurt flash + nausea). false = crew can be wounded (never killed)",
+          "examples": [
+            true
+          ]
+        }
+      }
+    },
+    "missiles": {
+      "type": "object",
+      "properties": {
+        "atgm_turn_rate": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            3.0
+          ]
+        },
+        "flak_item": {
+          "type": "string",
+          "description": "AA shells in flight (\"\" = tracer only)",
+          "examples": [
+            "xc:ordnance/shell_small"
+          ]
+        },
+        "flare_salvo_chance": {
+          "type": "number",
+          "description": "each flare salvo (Q): chance per incoming missile to be decoyed (it chases the flares). Flares also break and block lock-on while they burn (2 s)",
+          "x-number": "float",
+          "examples": [
+            0.85
+          ]
+        },
+        "lock_cone": {
+          "type": "number",
+          "description": "degrees around the crosshair",
+          "x-number": "float",
+          "examples": [
+            12.0
+          ]
+        },
+        "lock_range": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            450.0
+          ]
+        },
+        "lock_ticks": {
+          "type": "number",
+          "description": "keep the aircraft in the sight cone this long to lock (20 ticks = 1 s)",
+          "x-number": "int",
+          "examples": [
+            30
+          ]
+        },
+        "missile_item": {
+          "type": "string",
+          "description": "item shown flying",
+          "examples": [
+            "xc:ordnance/missile"
+          ]
+        },
+        "sam_turn_rate": {
+          "type": "number",
+          "description": "degrees per tick",
+          "x-number": "float",
+          "examples": [
+            6.0
+          ]
+        }
+      }
+    },
+    "nodes": {
+      "type": "object",
+      "description": "Nodes (geopolitics plugin) integration, used automatically when Nodes is installed: towns / nations / allies are teams (kill feed tags, spawn pads, capture points, call-ins)",
+      "properties": {
+        "no_friendly_fire": {
+          "type": "boolean",
+          "description": "no damage to vehicles crewed by your town, nation or allies",
+          "examples": [
+            true
+          ]
+        }
+      }
+    },
+    "ordnance": {
+      "type": "object",
+      "description": "xv ordnance (ammo groups with ordnance = \"bomb\" / \"rocket\" / \"depth_charge\", and torpedoes): the item shown flying / running through the water, and the bomb sight",
+      "properties": {
+        "bomb_item": {
+          "type": "string",
+          "examples": [
+            "xc:ordnance/bomb"
+          ]
+        },
+        "bomb_sight": {
+          "type": "boolean",
+          "description": "bomb aimers (seat with a bomb weapon) see a red marker where the bombs will land",
+          "examples": [
+            true
+          ]
+        },
+        "depth_charge_item": {
+          "type": "string",
+          "examples": [
+            "xc:ordnance/depth_charge"
+          ]
+        },
+        "rocket_item": {
+          "type": "string",
+          "examples": [
+            "xc:ordnance/rocket"
+          ]
+        },
+        "torpedo_item": {
+          "type": "string",
+          "examples": [
+            "xc:ordnance/torpedo"
+          ]
+        }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "description": "folders within `plugins/xv` containing item configs",
+      "properties": {
+        "backup": {
+          "type": "string",
+          "description": "backup save states folder",
+          "examples": [
+            "backup"
+          ]
+        },
+        "save": {
+          "type": "string",
+          "description": "save state",
+          "examples": [
+            "vehiclesave.json"
+          ]
+        },
+        "vehicle": {
+          "type": "string",
+          "description": "vehicle configs",
+          "examples": [
+            "vehicle"
+          ]
+        }
+      }
+    },
+    "planes": {
+      "type": "object",
+      "description": "guided missiles: ammo groups with ordnance = \"sam\" (lock-on, vs aircraft) or \"atgm\" (wire guided: flies where the shooter aims). Flares (Q in planes with flares) and smoke screens decoy them",
+      "properties": {
+        "bank_max": {
+          "type": "number",
+          "description": "degrees the plane model banks into a full rate turn (rolls with the turn, like War Thunder)",
+          "x-number": "float",
+          "examples": [
+            80.0
+          ]
+        },
+        "turn_rate": {
+          "type": "number",
+          "description": "multiplies every plane's yaw_speed_max: 1.0 = as in the vehicle files, lower = wider turns",
+          "x-number": "float",
+          "examples": [
+            0.75
+          ]
+        },
+        "turn_smoothing": {
+          "type": "number",
+          "description": "multiplies yaw_acceleration: lower = rolls into / out of turns more gently",
+          "x-number": "float",
+          "examples": [
+            0.6
+          ]
+        }
+      }
+    },
+    "punch": {
+      "type": "object",
+      "description": "punching a vehicle (left click on it)",
+      "properties": {
+        "action": {
+          "type": "string",
+          "description": "\"despawn\" = pick it up as its item, \"damage\" = hurt it like a melee hit, \"none\" = nothing",
+          "examples": [
+            "despawn"
+          ]
+        },
+        "cooldown_ticks": {
+          "type": "number",
+          "description": "damage mode: at most one punch per this many ticks per player",
+          "x-number": "int",
+          "examples": [
+            10
+          ]
+        },
+        "damage_multiplier": {
+          "type": "number",
+          "description": "damage mode: the player's attack damage (fist 1, swords more) x this, as MELEE damage",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        },
+        "sneak_despawn": {
+          "type": "boolean",
+          "description": "damage mode: sneak + punch still picks the vehicle up",
+          "examples": [
+            true
+          ]
+        }
+      }
+    },
+    "repair_kit": {
+      "type": "object",
+      "description": "repair kit item (/xv repairkit [player] [amount])",
+      "properties": {
+        "custom_model_data": {
+          "type": "number",
+          "description": "set > 0 to use a resource pack model",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "heal": {
+          "type": "number",
+          "description": "heals this fraction of max hull health",
+          "x-number": "float",
+          "examples": [
+            0.15
+          ]
+        },
+        "material": {
+          "type": "string",
+          "examples": [
+            "SHEARS"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "Repair Kit"
+          ]
+        },
+        "seconds": {
+          "type": "number",
+          "description": "time to repair (stay close)",
+          "x-number": "float",
+          "examples": [
+            6.0
+          ]
+        }
+      }
+    },
+    "save": {
+      "type": "object",
+      "description": "save settings",
+      "properties": {
+        "backup_period": {
+          "type": "number",
+          "description": "how often in ticks to save a long-term backup, default = 15 min",
+          "x-number": "int",
+          "examples": [
+            18000
+          ]
+        },
+        "json_pretty_printing": {
+          "type": "boolean",
+          "description": "are vehicles saved in human-readable json, or all on one line",
+          "examples": [
+            false
+          ]
+        },
+        "min_vehicles_per_tick": {
+          "type": "number",
+          "description": "min vehicles to save per pipeline tick",
+          "x-number": "int",
+          "examples": [
+            10
+          ]
+        },
+        "period": {
+          "type": "number",
+          "description": "how often in ticks to run save",
+          "x-number": "int",
+          "examples": [
+            1200
+          ]
+        },
+        "pipeline_ticks": {
+          "type": "number",
+          "description": "max number of pipeline ticks to save vehicles, larger => more desync in vehicle state",
+          "x-number": "int",
+          "examples": [
+            4
+          ]
+        }
+      }
+    },
+    "seat_raycast": {
+      "type": "object",
+      "description": "seat raycast mounting",
+      "properties": {
+        "chunk_range": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        },
+        "debug": {
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        },
+        "distance": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            2.5
+          ]
+        }
+      }
+    },
+    "siege": {
+      "type": "object",
+      "description": "medieval siege engines (trebuchet, mangonel, ballista, battering ram, siege tower) and fire weapons (burning pitch, fire pots, greek fire, fire arrows set wooden vehicles alight)",
+      "properties": {
+        "bolt_item": {
+          "type": "string",
+          "examples": [
+            "xc:ordnance/bolt"
+          ]
+        },
+        "break_blocks": {
+          "type": "boolean",
+          "description": "true: stone shots with break_blocks = true in their ammo group break walls",
+          "examples": [
+            false
+          ]
+        },
+        "bridge_material": {
+          "type": "string",
+          "description": "siege tower walkway",
+          "examples": [
+            "SPRUCE_SLAB"
+          ]
+        },
+        "bridge_seconds": {
+          "type": "number",
+          "description": "it is pulled up after this (or when the tower moves)",
+          "x-number": "float",
+          "examples": [
+            60.0
+          ]
+        },
+        "fire_pot_item": {
+          "type": "string",
+          "examples": [
+            "xc:ordnance/fire_pot"
+          ]
+        },
+        "fire_seconds": {
+          "type": "number",
+          "description": "how long a pitch / greek fire patch burns (greek fire also burns on water)",
+          "x-number": "float",
+          "examples": [
+            8.0
+          ]
+        },
+        "place_fire_blocks": {
+          "type": "boolean",
+          "description": "burning patches also light real fire blocks",
+          "examples": [
+            false
+          ]
+        },
+        "ram_breakable": {
+          "type": "array",
+          "description": "block names containing any of these (stone takes more hits: hardness x ram_hits_per_hardness)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ram_drops_blocks": {
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        },
+        "ram_hits_per_hardness": {
+          "type": "number",
+          "description": "ram hits needed = block hardness x this (a door ~5, planks ~3)",
+          "x-number": "float",
+          "examples": [
+            1.5
+          ]
+        },
+        "stone_item": {
+          "type": "string",
+          "description": "shown flying",
+          "examples": [
+            "xc:ordnance/stone"
+          ]
+        }
+      }
+    },
+    "sounds": {
+      "type": "object",
+      "description": "far away players hear a muffled boom / crackle / engine rumble from the right direction",
+      "properties": {
+        "cannon_range": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            500.0
+          ]
+        },
+        "distant_cannon_sound": {
+          "type": "string",
+          "description": "resource pack sounds played instead of the vanilla ones (already muffled, pitch 1); \"\" = vanilla",
+          "examples": [
+            ""
+          ]
+        },
+        "distant_gun_sound": {
+          "type": "string",
+          "examples": [
+            ""
+          ]
+        },
+        "distant_sounds": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "engine_range": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            120.0
+          ]
+        },
+        "gun_range": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            250.0
+          ]
+        },
+        "near_radius": {
+          "type": "number",
+          "description": "closer than this: normal sounds only",
+          "x-number": "float",
+          "examples": [
+            48.0
+          ]
+        }
+      }
+    },
+    "world": {
+      "type": "object",
+      "properties": {
+        "sea_level": {
+          "type": "number",
+          "description": "global sea level, used by some systems",
+          "x-number": "int",
+          "examples": [
+            63
+          ]
+        }
+      }
+    }
+  }
+}

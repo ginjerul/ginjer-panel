@@ -1,0 +1,334 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Armor piece (generated)",
+  "description": "Generated from 92 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "drowning": {
+      "type": "object",
+      "description": "Drowning armor: if ANY worn piece has this on, you are dragged down when fully underwater (darkness + slowness, and you can't swim). Heavy armor.",
+      "properties": {
+        "darkness": {
+          "type": "boolean",
+          "examples": [
+            true,
+            false
+          ]
+        },
+        "enabled": {
+          "type": "boolean",
+          "examples": [
+            false,
+            true
+          ]
+        },
+        "sink_speed": {
+          "type": "number",
+          "description": "downward pull in blocks per tick",
+          "x-number": "float",
+          "examples": [
+            0.2,
+            0.06
+          ]
+        },
+        "slowness_level": {
+          "type": "number",
+          "description": "1 = Slowness I, 0 = none",
+          "x-number": "int",
+          "examples": [
+            3,
+            1
+          ]
+        }
+      }
+    },
+    "enchants": {
+      "type": "object",
+      "properties": {
+        "protection": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "properties": {
+        "armor_class": {
+          "type": "string",
+          "description": "the longbow only draws when every worn piece is light",
+          "examples": [
+            "heavy",
+            "light",
+            "medium"
+          ]
+        },
+        "equip_asset": {
+          "type": "string",
+          "description": "worn texture (resource pack equipment/<name>.json), optional",
+          "examples": [
+            "30yearswar_tan",
+            "xc:aod_ott_heavy",
+            "none",
+            "xc:aod_ott_light"
+          ]
+        },
+        "item_model": {
+          "type": "string",
+          "description": "inventory icon (resource pack items/<name>.json), optional",
+          "examples": [
+            "30yearswar_tan_boots",
+            "30yearswar_tan_leggings",
+            "30yearswar_tan_chestplate",
+            "xc:aod/aod_ott_heavy_chest"
+          ]
+        },
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "material": {
+          "type": "string",
+          "description": "base item. Default: diamond piece of that slot",
+          "examples": [
+            "DIAMOND_BOOTS",
+            "DIAMOND_LEGGINGS",
+            "DIAMOND_CHESTPLATE",
+            "CARVED_PUMPKIN"
+          ]
+        },
+        "model": {
+          "type": "number",
+          "description": "custom model data, -1 = none",
+          "x-number": "int",
+          "examples": [
+            -1,
+            1
+          ]
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "&6Landsknecht Boots",
+            "&6Landsknecht Breeches",
+            "&6Landsknecht Coat",
+            "&6Pumpkin Helm"
+          ]
+        },
+        "slot": {
+          "type": "string",
+          "description": "head, chest, legs or feet",
+          "examples": [
+            "feet",
+            "legs",
+            "chest",
+            "head"
+          ]
+        }
+      }
+    },
+    "resist": {
+      "type": "object",
+      "description": "Percent of each damage type this piece resists (0-90). Averaged over the worn pieces: chest 40%, legs 30%, head 15%, feet 15%.",
+      "properties": {
+        "blunt": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            20,
+            35,
+            0,
+            10
+          ]
+        },
+        "pierce": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            15,
+            30,
+            10,
+            3
+          ]
+        },
+        "slash": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            20,
+            45,
+            18,
+            8
+          ]
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "armor": {
+          "type": "number",
+          "description": "armor points (vanilla diamond chestplate = 8, iron = 6)",
+          "x-number": "float",
+          "examples": [
+            2.0,
+            5.0,
+            6.0,
+            3.0
+          ]
+        },
+        "attack_damage": {
+          "type": "number",
+          "description": "extra melee damage while worn",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "boat_blocked": {
+          "type": "boolean",
+          "description": "wearing it you can not get into a boat (it would sink)",
+          "examples": [
+            true
+          ]
+        },
+        "durability": {
+          "type": "number",
+          "description": "0 = default",
+          "x-number": "int",
+          "examples": [
+            0,
+            200
+          ]
+        },
+        "horse_blocked": {
+          "type": "boolean",
+          "description": "wearing it you can not ride a horse (too heavy)",
+          "examples": [
+            true
+          ]
+        },
+        "jump_strength": {
+          "type": "number",
+          "description": "extra jump strength, 0.1 is noticeable",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "knockback_resistance": {
+          "type": "number",
+          "description": "0.1 = 10%",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            0.05,
+            0.013
+          ]
+        },
+        "max_health": {
+          "type": "number",
+          "description": "extra health points, 2.0 = 1 heart",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            2.0
+          ]
+        },
+        "ranged_modifier": {
+          "type": "number",
+          "description": "per worn piece: bow / crossbow / javelin damage +20% (light armor). Negative = less (heavy armor -0.15)",
+          "x-number": "float",
+          "examples": [
+            0.2,
+            -0.025,
+            0.0625,
+            0.0
+          ]
+        },
+        "remove_cooldown": {
+          "type": "number",
+          "description": "seconds it takes to take it off: trying to remove it starts a countdown (0 = instant)",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            10.0,
+            4.0,
+            2.0
+          ]
+        },
+        "remove_slowness": {
+          "type": "number",
+          "description": "slowness level while taking it off (1 = Slowness I, 0 = none)",
+          "x-number": "int",
+          "examples": [
+            0,
+            2,
+            1
+          ]
+        },
+        "safe_fall_distance": {
+          "type": "number",
+          "description": "extra blocks you can fall without damage",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "speed": {
+          "type": "number",
+          "description": "movement speed bonus, -0.05 = 5% slower",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            -0.02,
+            -0.0075,
+            -0.025
+          ]
+        },
+        "stamina_weight": {
+          "type": "number",
+          "description": "lowers max stamina and slows recovery (see [stamina] in config.toml)",
+          "x-number": "mixed",
+          "examples": [
+            2,
+            4,
+            6,
+            1
+          ]
+        },
+        "toughness": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.5,
+            1.0,
+            0.75,
+            0.25
+          ]
+        },
+        "unbreakable": {
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        }
+      }
+    }
+  }
+}

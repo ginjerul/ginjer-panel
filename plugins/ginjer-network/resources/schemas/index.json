@@ -1,0 +1,156 @@
+{
+  "schemas": [
+    {
+      "id": "xc-gun",
+      "plugin": "xc",
+      "folder": "gun",
+      "title": "Gun",
+      "schema": "xc-gun.schema.json",
+      "files": 77
+    },
+    {
+      "id": "xc-ammo",
+      "plugin": "xc",
+      "folder": "ammo",
+      "title": "Ammo",
+      "schema": "xc-ammo.schema.json",
+      "files": 38
+    },
+    {
+      "id": "xc-melee",
+      "plugin": "xc",
+      "folder": "melee",
+      "title": "Melee weapon",
+      "schema": "xc-melee.schema.json",
+      "files": 9
+    },
+    {
+      "id": "xc-throwable",
+      "plugin": "xc",
+      "folder": "throwable",
+      "title": "Throwable",
+      "schema": "xc-throwable.schema.json",
+      "files": 4
+    },
+    {
+      "id": "xc-landmine",
+      "plugin": "xc",
+      "folder": "landmine",
+      "title": "Landmine",
+      "schema": "xc-landmine.schema.json",
+      "files": 1
+    },
+    {
+      "id": "xc-swords",
+      "plugin": "xc",
+      "folder": "swords",
+      "title": "Sword",
+      "schema": "xc-swords.schema.json",
+      "files": 53
+    },
+    {
+      "id": "xc-custom_armor",
+      "plugin": "xc",
+      "folder": "custom_armor",
+      "title": "Armor piece",
+      "schema": "xc-custom-armor.schema.json",
+      "files": 92
+    },
+    {
+      "id": "xc-shields",
+      "plugin": "xc",
+      "folder": "shields",
+      "title": "Shield",
+      "schema": "xc-shields.schema.json",
+      "files": 10
+    },
+    {
+      "id": "xc-bows",
+      "plugin": "xc",
+      "folder": "bows",
+      "title": "Bow / crossbow",
+      "schema": "xc-bows.schema.json",
+      "files": 8
+    },
+    {
+      "id": "xc-arrows",
+      "plugin": "xc",
+      "folder": "arrows",
+      "title": "Arrow",
+      "schema": "xc-arrows.schema.json",
+      "files": 5
+    },
+    {
+      "id": "xc-javelins",
+      "plugin": "xc",
+      "folder": "javelins",
+      "title": "Javelin",
+      "schema": "xc-javelins.schema.json",
+      "files": 3
+    },
+    {
+      "id": "xc-bandages",
+      "plugin": "xc",
+      "folder": "bandages",
+      "title": "Bandage",
+      "schema": "xc-bandages.schema.json",
+      "files": 3
+    },
+    {
+      "id": "xc-banners",
+      "plugin": "xc",
+      "folder": "banners",
+      "title": "Banner",
+      "schema": "xc-banners.schema.json",
+      "files": 2
+    },
+    {
+      "id": "xc-blueprints",
+      "plugin": "xc",
+      "folder": "blueprints",
+      "title": "Blueprint",
+      "schema": "xc-blueprints.schema.json",
+      "files": 12
+    },
+    {
+      "id": "xc-horse_armor",
+      "plugin": "xc",
+      "folder": "horse_armor",
+      "title": "Horse armor",
+      "schema": "xc-horse-armor.schema.json",
+      "files": 4
+    },
+    {
+      "id": "xc-whetstones",
+      "plugin": "xc",
+      "folder": "whetstones",
+      "title": "Whetstone",
+      "schema": "xc-whetstones.schema.json",
+      "files": 5
+    },
+    {
+      "id": "xv-vehicle",
+      "plugin": "xv",
+      "folder": "vehicle",
+      "title": "Vehicle",
+      "schema": "xv-vehicle.schema.json",
+      "files": 61
+    },
+    {
+      "id": "xc-config",
+      "plugin": "xc",
+      "folder": "",
+      "title": "config.toml",
+      "schema": "xc-config.schema.json",
+      "files": 1
+    },
+    {
+      "id": "xv-config",
+      "plugin": "xv",
+      "folder": "",
+      "title": "config.toml",
+      "schema": "xv-config.schema.json",
+      "files": 1
+    }
+  ]
+}

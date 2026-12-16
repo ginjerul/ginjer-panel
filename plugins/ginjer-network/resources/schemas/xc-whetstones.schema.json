@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Whetstone (generated)",
+  "description": "Generated from 5 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "item": {
+      "type": "object",
+      "description": "Whetstone - Crusades edition (1204-1261). Hold it in one hand and a sword in the other, right-click. Moving or taking damage cancels it. Get it: /xcitem whetstone aod_whetstone",
+      "properties": {
+        "item_model": {
+          "type": "string",
+          "examples": [
+            "xc:aod/aod_whetstone",
+            "xc:crusades/crus_whetstone"
+          ]
+        },
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "material": {
+          "type": "string",
+          "examples": [
+            "FLINT"
+          ]
+        },
+        "model": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            -1
+          ]
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "&8Coarse Stone",
+            "&bFine Stone",
+            "&fWhetstone"
+          ]
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "repair_durability": {
+          "type": "number",
+          "description": "fraction of the sword's max durability restored (0 = none)",
+          "x-number": "float",
+          "examples": [
+            0.5,
+            0.1,
+            0.25,
+            0.2
+          ]
+        },
+        "seconds": {
+          "type": "number",
+          "description": "time to sharpen",
+          "x-number": "float",
+          "examples": [
+            7.0,
+            2.5,
+            4.0
+          ]
+        },
+        "sharpen": {
+          "type": "number",
+          "description": "sharpness percent restored",
+          "x-number": "float",
+          "examples": [
+            25.0,
+            20.0,
+            40.0,
+            50.0
+          ]
+        },
+        "uses": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            3,
+            8,
+            5
+          ]
+        }
+      }
+    }
+  }
+}

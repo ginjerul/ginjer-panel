@@ -1,0 +1,138 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Banner (generated)",
+  "description": "Generated from 2 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "aura": {
+      "type": "object",
+      "properties": {
+        "allies": {
+          "type": "string",
+          "description": "\"team\" = same scoreboard team, \"all\" = every player",
+          "examples": [
+            "team"
+          ]
+        },
+        "bearer_slowness": {
+          "type": "number",
+          "description": "carrying it is heavy (0 = none)",
+          "x-number": "int",
+          "examples": [
+            0,
+            1
+          ]
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "number",
+                "x-number": "int",
+                "examples": [
+                  1
+                ]
+              },
+              "type": {
+                "type": "string",
+                "examples": [
+                  "regeneration",
+                  "strength",
+                  "resistance"
+                ]
+              }
+            }
+          }
+        },
+        "include_self": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "particles": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "placeable": {
+          "type": "boolean",
+          "description": "can be placed down; the aura then works with nobody holding it",
+          "examples": [
+            true
+          ]
+        },
+        "placed_radius": {
+          "type": "number",
+          "description": "radius of a placed banner",
+          "x-number": "float",
+          "examples": [
+            10.0,
+            12.0
+          ]
+        },
+        "radius": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            10.0,
+            12.0
+          ]
+        },
+        "show_radius": {
+          "type": "boolean",
+          "description": "ring of particles on the ground showing the radius",
+          "examples": [
+            true
+          ]
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "properties": {
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "material": {
+          "type": "string",
+          "description": "any *_BANNER",
+          "examples": [
+            "GREEN_BANNER",
+            "RED_BANNER"
+          ]
+        },
+        "model": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            -1
+          ]
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "&aField Banner",
+            "&cWar Banner"
+          ]
+        }
+      }
+    }
+  }
+}

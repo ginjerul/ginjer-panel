@@ -1,0 +1,1069 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc config.toml (generated)",
+  "description": "Generated from the shipped config.toml. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "anti_combat_log": {
+      "type": "object",
+      "description": "built-in anti combat logging module punishes (kills) players for logging out during combat can disable if you have another plugin that does this",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "timeout": {
+          "type": "number",
+          "description": "in seconds",
+          "x-number": "float",
+          "examples": [
+            20.0
+          ]
+        }
+      }
+    },
+    "anticheat": {
+      "type": "object",
+      "properties": {
+        "aim_check": {
+          "type": "boolean",
+          "description": "aim assist / aimbot detection: aim-snap, aim-center, aim-lock, accuracy checks (hits on players)",
+          "examples": [
+            false
+          ]
+        },
+        "aim_check_flick": {
+          "type": "number",
+          "description": "aim-snap: camera turn in degrees (within a tick or two before the shot) that counts as a snap. Lower catches smaller snaps, more false flags",
+          "x-number": "float",
+          "examples": [
+            15.0
+          ]
+        },
+        "aim_check_threshold": {
+          "type": "number",
+          "description": "violations before an alert",
+          "x-number": "float",
+          "examples": [
+            5.0
+          ]
+        },
+        "recoil_check": {
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        },
+        "recoil_check_threshold": {
+          "type": "number",
+          "description": "violations before an alert (each shot where the camera did not kick = +1, a normal kick = -0.5)",
+          "x-number": "float",
+          "examples": [
+            6.0
+          ]
+        }
+      }
+    },
+    "armor": {
+      "type": "object",
+      "description": "armor value enforcement ensure all armor pieces have these values",
+      "properties": {
+        "enforce": {
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        },
+        "values": {
+          "type": "object",
+          "properties": {
+            "chainmail_boots": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                3
+              ]
+            },
+            "chainmail_chestplate": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                5
+              ]
+            },
+            "chainmail_helmet": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                4
+              ]
+            },
+            "chainmail_leggings": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                4
+              ]
+            },
+            "diamond_boots": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                3
+              ]
+            },
+            "diamond_chestplate": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                5
+              ]
+            },
+            "diamond_helmet": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                4
+              ]
+            },
+            "diamond_leggings": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                4
+              ]
+            },
+            "golden_boots": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                3
+              ]
+            },
+            "golden_chestplate": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                5
+              ]
+            },
+            "golden_helmet": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                4
+              ]
+            },
+            "golden_leggings": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                4
+              ]
+            },
+            "iron_boots": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                3
+              ]
+            },
+            "iron_chestplate": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                5
+              ]
+            },
+            "iron_helmet": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                4
+              ]
+            },
+            "iron_leggings": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                4
+              ]
+            },
+            "leather_boots": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                3
+              ]
+            },
+            "leather_chestplate": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                5
+              ]
+            },
+            "leather_helmet": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                4
+              ]
+            },
+            "leather_leggings": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                4
+              ]
+            },
+            "netherite_boots": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                4
+              ]
+            },
+            "netherite_chestplate": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                6
+              ]
+            },
+            "netherite_helmet": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                5
+              ]
+            },
+            "netherite_leggings": {
+              "type": "number",
+              "x-number": "int",
+              "examples": [
+                5
+              ]
+            }
+          }
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "description": "Admin item audit + duplicate detection. Items handed out by admin commands / menus (/xc browse, /xc gun, /xc ammo, /xcitem give, /horseegg, /xv browse, /xv repairkit) and vehicles made with /xv spawn / /xv create carry a hidden record (command, player, time). It shows in the item's lore unless the player is whitelis...",
+      "properties": {
+        "admin_commands": {
+          "type": "boolean",
+          "description": "gameplay-changing admin commands (/xv health, ammo, delete, despawn, clear...) are posted with the vehicle, crew and placer",
+          "examples": [
+            true
+          ]
+        },
+        "ammo_alert": {
+          "type": "number",
+          "description": "ammo jumps: a player whose xc ammo grows by more than ammo_alert within ammo_alert_window seconds with no pickup, container, craft or logged give is reported (with an inventory snapshot). Shift-click bulk crafting of ammo counts as a craft. Shops that hand out ammo straight from a menu may need a higher value. 0 = off",
+          "x-number": "int",
+          "examples": [
+            192
+          ]
+        },
+        "ammo_alert_window": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            60
+          ]
+        },
+        "anticheat_webhook": {
+          "type": "boolean",
+          "description": "xc anticheat flags (aim assist / no-recoil, see [anticheat]) are also posted to the dupe (staff) webhook",
+          "examples": [
+            true
+          ]
+        },
+        "creative_check": {
+          "type": "boolean",
+          "description": "players who leave creative mode with xc / xv items (ammo, guns, vehicles...) they did not have when they entered it are reported with the list and an inventory snapshot (whitelisted players too, marked)",
+          "examples": [
+            true
+          ]
+        },
+        "dupe_action": {
+          "type": "string",
+          "description": "\"report\" | \"remove_extra\" (delete the extra copies, keep one) | \"remove_all\" (delete every copy)",
+          "examples": [
+            "report"
+          ]
+        },
+        "dupe_check": {
+          "type": "boolean",
+          "description": "duplicates: single items (guns, swords, armour, vehicles...) get a hidden id; an id found in two places at once (online players' inventories, ender chests, open containers) is reported (console, admins, webhook)",
+          "examples": [
+            true
+          ]
+        },
+        "dupe_ignore_creative": {
+          "type": "boolean",
+          "description": "players in creative mode are not scanned (they can copy items legitimately)",
+          "examples": [
+            true
+          ]
+        },
+        "dupe_lore_format": {
+          "type": "string",
+          "description": "lore added to every copy found",
+          "examples": [
+            "&4&l⚠ DUPLICATED ITEM &r&4(id {id}, {time})"
+          ]
+        },
+        "dupe_scan_seconds": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            30
+          ]
+        },
+        "dupe_webhook_url": {
+          "type": "string",
+          "description": "separate webhook (e.g. a staff channel) for duplicate alerts, \"\" = webhook_url",
+          "examples": [
+            ""
+          ]
+        },
+        "enabled": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "enchant_action": {
+          "type": "string",
+          "examples": [
+            "report"
+          ]
+        },
+        "enchant_check": {
+          "type": "boolean",
+          "description": "a custom sword / armor / bow / shield holding an enchantment its own toml does not give it (enchanting table, anvil, hacked item) is reported with an inventory snapshot. enchant_vanilla also checks every other item: a level above the vanilla maximum (sharpness 10, protection 50, ...) or an enchantment that can not g...",
+          "examples": [
+            true
+          ]
+        },
+        "enchant_message": {
+          "type": "string",
+          "examples": [
+            "Erm.. what the sigma... you shouldn't have this item..."
+          ]
+        },
+        "enchant_vanilla": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "evidence": {
+          "type": "boolean",
+          "description": "evidence: when a duplicate is found, the full inventory + ender chest of every player holding a copy is saved to plugins/xc/audit/evidence (before anything is removed) and attached to the dupe alert as a text file. In game: /xc audit snapshots [player], /xc audit view <name> [ender], /xc audit snapshot <player> (man...",
+          "examples": [
+            true
+          ]
+        },
+        "evidence_keep": {
+          "type": "number",
+          "description": "newest snapshot files kept",
+          "x-number": "int",
+          "examples": [
+            500
+          ]
+        },
+        "history": {
+          "type": "boolean",
+          "description": "every audit event is also written to plugins/xc/audit/history.log: /xc audit history <player> [page] shows a player's items taken, admin commands, dupes, ammo jumps and anticheat flags (works without a webhook too)",
+          "examples": [
+            true
+          ]
+        },
+        "log_console": {
+          "type": "boolean",
+          "description": "also record items given by the console (shops / other plugins running commands)",
+          "examples": [
+            false
+          ]
+        },
+        "lore": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "lore_format": {
+          "type": "string",
+          "description": "also {time}",
+          "examples": [
+            "&c&l⚠ ADMIN ITEM &r&cfrom {command} by {player}"
+          ]
+        },
+        "webhook_name": {
+          "type": "string",
+          "examples": [
+            "Item audit"
+          ]
+        },
+        "webhook_url": {
+          "type": "string",
+          "description": "Discord: Server settings > Integrations > Webhooks > New webhook > Copy webhook URL",
+          "examples": [
+            ""
+          ]
+        },
+        "whitelist": {
+          "type": "array",
+          "description": "player names: their items get no lore line, the webhook still shows them (marked whitelisted)"
+        }
+      }
+    },
+    "block_damage": {
+      "type": "object",
+      "description": "block damage",
+      "properties": {
+        "explosion": {
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        },
+        "protection_event": {
+          "type": "boolean",
+          "description": "block damage first asks protection plugins through the normal explosion event (Nodes: no block damage outside war, chests spared; WorldGuard / GriefPrevention claims). false = xc explosions ignore them",
+          "examples": [
+            true
+          ]
+        }
+      }
+    },
+    "configs": {
+      "type": "object",
+      "description": "folders within `plugins/xc` containing item configs",
+      "properties": {
+        "ammo": {
+          "type": "string",
+          "examples": [
+            "ammo"
+          ]
+        },
+        "armor": {
+          "type": "string",
+          "examples": [
+            "armor"
+          ]
+        },
+        "gun": {
+          "type": "string",
+          "examples": [
+            "gun"
+          ]
+        },
+        "landmine": {
+          "type": "string",
+          "examples": [
+            "landmine"
+          ]
+        },
+        "melee": {
+          "type": "string",
+          "examples": [
+            "melee"
+          ]
+        },
+        "misc": {
+          "type": "string",
+          "examples": [
+            "misc"
+          ]
+        },
+        "throwable": {
+          "type": "string",
+          "examples": [
+            "throwable"
+          ]
+        }
+      }
+    },
+    "crawl": {
+      "type": "object",
+      "description": "crawl config",
+      "properties": {
+        "only_allowed_on_crawl_weapons": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        }
+      }
+    },
+    "deaths": {
+      "type": "object",
+      "description": "death messages and death stats recording {0} = player name",
+      "properties": {
+        "drop_head": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "log_save_dir": {
+          "type": "string",
+          "examples": [
+            "plugins/xc/logs"
+          ]
+        },
+        "message_explosion": {
+          "type": "string",
+          "examples": [
+            "{0} was guro''d in an explosion"
+          ]
+        },
+        "message_wither": {
+          "type": "string",
+          "examples": [
+            "{0} suffocated in poison gas"
+          ]
+        },
+        "save_interval": {
+          "type": "number",
+          "description": "in ticks",
+          "x-number": "int",
+          "examples": [
+            1200
+          ]
+        }
+      }
+    },
+    "debug": {
+      "type": "object",
+      "description": "debug stuff",
+      "properties": {
+        "do_timings_default": {
+          "type": "boolean",
+          "description": "default state for whether to do debug timings",
+          "examples": [
+            false
+          ]
+        }
+      }
+    },
+    "experimental": {
+      "type": "object",
+      "description": "experimental stuff",
+      "properties": {
+        "async_packets": {
+          "type": "boolean",
+          "description": "sends most packets using an async task",
+          "examples": [
+            true
+          ]
+        },
+        "entityHitboxModern": {
+          "type": "boolean",
+          "description": "toggles whether to use XV style hitbox registration or Bukkit default Boundingbox(legacy)",
+          "examples": [
+            true
+          ]
+        },
+        "num_projectile_threads": {
+          "type": "number",
+          "description": "max number of threads to use for projectile system, use -1 for max available",
+          "x-number": "int",
+          "examples": [
+            -1
+          ]
+        }
+      }
+    },
+    "explosion": {
+      "type": "object",
+      "description": "explosion bodge",
+      "properties": {
+        "ignored_blocks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "gun": {
+      "type": "object",
+      "description": "gun related global configs",
+      "properties": {
+        "ads_sprint": {
+          "type": "string",
+          "description": "sprinting while aiming down sights: \"allow\", \"exit\" (sprinting takes you out of ADS and you can not start aiming while sprinting) or \"block\" (sprint is cancelled while aiming)",
+          "examples": [
+            "exit"
+          ]
+        },
+        "auto_fire_max_ticks_since_last_request": {
+          "type": "number",
+          "description": "max number of ticks from last auto fire request before stopping",
+          "x-number": "int",
+          "examples": [
+            4
+          ]
+        },
+        "auto_fire_ticks_before_reload": {
+          "type": "number",
+          "description": "number of ticks with auto guns before auto-reload happens",
+          "x-number": "int",
+          "examples": [
+            2
+          ]
+        },
+        "auto_reload_guns": {
+          "type": "boolean",
+          "description": "automatically reload guns when ammo = 0",
+          "examples": [
+            true
+          ]
+        },
+        "bayonet_no_stamina_cooldown_mult": {
+          "type": "number",
+          "description": "the gun's bayonet cooldown_ms is this much longer",
+          "x-number": "float",
+          "examples": [
+            1.6
+          ]
+        },
+        "bayonet_no_stamina_stabs": {
+          "type": "number",
+          "description": "and ends after this many stabs",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        },
+        "bayonet_no_stamina_ticks": {
+          "type": "number",
+          "description": "a charge lasts at most 2.5 s (a gun's [bayonet] duration_ticks wins if set)",
+          "x-number": "int",
+          "examples": [
+            50
+          ]
+        },
+        "damage_falloff_end": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "damage_falloff_min": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.5
+          ]
+        },
+        "damage_falloff_start": {
+          "type": "number",
+          "description": "damage falloff for every bullet gun (damage type BULLET) that sets none itself: full damage up to damage_falloff_start blocks, then down linearly to damage_falloff_min (fraction of the gun's damage) at damage_falloff_end and beyond. end = 0: off. A gun can set its own in its [projectile]: damage_falloff_start, damag...",
+          "x-number": "float",
+          "examples": [
+            0.0
+          ]
+        },
+        "headshot_height": {
+          "type": "number",
+          "description": "a hit above this fraction of the target's height counts as a headshot",
+          "x-number": "float",
+          "examples": [
+            0.82
+          ]
+        },
+        "headshot_multiplier": {
+          "type": "number",
+          "description": "damage multiplier for headshots (1.0 = off). A gun can set its own with headshot_multiplier in its [projectile] section",
+          "x-number": "float",
+          "examples": [
+            2.0
+          ]
+        },
+        "headshot_sound": {
+          "type": "string",
+          "description": "played to the shooter on a headshot (this one is in the gun pack), \"\" = none",
+          "examples": [
+            "xc:gun.headshot.hit"
+          ]
+        },
+        "hit_marker": {
+          "type": "boolean",
+          "description": "show a marker at the crosshair when you hit something (red on a headshot)",
+          "examples": [
+            true
+          ]
+        },
+        "recoil_recovery_rate": {
+          "type": "number",
+          "description": "recoil recovery rate per tick",
+          "x-number": "float",
+          "examples": [
+            0.2
+          ]
+        },
+        "shell_trail": {
+          "type": "string",
+          "description": "explosive shells (mortar, cannon...) leave a smoke trail: a particle name (SMOKE, LARGE_SMOKE, CAMPFIRE_COSY_SMOKE, CLOUD...) or \"\" for none. A gun can set its own in its [projectile]: trail = \"...\" and trail_count = n (any gun)",
+          "examples": [
+            "SMOKE"
+          ]
+        },
+        "shell_trail_count": {
+          "type": "number",
+          "description": "particles per tick",
+          "x-number": "int",
+          "examples": [
+            2
+          ]
+        },
+        "third_person_ads": {
+          "type": "boolean",
+          "description": "other players see you in a rifle aiming pose while you aim down sights",
+          "examples": [
+            true
+          ]
+        },
+        "third_person_charge": {
+          "type": "string",
+          "description": "other players see a bayonet charge as \"spear\" (spear thrust pose), \"crossbow\" (the aiming pose) or \"none\"",
+          "examples": [
+            "spear"
+          ]
+        }
+      }
+    },
+    "hitbox": {
+      "type": "object",
+      "description": "hitboxes: override per entity type which mobs bullets can hit and their hitbox, and which blocks bullets fly through or stop at. Entity / block names are Minecraft's (ZOMBIE, ARMOR_STAND, OAK_FENCE ...)",
+      "properties": {
+        "pass_through_blocks": {
+          "type": "array",
+          "description": "e.g. [\"OAK_FENCE\", \"IRON_BARS\"]"
+        },
+        "sizes": {
+          "type": "object",
+          "properties": {
+            "ZOMBIE": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "solid_blocks": {
+          "type": "array",
+          "description": "e.g. [\"GLASS_PANE\"]"
+        },
+        "targetable": {
+          "type": "object",
+          "properties": {
+            "ARMOR_STAND": {
+              "type": "boolean",
+              "examples": [
+                false
+              ]
+            }
+          }
+        }
+      }
+    },
+    "knocked": {
+      "type": "object",
+      "description": "Lethal damage downs the player (crawling, cannot shoot) instead of killing them. A nearby player holding sneak revives them. Logging out while downed = death.",
+      "properties": {
+        "enable": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "time_knocked": {
+          "type": "number",
+          "description": "seconds before a downed player bleeds out",
+          "x-number": "int",
+          "examples": [
+            30
+          ]
+        },
+        "time_revive": {
+          "type": "number",
+          "description": "seconds a teammate must hold sneak next to them",
+          "x-number": "int",
+          "examples": [
+            5
+          ]
+        }
+      }
+    },
+    "landmine": {
+      "type": "object",
+      "description": "landmine configs",
+      "properties": {
+        "disable_drop": {
+          "type": "boolean",
+          "description": "disable item drop from destroying landmine block after placed",
+          "examples": [
+            true
+          ]
+        },
+        "min_redstone_current": {
+          "type": "number",
+          "description": "min redstone current to trigger landmine activation",
+          "x-number": "int",
+          "examples": [
+            5
+          ]
+        }
+      }
+    },
+    "material": {
+      "type": "object",
+      "description": "material types for custom items, must match a Material exactly",
+      "properties": {
+        "aim_down_sights": {
+          "type": "string",
+          "examples": [
+            "CARROT_ON_A_STICK"
+          ]
+        },
+        "ammo": {
+          "type": "string",
+          "examples": [
+            "SNOWBALL"
+          ]
+        },
+        "armor": {
+          "type": "string",
+          "examples": [
+            "LEATHER_HORSE_ARMOR"
+          ]
+        },
+        "gun": {
+          "type": "string",
+          "examples": [
+            "WARPED_FUNGUS_ON_A_STICK"
+          ]
+        },
+        "melee": {
+          "type": "string",
+          "examples": [
+            "IRON_SWORD"
+          ]
+        },
+        "throwable": {
+          "type": "string",
+          "examples": [
+            "GOLDEN_HORSE_ARMOR"
+          ]
+        }
+      }
+    },
+    "max_types": {
+      "type": "object",
+      "description": "max item types, equivalent to max custom model id allowed to create custom items (these are used to size internal storage arrays, so do not make unnecessarily large)",
+      "properties": {
+        "ammo": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1024
+          ]
+        },
+        "gun": {
+          "type": "number",
+          "description": "the WW1 items (also on the main server) use gun ids 3000-4400+",
+          "x-number": "int",
+          "examples": [
+            8192
+          ]
+        },
+        "hat": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1024
+          ]
+        },
+        "melee": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1024
+          ]
+        },
+        "throwable": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1024
+          ]
+        }
+      }
+    },
+    "melee_animation": {
+      "type": "object",
+      "description": "First person sword animations (custom swords with a pack item_model xc:sword/..., frames made by tools/sword_pack/melee_anim.py): slashes in turn (forehand / backhand), thrusts or overhead blows, and the sword carried low while sprinting. The attack charge is never reset by them. Per sword: [animation] in its toml....",
+      "properties": {
+        "alternate": {
+          "type": "boolean",
+          "description": "forehand / backhand in turn",
+          "examples": [
+            true
+          ]
+        },
+        "enabled": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "sprint": {
+          "type": "boolean",
+          "description": "sword carried low while sprinting",
+          "examples": [
+            true
+          ]
+        },
+        "swing_ticks": {
+          "type": "number",
+          "description": "length of a swing, 0 = from the sword's attack speed (about 60 % of its cooldown, 5-12 ticks)",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "third_person_swing": {
+          "type": "boolean",
+          "description": "other players still see the normal arm swing",
+          "examples": [
+            true
+          ]
+        }
+      }
+    },
+    "skin_hands": {
+      "type": "object",
+      "description": "Skin accurate hands on the animated guns: every player gets a tiny extra resource pack (a few KB) with their own skin arm, built by the plugin and served from a small built in web server. The port must be reachable by players (open / allocate it on your host), url is how players reach it. Needs a restart to change....",
+      "properties": {
+        "enable": {
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        },
+        "folder": {
+          "type": "string",
+          "description": "no free port? Put a folder your map serves, e.g. \"plugins/dynmap/web/xc\" (then url = \"http://host:<map port>/xc\"). Empty = own port",
+          "examples": [
+            ""
+          ]
+        },
+        "port": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            25570
+          ]
+        },
+        "url": {
+          "type": "string",
+          "description": "\"auto\" = http://<the address the player joined with>:<port>. Or set it, e.g. \"http://node3.adky.net:25570\"",
+          "examples": [
+            "auto"
+          ]
+        }
+      }
+    },
+    "sound": {
+      "type": "object",
+      "description": "global sound effects",
+      "properties": {
+        "impact_near": {
+          "type": "number",
+          "description": "closer than this they already hear the real explosion",
+          "x-number": "float",
+          "examples": [
+            48.0
+          ]
+        },
+        "impact_range": {
+          "type": "number",
+          "description": "players this far from an explosion hear a distant boom from its direction (0 = off)",
+          "x-number": "float",
+          "examples": [
+            400.0
+          ]
+        },
+        "impact_sound": {
+          "type": "string",
+          "description": "resource pack sound for that distant boom, played at pitch 1 (already muffled); \"\" = vanilla explosion",
+          "examples": [
+            ""
+          ]
+        },
+        "on_hit": {
+          "type": "string",
+          "examples": [
+            "minecraft:entity.experience_orb.pickup"
+          ]
+        },
+        "on_hit_enabled": {
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "on_hit_volume": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            1.0
+          ]
+        }
+      }
+    },
+    "sway": {
+      "type": "object",
+      "description": "sway config",
+      "properties": {
+        "movement_speed_decay": {
+          "type": "number",
+          "description": "exponential moving avg factor for speed decay",
+          "x-number": "float",
+          "examples": [
+            0.5
+          ]
+        },
+        "movement_threshold": {
+          "type": "number",
+          "description": "speed [block/s] threshold for sway to occur",
+          "x-number": "float",
+          "examples": [
+            3.0
+          ]
+        },
+        "players_before_pipelined_sway": {
+          "type": "number",
+          "description": "DEPRECATED, DOES NOTHING",
+          "x-number": "int",
+          "examples": [
+            4
+          ]
+        }
+      }
+    }
+  }
+}

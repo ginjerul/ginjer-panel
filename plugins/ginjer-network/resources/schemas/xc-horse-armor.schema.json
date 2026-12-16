@@ -1,0 +1,159 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Horse armor (generated)",
+  "description": "Generated from 4 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "enchants": {
+      "type": "object",
+      "properties": {
+        "protection": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            1
+          ]
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "description": "Heavier horse armor: more protection, slower horse.",
+      "properties": {
+        "equip_asset": {
+          "type": "string",
+          "description": "texture on the horse (resource pack equipment/<name>.json), optional",
+          "examples": [
+            "yourpack_iron_barding",
+            "xc:aod_caparison",
+            "xc:aod_plate_barding"
+          ]
+        },
+        "item_model": {
+          "type": "string",
+          "description": "inventory icon from your resource pack, optional",
+          "examples": [
+            "yourpack_iron_barding",
+            "xc:aod/aod_caparison",
+            "xc:aod/aod_plate_barding"
+          ]
+        },
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "material": {
+          "type": "string",
+          "description": "base item. Default: DIAMOND_HORSE_ARMOR",
+          "examples": [
+            "IRON_HORSE_ARMOR",
+            "DIAMOND_HORSE_ARMOR"
+          ]
+        },
+        "model": {
+          "type": "number",
+          "x-number": "int",
+          "examples": [
+            -1
+          ]
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "&7Iron Barding",
+            "&bPlate Barding",
+            "&fCloth Caparison",
+            "&fPlate Barding"
+          ]
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "armor": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            5.0,
+            11.0,
+            4.0,
+            10.0
+          ]
+        },
+        "durability": {
+          "type": "number",
+          "description": "0 = default",
+          "x-number": "int",
+          "examples": [
+            0
+          ]
+        },
+        "jump_strength": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            -0.05
+          ]
+        },
+        "knockback_resistance": {
+          "type": "number",
+          "description": "0.1 = 10%",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            0.2
+          ]
+        },
+        "max_health": {
+          "type": "number",
+          "description": "extra horse health, 2.0 = 1 heart",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            4.0,
+            6.0
+          ]
+        },
+        "speed": {
+          "type": "number",
+          "description": "horse speed bonus, -0.03 = 3% slower",
+          "x-number": "float",
+          "examples": [
+            -0.03,
+            -0.08,
+            0.0,
+            -0.06
+          ]
+        },
+        "toughness": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.0,
+            2.0
+          ]
+        },
+        "unbreakable": {
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        }
+      }
+    }
+  }
+}

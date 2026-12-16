@@ -1,0 +1,134 @@
+# Hanseatic Cog (Age of Discovery edition), written by tools/aod/aod_ships.py
+name = "aod_cog"
+item_name = "Hanseatic Cog"
+tier = 3 # shown on the item (I..V)
+vehicle_class = "Sailing Ship" # shown on the item
+item_model = "xc:aod/icon_cog" # inventory icon (resource pack)
+item_lore = [
+    "Hanseatic cog: broad, deep and slow.",
+    "Eleven seats, the aftcastle roof for the shipmaster.",
+    "Sail only: fast before the wind, it crawls into it.",
+]
+spawn_time = 2.0
+despawn_time = 20.0   # picking a ship up takes this long (progress bar): it is not a one-second grab
+spawn_at_target_block = true
+spawn_offset_y = 1.0
+spawn_offset_yaw = 90.0
+
+[transform]
+
+[model]
+bettermodel = "aod_cog"
+solid_height = 1.609 # the deck you walk on: the collision stops at deck level, the sails and masts are not solid
+hitbox = [6.0, 7.75, 14.25]
+hitbox_y_offset = 0.0
+animation_idle = "idle"
+animation_move = "move"
+animation_reverse = "reverse"
+animation_turn_left = "turn_left"
+animation_turn_right = "turn_right"
+animation_mount = "mount"
+animation_dismount = "dismount"
+animation_hit = "damaged"
+animation_destroyed = "destroyed"
+animation_damage_stages = ["0.6:damaged_1", "0.3:damaged_2"]
+animation_speed_scale = true
+animation_ambient = "ambient"   # flags and sails: always at normal speed, they do not slow down with the ship
+animation_speed_ref = 0.5
+
+[seats]
+seats = [
+    { offset = [0.0, 5.028, 4.75], armor = 8.0, name = "Shipmaster" },  # helm, on the aftcastle roof
+    { offset = [1.375, 5.028, 4.75], armor = 8.0 },  # aftcastle roof
+    { offset = [-1.375, 5.028, 4.75], armor = 8.0 },  # aftcastle roof
+    { offset = [1.0, 2.528, -5.7], armor = 8.0 },  # forecastle
+    { offset = [-1.0, 2.528, -5.7], armor = 8.0 },  # forecastle
+    { offset = [1.875, 1.559, -3.0], armor = 8.0 },
+    { offset = [-1.875, 1.559, -3.0], armor = 8.0 },
+    { offset = [1.875, 1.559, -0.25], armor = 8.0 },
+    { offset = [-1.875, 1.559, -0.25], armor = 8.0 },
+    { offset = [0.925, 1.559, 2.1], armor = 8.0 },
+    { offset = [-0.925, 1.559, 2.1], armor = 8.0 },
+]
+
+[seats_raycast]
+hitbox_width = 0.75
+hitbox_height = 1.0
+hitbox_height_offset = -0.25
+
+[ship_movement_controls]
+ram_bow = false # no ram: ramming another ship only damages the one rammed
+telegraph = true # W / S step the order: Full Astern, Half Astern, Stop, Slow, Half, Full Ahead
+coast_rate = 0.12
+heel_turn = 0.0
+heel_wind = 0.0
+wave_rocking = 0.0 # no pitch / roll / bobbing of the hull in the waves (the default is 2 degrees: it rocked the ship and glitched the crew)
+lateral_grip = 0.3
+sail = 1.4 # top speed +x in a full tailwind, -x into the wind
+rudder_min_turn = 0.0
+wake = false # a sailing ship leaves no motorboat spray
+seat_controller = 0
+acceleration = 0.005
+deceleration_multiplier = 0.4
+speed_max_forward = 0.55
+speed_max_reverse = 0.03
+yaw_rotation_acceleration = 0.1
+yaw_rotation_deceleration_multiplier = 0.5
+yaw_rotation_speed_max = 0.9
+yaw_rotation_effective_speed = 0.3 # the rudder needs way on: turning slows to nothing at a standstill
+collision_cooldown_ticks = 60
+min_collision_speed = 0.2
+ground_contact_points = [
+    2.375, 0.0, 4.5,
+    -2.375, 0.0, 4.5,
+    2.375, 0.0, -4.5,
+    -2.375, 0.0, -4.5,
+]
+front_contact_points = [
+    2.375, 0.0, 7.0,
+    -2.375, 0.0, 7.0,
+    2.375, 3.75, 7.0,
+    -2.375, 3.75, 7.0,
+    0.0, 1.875, 7.0,
+]
+backward_contacts_displace = [
+    0.0,
+    0.0,
+    -7.0,
+]
+
+[health]
+flammable = 0.3
+max = 150.0
+death_sound = "minecraft:entity.generic.explode"
+death_particle = "EXPLOSION_EMITTER"
+death_particle_count = 1
+death_explosion_power = 0.0 # breaks apart, no explosion
+burn_below = 0.3
+burn_damage = 0.6
+wreck_seconds = 20
+
+[health.damage_multiplier] # wooden ship
+BULLET = 0.1
+ANTI_TANK_RIFLE = 0.5
+ARMOR_PIERCING = 1.0
+ARMOR_PIERCING_SHELL = 1.0
+EXPLOSIVE = 1.0
+EXPLOSIVE_BOMB = 1.0
+EXPLOSIVE_SHELL = 1.0
+FIRE = 1.0
+FLAMETHROWER = 1.5
+MOLOTOV = 1.5
+FLAK = 1.0
+
+[particles]
+particle = "SPLASH"
+count = 4
+offset_x = 0.0
+offset_y = 1.0
+offset_z = 0.0
+random_x = 0.5
+random_y = 1.0
+random_z = 0.5
+health_threshold = 20.0
+tick_period = 2

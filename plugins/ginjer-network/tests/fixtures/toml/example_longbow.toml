@@ -1,0 +1,38 @@
+# Custom bow (material BOW) or crossbow (material CROSSBOW). One per file, id = file name.
+# /xcitem bow example_longbow
+# Bows use draw_seconds as the time to a full draw (a bar shows in the action bar, the client's
+# own draw animation keeps its vanilla speed). Crossbow load time comes from the quick_charge enchant.
+
+[item]
+material = "BOW"
+name = "&6Longbow"
+lore = [
+    "&7Slow to draw, hits hard and straight.",
+]
+model = -1
+# item_model = "yourpack_longbow"
+
+[stats]
+# shoot_slowness_seconds = 0.0   # shooter is slowed after firing (0 = none)
+# shoot_slowness_level = 1
+arrow_damage = 3.0        # base arrow damage (vanilla 2.0). Hit damage is about speed x this
+speed = 1.2               # arrow speed multiplier (1.0 = vanilla)
+draw_seconds = 1.6        # seconds to a full draw (vanilla 1.0)
+# horse_bow = true        # made for horseback: no [combat.mounted] bow penalties
+two_handed = true         # counts as 2 hands: a shield (or other custom hand item) in the off-hand is moved back to your inventory
+min_force = 0.4           # 0..1, a weaker draw is cancelled
+inaccuracy = 0.4          # 0 = perfect, vanilla bows 1.0
+projectiles = 1           # arrows per shot
+spread_degrees = 6.0      # angle between arrows when projectiles > 1
+pierce = 1                # entities an arrow passes through
+knockback = 0
+fire_seconds = 0.0
+gravity = true            # false = arrows fly straight
+infinite = false          # true = never uses up arrows
+cooldown_seconds = 0.0    # after a shot (applies to all bows/crossbows)
+show_bar = true
+durability = 0            # 0 = default
+unbreakable = false
+
+# [enchants]
+# power = 1

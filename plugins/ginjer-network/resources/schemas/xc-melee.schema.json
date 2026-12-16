@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "xc Melee weapon (generated)",
+  "description": "Generated from 9 shipped files. Unknown keys are allowed.",
+  "type": "object",
+  "properties": {
+    "extends": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Start from one or more other files and only list what differs. A name is looked up as <name>.toml next to this file, then in presets/ next to it, then in ../presets/. Later names win, this file wins over all of them; tables merge key by key."
+    },
+    "damage": {
+      "type": "object",
+      "description": "Damage properties.",
+      "properties": {
+        "armor_reduction": {
+          "type": "number",
+          "description": "damage lost per armor point of the target",
+          "x-number": "float",
+          "examples": [
+            0.5,
+            0.3,
+            0.25,
+            0.2
+          ]
+        },
+        "blast_prot_reduction": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            0.5
+          ]
+        },
+        "damage": {
+          "type": "number",
+          "x-number": "float",
+          "examples": [
+            7.0,
+            9.0,
+            4.0,
+            8.0
+          ]
+        },
+        "damage_type": {
+          "type": "string",
+          "examples": [
+            "MELEE"
+          ]
+        },
+        "resist_reduction": {
+          "type": "number",
+          "description": "damage lost per resistance level of the target",
+          "x-number": "float",
+          "examples": [
+            1.0,
+            0.5,
+            0.8
+          ]
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "description": "Arming Sword - xc melee weapon (1.8 style: damage per click, cooldown ignored)",
+      "properties": {
+        "lore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "Arming Sword",
+            "Battle Axe",
+            "Dagger",
+            "melee_debug"
+          ]
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "description": "custom model data on the melee material (default IRON_SWORD, see config.toml). Must be unique among melee weapons and match your resource pack.",
+      "properties": {
+        "default": {
+          "type": "number",
+          "description": "normal model",
+          "x-number": "int",
+          "examples": [
+            102,
+            105,
+            101,
+            0
+          ]
+        }
+      }
+    },
+    "sound": {
+      "type": "object",
+      "description": "sounds",
+      "properties": {
+        "equip": {
+          "type": "string",
+          "examples": [
+            "sword_equip"
+          ]
+        },
+        "hit": {
+          "type": "string",
+          "examples": [
+            "sword_hit"
+          ]
+        }
+      }
+    }
+  }
+}
