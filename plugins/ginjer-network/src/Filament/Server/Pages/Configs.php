@@ -52,6 +52,10 @@ class Configs extends Page
 
     public ?string $error = null;
 
+    /** Whether the open file has a copy from before its latest save to go back to. */
+    #[Locked]
+    public bool $hasBackup = false;
+
     /** Files saved since the last reload. */
     public int $unreloaded = 0;
 
@@ -108,6 +112,7 @@ class Configs extends Page
         $this->data = [];
         $this->loaded = '';
         $this->error = null;
+        $this->hasBackup = false;
         if ($path === null || $path === '') {
             $this->file = null;
 
@@ -122,6 +127,7 @@ class Configs extends Page
 
             return;
         }
+        $this->hasBackup = app(ConfigFiles::class)->readBackup($this->server(), $path) !== null;
         $this->form->fill($this->formState());
     }
 
@@ -232,6 +238,15 @@ class Configs extends Page
                 ->color('primary')
                 ->visible(fn () => $this->file !== null && $this->error === null)
                 ->action(fn () => $this->save()),
+            Action::make('exclude_undo')
+                ->label('Undo last save')
+                ->icon('tabler-arrow-back-up')
+                ->color('gray')
+                ->visible(fn () => $this->file !== null && $this->error === null && $this->hasBackup)
+                ->tooltip('Puts back the file as it was before its latest save')
+                ->requiresConfirmation()
+                ->modalDescription('Swaps the file with the copy kept from before its latest save. Undo again to get the current text back.')
+                ->action(fn () => $this->undo()),
             Action::make('exclude_reload')
                 ->label('Reload')
                 ->icon('tabler-refresh')
@@ -277,6 +292,11 @@ class Configs extends Page
             // apply to the file as it is now, so other edits made meanwhile are kept
             $fresh = $files->read($this->server(), $this->file);
             $new = ConfigForm::apply($fresh, $result['ops']);
+            try {
+                $files->backup($this->server(), $this->file, $fresh);
+            } catch (Throwable $exception) {
+                throw new \RuntimeException('Couldn\'t keep a copy of the file first: ' . $exception->getMessage(), 0, $exception);
+            }
             $files->write($this->server(), $this->file, $new);
         } catch (Throwable $exception) {
             Notification::make()->title('Couldn\'t save')->body($exception->getMessage())->danger()->send();
@@ -285,6 +305,34 @@ class Configs extends Page
         }
         $this->unreloaded++;
         Notification::make()->title('Saved')->body(count($result['ops']) . ' change(s) in ' . basename($this->file) . '. Reload to apply them on the running server.')->success()->send();
+        $this->open($this->file);
+    }
+
+    /** Swaps the file with the copy from before its latest save, so a second undo is a redo. */
+    public function undo(): void
+    {
+        if ($this->file === null) {
+            return;
+        }
+        try {
+            $files = app(ConfigFiles::class);
+            $previous = $files->readBackup($this->server(), $this->file);
+            if ($previous === null) {
+                Notification::make()->title('Nothing to undo')->body('There is no earlier copy of this file.')->warning()->send();
+                $this->hasBackup = false;
+
+                return;
+            }
+            $current = $files->read($this->server(), $this->file);
+            $files->backup($this->server(), $this->file, $current);
+            $files->write($this->server(), $this->file, $previous);
+        } catch (Throwable $exception) {
+            Notification::make()->title('Couldn\'t undo')->body($exception->getMessage())->danger()->send();
+
+            return;
+        }
+        $this->unreloaded++;
+        Notification::make()->title('Restored')->body(basename($this->file) . ' is back to the copy from before its latest save. Reload to apply it on the running server.')->success()->send();
         $this->open($this->file);
     }
 

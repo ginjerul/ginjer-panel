@@ -159,6 +159,7 @@ try {
     $path = 'plugins/xc/swords/example_longsword.toml';
     $page->set('file', $path);
     check('opening a file loads its text', $page->get('loaded') === $sword && $page->get('error') === null, (string) $page->get('error'));
+    check('a file never saved here has nothing to undo', $page->get('hasBackup') === false);
     $schemas = app(ConfigSchemas::class);
     $rows = $schemas->rows($schemas->forPath($path)['data'], new TomlDoc($sword));
     $field = fn (string $p) => 'f' . array_search($p, array_column($rows, 'path'), true);
@@ -170,30 +171,46 @@ try {
     // ---- save a change
     $other = $fs[$uuid][$path]; // somebody else edits another key while the form is open
     $fs[$uuid][$path] = str_replace('reach = 3.4', 'reach = 3.9', $other);
+    $other_after = $fs[$uuid][$path];
     $page->set('data.' . $field('stats.damage'), '9.5')->set('data.' . $field('stats.stamina_cost'), '14')->call('save');
     $saved = $fs[$uuid][$path];
     $doc = new TomlDoc($saved);
     check('save writes the changed keys', $doc->get('stats.damage') === 9.5 && $doc->get('stats.stamina_cost') === 14, $saved);
     check('save keeps what somebody else changed meanwhile', $doc->get('stats.reach') === 3.9);
     check('save keeps the comments', str_contains($saved, '# Custom sword. One weapon per file') && str_contains($saved, '# swap_delay_seconds'));
-    check('only the one file was written', $log === ['write ' . $path], json_encode($log));
+    check('the file as it was is kept as a backup first, then the file is written', $log === ['write ' . $path . '.bak', 'write ' . $path], json_encode($log));
+    check('the backup is the text from before the save', ($fs[$uuid][$path . '.bak'] ?? null) === $other_after, (string) ($fs[$uuid][$path . '.bak'] ?? 'none'));
+    check('and the page knows there is something to undo', $page->get('hasBackup') === true);
     check('the saved text is the new baseline', $page->get('loaded') === $saved);
     check('the form shows the saved values', ($page->get('data')[$field('stats.damage')] ?? null) === '9.5');
 
     // ---- nothing changed
     $before = $fs[$uuid][$path];
     $page->call('save');
-    check('saving without changes writes nothing', $fs[$uuid][$path] === $before && count($log) === 1);
+    check('saving without changes writes nothing', $fs[$uuid][$path] === $before && count($log) === 2);
 
     // ---- a bad number
     $rows2 = $schemas->rows($schemas->forPath($path)['data'], new TomlDoc($saved));
     $f2 = fn (string $p) => 'f' . array_search($p, array_column($rows2, 'path'), true);
     $page->set('data.' . $f2('stats.damage'), 'lots')->call('save');
-    check('a bad number saves nothing', $fs[$uuid][$path] === $before && count($log) === 1);
+    check('a bad number saves nothing', $fs[$uuid][$path] === $before && count($log) === 2);
 
     // ---- clearing a key removes it
     $page->set('data.' . $f2('stats.damage'), '9.5')->set('data.' . $f2('stats.stamina_cost'), '')->call('save');
     check('clearing a key removes it from the file', !(new TomlDoc($fs[$uuid][$path]))->has('stats.stamina_cost') && (new TomlDoc($fs[$uuid][$path]))->get('stats.damage') === 9.5);
+
+    // ---- undo the last save
+    $now = $fs[$uuid][$path];
+    $bak = $fs[$uuid][$path . '.bak'];
+    check('the backup differs from the file', $bak !== $now);
+    $page->call('undo');
+    check('undo puts the earlier text back', $fs[$uuid][$path] === $bak);
+    check('the undone text becomes the backup, so a second undo redoes it', $fs[$uuid][$path . '.bak'] === $now);
+    check('the page shows the restored file', $page->get('loaded') === $bak && $page->get('error') === null);
+    $page->call('undo');
+    check('undo twice is a redo', $fs[$uuid][$path] === $now && $fs[$uuid][$path . '.bak'] === $bak);
+    $page->call('refreshList');
+    check('backups are not listed as config files', !str_contains(json_encode($page->get('options')), '.bak'));
 
     // ---- other kinds of files
     $page->set('file', 'plugins/xc/gun/example_musket.toml');
@@ -206,7 +223,7 @@ try {
 
     // ---- paths outside xc/xv are refused
     $writes = count($log);
-    foreach (['server.properties', 'plugins/xc/../../server.properties', 'plugins/other/a.toml', '/etc/passwd', 'plugins/xc/swords/readme.txt'] as $bad) {
+    foreach (['server.properties', 'plugins/xc/../../server.properties', 'plugins/other/a.toml', '/etc/passwd', 'plugins/xc/swords/readme.txt', $path . '.bak'] as $bad) {
         $page->set('file', $bad);
         check("refuses $bad", $page->get('error') !== null && $page->get('loaded') === '', (string) $page->get('error'));
     }

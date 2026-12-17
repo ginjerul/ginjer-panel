@@ -113,6 +113,30 @@ class ConfigFiles
         $this->files->setServer($server)->putContent($path, $content);
     }
 
+    /** Where the text from before the latest save is kept: next to the file, not ending in .toml so nothing loads it. */
+    public static function backupPath(string $path): string
+    {
+        return $path . '.bak';
+    }
+
+    /** The text the file had before its latest save, or null if there is none. */
+    public function readBackup(Server $server, string $path): ?string
+    {
+        $this->check($path);
+        try {
+            return $this->files->setServer($server)->getContent(self::backupPath($path), self::MAX_SIZE);
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /** Keeps `$content` (the file as it was) as the backup. Throws if it can't be written. */
+    public function backup(Server $server, string $path, string $content): void
+    {
+        $this->check($path);
+        $this->files->setServer($server)->putContent(self::backupPath($path), $content);
+    }
+
     private function check(string $path): void
     {
         if (!self::valid($path)) {
